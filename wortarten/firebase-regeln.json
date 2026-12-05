@@ -1,0 +1,35 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "hueter": {
+      "oeffentlich": {
+        "klassen": {
+          "$klasse": {
+            ".read": "$klasse.length >= 3 && $klasse.length <= 20",
+            "spieler": {
+              "$geraet": {
+                ".write": "$geraet.length >= 12 && $geraet.length <= 40",
+                ".validate": "newData.hasChildren(['name','daten','zeit']) && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('daten').isString() && newData.child('daten').val().length <= 1500 && newData.child('zeit').isNumber()"
+              }
+            },
+            "stimmen": {
+              "$geraet": {
+                ".write": "$geraet.length >= 12 && $geraet.length <= 40",
+                ".validate": "newData.hasChildren(['wert','runde','zeit']) && newData.child('wert').isString() && newData.child('wert').val().length <= 4 && newData.child('runde').isNumber() && newData.child('zeit').isNumber()"
+              }
+            },
+            "abstimmung": {
+              ".write": true,
+              ".validate": "newData.hasChildren(['wert','zeit']) && newData.child('wert').isString() && newData.child('wert').val().length <= 600 && newData.child('zeit').isNumber()"
+            },
+            "woerter": {
+              ".write": true,
+              ".validate": "newData.hasChildren(['wert','zeit']) && newData.child('wert').isString() && newData.child('wert').val().length <= 12000 && newData.child('zeit').isNumber()"
+            }
+          }
+        }
+      }
+    }
+  }
+}
