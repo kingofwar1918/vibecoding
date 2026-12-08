@@ -70,6 +70,8 @@ h1,h2,h3{margin:.2em 0 .4em;line-height:1.2}
 .antwort.richtig{background:#1e5a40;border-color:var(--richtig)}
 .antwort.falsch{background:#6a2a26;border-color:var(--falsch)}
 .antwort.richtig:disabled,.antwort.falsch:disabled{opacity:1}
+.steckbrief{display:grid;gap:4px;background:var(--panel);border-radius:12px;padding:10px 14px;margin:10px 0}
+.funfact{background:#3a3214;border:1px solid var(--gold);border-radius:12px;padding:10px 14px;margin:10px 0}
 .rm{border-radius:12px;padding:10px 14px;margin:12px 0;font-weight:600}
 .rm.ok{background:#173f30;color:#b9f3d6;border:1px solid var(--richtig)}
 .rm.nein{background:#4a1f1c;color:#ffd3cc;border:1px solid var(--falsch)}
@@ -128,7 +130,8 @@ td,th{padding:8px;border-bottom:1px solid var(--rand);text-align:left}
     <span class="chip" id="hudA"></span>
     <span class="chip" id="hudB"></span>
     <span class="chip" id="hudC"></span>
-    <button class="klein" id="tonKnopf" aria-label="Ton ein oder aus">🔊</button>
+    <button class="klein" id="musikKnopf" aria-label="Musik ein oder aus">🎵</button>
+    <button class="klein" id="tonKnopf" aria-label="Effekte ein oder aus">🔊</button>
     <button class="klein" id="menueKnopf">☰ Menü</button>
   </div>
   <div id="haupt">
@@ -151,62 +154,105 @@ td,th{padding:8px;border-bottom:1px solid var(--rand);text-align:left}
    «merkmale»: Sätze, die mit «In welchem Kanton …» bzw. «Auf welchen
    Kanton trifft zu: …» funktionieren. Jedes Merkmal muss eindeutig
    nur auf diesen einen Kanton passen.
+   «berg» = höchster Punkt des Kantons (Höhe in m), «fluss» = Fluss durch
+   den Hauptort. Fehlt ein Feld, kommt die Frage für diesen Kanton nicht.
    Hinweis AR: Herisau ist Sitz von Regierung und Parlament (Gericht: Trogen).
    ===================================================================== */
 const DATEN = {
   kantone: {
-    ZH:{name:"Zürich", hauptort:"Zürich", sprache:"Deutsch", region:2,
-        merkmale:["liegt die grösste Stadt der Schweiz","liegt der Flughafen Kloten"]},
-    BE:{name:"Bern", hauptort:"Bern", sprache:"Deutsch und Französisch", region:4,
-        merkmale:["steht das Bundeshaus","liegen der Thunersee und der Brienzersee"]},
-    LU:{name:"Luzern", hauptort:"Luzern", sprache:"Deutsch", region:3,
-        merkmale:["steht die Kapellbrücke mit dem Wasserturm","liegt der Sempachersee"]},
-    UR:{name:"Uri", hauptort:"Altdorf", sprache:"Deutsch", region:3,
-        merkmale:["steht das Tell-Denkmal","beginnt bei Göschenen der Gotthard-Strassentunnel"]},
-    SZ:{name:"Schwyz", hauptort:"Schwyz", sprache:"Deutsch", region:3,
-        merkmale:["liegt der Ort, nach dem die ganze Schweiz benannt ist","steht das Kloster Einsiedeln"]},
-    OW:{name:"Obwalden", hauptort:"Sarnen", sprache:"Deutsch", region:3,
-        merkmale:["liegt der Sarnersee","liegt der Ferienort Engelberg"]},
-    NW:{name:"Nidwalden", hauptort:"Stans", sprache:"Deutsch", region:3,
-        merkmale:["fährt eine Seilbahn mit offenem Oberdeck aufs Stanserhorn","baut die Firma Pilatus in Stans Flugzeuge"]},
-    GL:{name:"Glarus", hauptort:"Glarus", sprache:"Deutsch", region:1,
-        merkmale:["liegt der Klöntalersee","kommt der Schabziger her"]},
-    ZG:{name:"Zug", hauptort:"Zug", sprache:"Deutsch", region:3,
-        merkmale:["ist die Kirschtorte die bekannteste Spezialität des Hauptorts"]},
-    FR:{name:"Freiburg", hauptort:"Freiburg (Fribourg)", sprache:"Deutsch und Französisch", region:4,
-        merkmale:["liegt das Städtchen Greyerz (Gruyères)"]},
-    SO:{name:"Solothurn", hauptort:"Solothurn", sprache:"Deutsch", region:2,
-        merkmale:["spielt im Hauptort die Zahl 11 eine besondere Rolle","liegt der Weissenstein"]},
-    BS:{name:"Basel-Stadt", hauptort:"Basel", sprache:"Deutsch", region:2,
-        merkmale:["beginnt die Fasnacht mit dem Morgestraich","ist die Fläche kleiner als in jedem anderen Kanton"]},
-    BL:{name:"Basel-Landschaft", hauptort:"Liestal", sprache:"Deutsch", region:2,
-        merkmale:["trennte sich 1833 die Landschaft von der Stadt Basel"]},
-    SH:{name:"Schaffhausen", hauptort:"Schaffhausen", sprache:"Deutsch", region:1,
-        merkmale:["steht die Festung Munot","liegt fast das ganze Gebiet nördlich des Rheins"]},
+    ZH:{name:"Zürich", hauptort:"Zürich", sprache:"Deutsch", berg:"Schnebelhorn", hoehe:1292, fluss:"Limmat", region:2,
+        merkmale:["liegt die grösste Stadt der Schweiz","liegt der Flughafen Kloten",
+                 "hat der Weltfussballverband FIFA seinen Sitz",
+                 "ist die Bahnhofstrasse eine der teuersten Einkaufsstrassen der Welt"]},
+    BE:{name:"Bern", hauptort:"Bern", sprache:"Deutsch und Französisch", berg:"Finsteraarhorn", hoehe:4274, fluss:"Aare", region:4,
+        merkmale:["steht das Bundeshaus","liegen der Thunersee und der Brienzersee",
+                 "leben Bären im Bärenpark des Hauptorts",
+                 "feiert man im November den Zibelemärit (Zwiebelmarkt)",
+                 "steht der Zytglogge-Turm mit der berühmten Figurenuhr"]},
+    LU:{name:"Luzern", hauptort:"Luzern", sprache:"Deutsch", berg:"Brienzer Rothorn", hoehe:2350, fluss:"Reuss", region:3,
+        merkmale:["steht die Kapellbrücke mit dem Wasserturm","liegt der Sempachersee",
+                 "steht das Verkehrshaus der Schweiz",
+                 "steht das Löwendenkmal, ein in den Fels gehauener sterbender Löwe"]},
+    UR:{name:"Uri", hauptort:"Altdorf", sprache:"Deutsch", berg:"Dammastock", hoehe:3630, region:3,
+        merkmale:["steht das Tell-Denkmal","beginnt bei Göschenen der Gotthard-Strassentunnel",
+                 "steht die Teufelsbrücke in der Schöllenenschlucht",
+                 "liegt in Erstfeld das Nordportal des Gotthard-Basistunnels"]},
+    SZ:{name:"Schwyz", hauptort:"Schwyz", sprache:"Deutsch", berg:"Bös Fulen", hoehe:2802, region:3,
+        merkmale:["liegt der Ort, nach dem die ganze Schweiz benannt ist","steht das Kloster Einsiedeln",
+                 "werden in Ibach die berühmten Schweizer Taschenmesser hergestellt",
+                 "liegt im Muotathal das Hölloch, eine der längsten Höhlen der Welt"]},
+    OW:{name:"Obwalden", hauptort:"Sarnen", sprache:"Deutsch", berg:"Titlis", hoehe:3238, fluss:"Sarner Aa", region:3,
+        merkmale:["liegt der Sarnersee","liegt der Ferienort Engelberg",
+                 "fährt die drehende Gondel Rotair auf den Titlis"]},
+    NW:{name:"Nidwalden", hauptort:"Stans", sprache:"Deutsch", berg:"Rotstöckli", hoehe:2901, region:3,
+        merkmale:["fährt eine Seilbahn mit offenem Oberdeck aufs Stanserhorn","baut die Firma Pilatus in Stans Flugzeuge",
+                 "steht in Stans das Winkelried-Denkmal"]},
+    GL:{name:"Glarus", hauptort:"Glarus", sprache:"Deutsch", berg:"Tödi", hoehe:3614, fluss:"Linth", region:1,
+        merkmale:["liegt der Klöntalersee","kommt der Schabziger her",
+                 "gibt es seit 2011 nur noch drei Gemeinden"]},
+    ZG:{name:"Zug", hauptort:"Zug", sprache:"Deutsch", berg:"Wildspitz", hoehe:1580, region:3,
+        merkmale:["ist die Kirschtorte die bekannteste Spezialität des Hauptorts",
+                 "liegen bei Baar die Höllgrotten, Tropfsteinhöhlen im Wald"]},
+    FR:{name:"Freiburg", hauptort:"Freiburg (Fribourg)", sprache:"Deutsch und Französisch", berg:"Vanil Noir", hoehe:2389, fluss:"Saane", region:4,
+        merkmale:["liegt das Städtchen Greyerz (Gruyères)",
+                 "verläuft die Sprachgrenze mitten durch den Hauptort",
+                 "wird der Käse Vacherin fribourgeois hergestellt"]},
+    SO:{name:"Solothurn", hauptort:"Solothurn", sprache:"Deutsch", berg:"Hasenmatt", hoehe:1445, fluss:"Aare", region:2,
+        merkmale:["spielt im Hauptort die Zahl 11 eine besondere Rolle","liegt der Weissenstein",
+                 "steht die St.-Ursen-Kathedrale"]},
+    BS:{name:"Basel-Stadt", hauptort:"Basel", sprache:"Deutsch", berg:"St. Chrischona", hoehe:522, fluss:"Rhein", region:2,
+        merkmale:["beginnt die Fasnacht mit dem Morgestraich","ist die Fläche kleiner als in jedem anderen Kanton",
+                 "treffen sich die Schweiz, Deutschland und Frankreich am Dreiländereck",
+                 "steht in Riehen das Kunstmuseum Fondation Beyeler"]},
+    BL:{name:"Basel-Landschaft", hauptort:"Liestal", sprache:"Deutsch", berg:"Hinteri Egg", hoehe:1169, fluss:"Ergolz", region:2,
+        merkmale:["trennte sich 1833 die Landschaft von der Stadt Basel",
+                 "liegt das Römerstädtchen Augst mit seinem grossen Theater"]},
+    SH:{name:"Schaffhausen", hauptort:"Schaffhausen", sprache:"Deutsch", berg:"Hagen", hoehe:912, fluss:"Rhein", region:1,
+        merkmale:["steht die Festung Munot","liegt fast das ganze Gebiet nördlich des Rheins",
+                 "stürzt bei Neuhausen der Rheinfall in die Tiefe"]},
     AR:{name:"Appenzell Ausserrhoden", hauptort:"Herisau", sprache:"Deutsch", region:1,
-        merkmale:["liegt in Trogen das Kinderdorf Pestalozzi"]},
-    AI:{name:"Appenzell Innerrhoden", hauptort:"Appenzell", sprache:"Deutsch", region:1,
-        merkmale:["leben am wenigsten Menschen von allen Kantonen","kam das Frauenstimmrecht auf Kantonsebene erst 1990 – als Letztes in der Schweiz"]},
-    SG:{name:"St. Gallen", hauptort:"St. Gallen", sprache:"Deutsch", region:1,
-        merkmale:["steht die Stiftsbibliothek (UNESCO-Welterbe)","liegt die Stadt Rapperswil-Jona"]},
-    GR:{name:"Graubünden", hauptort:"Chur", sprache:"Deutsch, Rätoromanisch und Italienisch", region:5,
-        merkmale:["ist die Fläche grösser als in jedem anderen Kanton","liegt der Schweizerische Nationalpark"]},
-    AG:{name:"Aargau", hauptort:"Aarau", sprache:"Deutsch", region:2,
-        merkmale:["fliessen Aare, Reuss und Limmat zusammen (Wasserschloss)","steht das Schloss Lenzburg"]},
-    TG:{name:"Thurgau", hauptort:"Frauenfeld", sprache:"Deutsch", region:1,
-        merkmale:["nennt man die Gegend wegen der vielen Apfelbäume «Mostindien»"]},
-    TI:{name:"Tessin", hauptort:"Bellinzona", sprache:"Italienisch", region:5,
-        merkmale:["ist Italienisch die einzige Amtssprache","liegen die Städte Lugano und Locarno"]},
-    VD:{name:"Waadt", hauptort:"Lausanne", sprache:"Französisch", region:4,
-        merkmale:["liegen die Weinbergterrassen des Lavaux (UNESCO-Welterbe)","steht das Schloss Chillon"]},
-    VS:{name:"Wallis", hauptort:"Sitten (Sion)", sprache:"Französisch und Deutsch", region:5,
-        merkmale:["steht das Matterhorn","fliesst die Rhone durch das lange Haupttal"]},
+        merkmale:["liegt in Trogen das Kinderdorf Pestalozzi",
+                 "ziehen an Silvester in Urnäsch die Silvesterchläuse mit grossen Glocken herum"]},
+    AI:{name:"Appenzell Innerrhoden", hauptort:"Appenzell", sprache:"Deutsch", fluss:"Sitter", region:1,
+        merkmale:["leben am wenigsten Menschen von allen Kantonen","kam das Frauenstimmrecht auf Kantonsebene erst 1990 – als Letztes in der Schweiz",
+                 "klebt das Berggasthaus Aescher direkt an einer Felswand"]},
+    SG:{name:"St. Gallen", hauptort:"St. Gallen", sprache:"Deutsch", berg:"Ringelspitz", hoehe:3247, fluss:"Steinach", region:1,
+        merkmale:["steht die Stiftsbibliothek (UNESCO-Welterbe)","liegt die Stadt Rapperswil-Jona",
+                 "findet jedes Jahr im Oktober die OLMA-Messe statt"]},
+    GR:{name:"Graubünden", hauptort:"Chur", sprache:"Deutsch, Rätoromanisch und Italienisch", berg:"Piz Bernina", hoehe:4049, fluss:"Plessur", region:5,
+        merkmale:["ist die Fläche grösser als in jedem anderen Kanton","liegt der Schweizerische Nationalpark",
+                 "fährt der Glacier Express über das Landwasserviadukt",
+                 "liegt der Ferienort St. Moritz"]},
+    AG:{name:"Aargau", hauptort:"Aarau", sprache:"Deutsch", berg:"Geissflue", hoehe:908, fluss:"Aare", region:2,
+        merkmale:["fliessen Aare, Reuss und Limmat zusammen (Wasserschloss)","steht das Schloss Lenzburg",
+                 "ist Baden für seine heissen Thermalquellen bekannt",
+                 "steht das Kloster Muri"]},
+    TG:{name:"Thurgau", hauptort:"Frauenfeld", sprache:"Deutsch", berg:"Hohgrat", hoehe:991, fluss:"Murg", region:1,
+        merkmale:["nennt man die Gegend wegen der vielen Apfelbäume «Mostindien»",
+                 "liegt die Kartause Ittingen, ein ehemaliges Kloster"]},
+    TI:{name:"Tessin", hauptort:"Bellinzona", sprache:"Italienisch", berg:"Rheinwaldhorn", hoehe:3402, fluss:"Ticino", region:5,
+        merkmale:["ist Italienisch die einzige Amtssprache","liegen die Städte Lugano und Locarno",
+                 "liegt Ascona am Lago Maggiore",
+                 "stehen in Bellinzona drei mittelalterliche Burgen (UNESCO-Welterbe)"]},
+    VD:{name:"Waadt", hauptort:"Lausanne", sprache:"Französisch", berg:"Les Diablerets", hoehe:3210, region:4,
+        merkmale:["liegen die Weinbergterrassen des Lavaux (UNESCO-Welterbe)","steht das Schloss Chillon",
+                 "hat das Internationale Olympische Komitee seinen Sitz",
+                 "steckt in Vevey eine riesige Gabel im See"]},
+    VS:{name:"Wallis", hauptort:"Sitten (Sion)", sprache:"Französisch und Deutsch", berg:"Dufourspitze", hoehe:4634, fluss:"Rhone", region:5,
+        merkmale:["steht das Matterhorn","fliesst die Rhone durch das lange Haupttal",
+                 "liegt der Grosse Aletschgletscher, der grösste Gletscher der Alpen",
+                 "ist der höchste Berg der Schweiz zu finden"]},
     NE:{name:"Neuenburg", hauptort:"Neuenburg (Neuchâtel)", sprache:"Französisch", region:4,
-        merkmale:["liegt die Uhrenstadt La Chaux-de-Fonds"]},
-    GE:{name:"Genf", hauptort:"Genf", sprache:"Französisch", region:4,
-        merkmale:["steht die Wasserfontäne Jet d'eau","hat die UNO ihren Sitz in Europa"]},
-    JU:{name:"Jura", hauptort:"Delsberg (Delémont)", sprache:"Französisch", region:2,
-        merkmale:["feiert man 1979 als Geburtsjahr des eigenen Kantons – kein Kanton ist jünger"]}
+        merkmale:["liegt die Uhrenstadt La Chaux-de-Fonds",
+                 "wird im Val de Travers der Absinth hergestellt"]},
+    GE:{name:"Genf", hauptort:"Genf", sprache:"Französisch", berg:"Les Arales", hoehe:516, fluss:"Rhone", region:4,
+        merkmale:["steht die Wasserfontäne Jet d'eau","hat die UNO ihren Sitz in Europa",
+                 "steht das CERN mit dem grössten Teilchenbeschleuniger der Welt",
+                 "ist der Kanton fast ganz von Frankreich umgeben"]},
+    JU:{name:"Jura", hauptort:"Delsberg (Delémont)", sprache:"Französisch", berg:"Mont Raimeux", hoehe:1302, fluss:"Sorne", region:2,
+        merkmale:["feiert man 1979 als Geburtsjahr des eigenen Kantons – kein Kanton ist jünger",
+                 "werden in den Freibergen die Freiberger Pferde gezüchtet",
+                 "liegt das mittelalterliche Städtchen St-Ursanne am Doubs"]}
   },
   kapitel: [
     {nr:1, titel:"Nebel am Bodensee", region:"Ostschweiz", farbe:"var(--k1)",
@@ -299,12 +345,15 @@ const KUERZEL = Object.keys(DATEN.kantone);
 const K = k => DATEN.kantone[k];
 
 /* ---------- Ton (WebAudio, keine Dateien) ---------- */
+let audioCtx = null;
+function holeCtx(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==="suspended") audioCtx.resume(); return audioCtx; }
 const Ton = (() => {
   let ctx = null;
   function spiel(noten, typ="triangle", dauer=.12){
     if(!Zustand.einst.ton) return;
     try{
-      ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
+      ctx = holeCtx();
       let t = ctx.currentTime;
       for(const f of noten){
         const o=ctx.createOscillator(), g=ctx.createGain();
@@ -316,6 +365,62 @@ const Ton = (() => {
   return { richtig:()=>spiel([660,880]), falsch:()=>spiel([220,165],"sawtooth",.16),
            befreit:()=>spiel([523,659,784,1047],"triangle",.13), tipp:()=>spiel([440],"sine",.05),
            sieg:()=>spiel([523,659,784,659,784,1047],"square",.14) };
+})();
+
+/* ---------- Hintergrundmusik: erzeugt im Browser, keine Dateien ----------
+   Stimmungen: "abenteuer" (ruhig, geheimnisvoll), "boss" (schnell, spannend),
+   "sieg" (hell). Lautstärke: MUSIK_LAUT (0 bis 1). */
+const MUSIK_LAUT = 0.55;
+const Musik = (() => {
+  let ctx=null, haupt=null, hall=null, timer=null, naechste=0, schritt=0, stimmung="abenteuer";
+  const hz = m => 440*Math.pow(2,(m-69)/12);
+  const AKKORDE = { // MIDI-Grundtöne + Akkordtöne
+    abenteuer:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],   // Am F C G
+    boss:[[52,55,59],[52,55,59],[48,52,55],[50,54,57]],        // Em Em C D
+    sieg:[[48,52,55],[53,57,60],[55,59,62],[48,52,55]] };      // C F G C
+  const TEMPO = {abenteuer:.36, boss:.17, sieg:.28};
+  function aufbauen(){
+    ctx=holeCtx(); haupt=ctx.createGain(); haupt.gain.value=0;
+    const filter=ctx.createBiquadFilter(); filter.type="lowpass"; filter.frequency.value=2400;
+    hall=ctx.createDelay(1); hall.delayTime.value=.33; const rueck=ctx.createGain(); rueck.gain.value=.35;
+    hall.connect(rueck); rueck.connect(hall); hall.connect(filter);
+    haupt.connect(filter); filter.connect(ctx.destination);
+  }
+  function ton(f, t, dauer, typ, laut, mitHall){
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type=typ; o.frequency.value=f;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(laut, t+Math.min(.6,dauer*.3));
+    g.gain.exponentialRampToValueAtTime(.0001, t+dauer);
+    o.connect(g); g.connect(haupt); if(mitHall) g.connect(hall);
+    o.start(t); o.stop(t+dauer+.05);
+  }
+  function planen(){
+    const dt=TEMPO[stimmung];
+    while(naechste < ctx.currentTime+.4){
+      const t=naechste, akk=AKKORDE[stimmung][Math.floor(schritt/16)%4], pos=schritt%16;
+      if(stimmung==="boss"){
+        if(pos%2===0) ton(hz(akk[0]-12), t, dt*1.6, "sawtooth", .045, false);
+        if(pos%4===2) ton(hz(akk[(pos/2)%3]+12), t, dt*1.2, "square", .02, true);
+        if(pos===0) akk.forEach(m=>ton(hz(m), t, dt*16, "triangle", .025, true));
+      } else {
+        if(pos===0){ akk.forEach(m=>ton(hz(m), t, dt*16, "triangle", .03, true)); ton(hz(akk[0]-12), t, dt*8, "sine", .07, false); }
+        if(pos===8) ton(hz(akk[0]-12), t, dt*8, "sine", .06, false);
+        const dichte = stimmung==="sieg" ? .8 : .45;
+        if(pos%2===0 && Math.random()<dichte){ const m=zufall(akk)+12+(Math.random()<.3?12:0); ton(hz(m), t, dt*3, "sine", .035, true); }
+      }
+      naechste+=dt; schritt++;
+    }
+  }
+  function blenden(ziel, sek){ if(!haupt) return; const t=ctx.currentTime; haupt.gain.cancelScheduledValues(t);
+    haupt.gain.setValueAtTime(haupt.gain.value,t); haupt.gain.linearRampToValueAtTime(ziel,t+sek); }
+  return {
+    start(){ if(!Zustand.einst.musik) return; try{
+      if(!ctx) aufbauen(); holeCtx();
+      if(!timer){ naechste=ctx.currentTime+.1; timer=setInterval(planen,100); }
+      blenden(MUSIK_LAUT,1.5); }catch(e){} },
+    stopp(){ blenden(0,.8); setTimeout(()=>{ if(!Zustand.einst.musik && timer){ clearInterval(timer); timer=null; } },900); },
+    stimmung(s){ if(s===stimmung) return; stimmung=s; schritt=0; }
+  };
 })();
 
 /* ---------- Figuren (eigene Zeichnungen) ---------- */
@@ -330,7 +435,7 @@ const FIGUREN = {
 const Zustand = {
   modus:null,               // "story" | "teams"
   spielername:"",
-  einst: Object.assign({niveau:"sek", uebung:false, ton:true}, Speicher.lies("nebel_einst",{})),
+  einst: Object.assign({niveau:"sek", uebung:false, ton:true, musik:true}, Speicher.lies("nebel_einst",{})),
   story:null,               // {kapitel, befreit:{K:sterne}, energie, stuecke, start}
   teams:null,
   karteKlick:null,          // Funktion, die einen Klick auf einen Kanton verarbeitet
@@ -407,6 +512,19 @@ function optionenAus(richtig, pool, n){
   const rest = mischen(pool.filter(x=>x!==richtig)).slice(0,n-1);
   return mischen([richtig, ...rest]);
 }
+/* Wählt Fragetypen nach Gewicht; Typen ohne Daten für diesen Kanton fallen weg. */
+function moeglich(k, typ){ const d=K(k);
+  if(typ==="berg"||typ==="bergwo") return !!d.berg;
+  if(typ==="fluss") return !!d.fluss;
+  return true; }
+function typenZiehen(k, gewichte, anzahl){
+  const out=[]; let g=Object.entries(gewichte).filter(([t])=>moeglich(k,t));
+  while(out.length<anzahl && g.length){
+    const summe=g.reduce((a,[,w])=>a+w,0); let x=Math.random()*summe;
+    const i=g.findIndex(([,w])=>(x-=w)<0); out.push(g[i][0]); g.splice(i,1);
+  }
+  return out;
+}
 function frageErzeugen(k, typ){
   const d=K(k), n=anzahlOptionen(), andere=KUERZEL.filter(x=>x!==k);
   const nachbarn=KARTE.K[k].n;
@@ -440,6 +558,24 @@ function frageErzeugen(k, typ){
       const form = s => "Hier " + s + ".";
       return {typ, text:`Was trifft auf ${d.name} zu?`, optionen:mischen([m,...falsche]).map(form), richtig:form(m),
               info:`In ${d.name} ${m}.`};
+    }
+    case "berg": {
+      // Ablenker: Berge mit ähnlicher Höhe (sonst wäre es zu leicht)
+      const pool = andere.filter(x=>K(x).berg).sort((a,b)=>Math.abs(K(a).hoehe-d.hoehe)-Math.abs(K(b).hoehe-d.hoehe));
+      const ablenker = mischen(pool.slice(0,n+1)).slice(0,n-1).map(x=>K(x).berg);
+      return {typ, text:`Welcher ist der höchste Berg im Kanton ${d.name}?`, optionen:mischen([d.berg,...ablenker]), richtig:d.berg,
+              info:`Der höchste Punkt von ${d.name} ist ${d.berg} (${d.hoehe} m).`};
+    }
+    case "bergwo": {
+      const pool = andere.filter(x=>K(x).berg).sort((a,b)=>Math.abs(K(a).hoehe-d.hoehe)-Math.abs(K(b).hoehe-d.hoehe));
+      const ablenker = mischen(pool.slice(0,n+1)).slice(0,n-1);
+      return {typ, text:`In welchem Kanton ist ${d.berg} (${d.hoehe} m) der höchste Berg?`, optionen:mischen([k,...ablenker]).map(x=>K(x).name), richtig:d.name,
+              info:`${d.berg} ist der höchste Punkt von ${d.name}.`};
+    }
+    case "fluss": {
+      const fluesse=[...new Set(KUERZEL.map(x=>K(x).fluss).filter(f=>f && f!==d.fluss))];
+      return {typ, text:`Welcher Fluss fliesst durch ${d.hauptort}, den Hauptort von ${d.name}?`, optionen:mischen([d.fluss,...mischen(fluesse).slice(0,n-1)]), richtig:d.fluss,
+              info:`Durch ${d.hauptort} fliesst: ${d.fluss}.`};
     }
     case "kuerzel": {
       return {typ, text:`Welcher Kanton hat das Kürzel «${k}»?`, optionen:optionenAus(k,KUERZEL,n).map(x=>K(x).name), richtig:d.name,
@@ -504,6 +640,7 @@ function vollbild(inhalt){ const v=$("#vollbild"); v.innerHTML=""; if(!inhalt){ 
 function stoppeAlles(){ clearInterval(Zustand.bossTimer); Zustand.bossTimer=null; Zustand.karteKlick=null; banner(""); markierungenLoeschen(); $("#szene").classList.add("verborgen"); }
 
 function titelBild(){
+  Musik.stimmung("abenteuer");
   stoppeAlles(); Zustand.modus=null;
   const gespeichert=Speicher.lies("nebel_story",null);
   const menue=el("div",{class:"menue"});
@@ -530,7 +667,8 @@ function einstellungenBild(){
     el("h3",{},"Niveau"), schalter([["real","Real: 3 Antworten, mehr Zeit"],["sek","Sek: 4 Antworten"]], e.niveau, w=>e.niveau=w),
     el("h3",{},"Übungsmodus"), el("p",{class:"gedaempft"},"Unbegrenzte Energie und Blitzrunden ohne Zeitdruck – z. B. für den Einstieg oder die Kleinklasse."),
     schalter([[false,"Aus"],[true,"An"]], e.uebung, w=>e.uebung=w),
-    el("h3",{},"Ton"), schalter([[true,"An"],[false,"Aus"]], e.ton, w=>{e.ton=w; tonKnopf();}),
+    el("h3",{},"Hintergrundmusik"), schalter([[true,"An"],[false,"Aus"]], e.musik, w=>{e.musik=w; tonKnopf(); w?Musik.start():Musik.stopp();}),
+    el("h3",{},"Soundeffekte"), schalter([[true,"An"],[false,"Aus"]], e.ton, w=>{e.ton=w; tonKnopf();}),
     el("h3",{},"Spielstand"),
     el("button",{onclick:()=>frage("Gespeichertes Abenteuer auf diesem Gerät löschen?",()=>{Speicher.loesch("nebel_story");titelBild();},"Löschen")},"🗑️ Spielstand löschen"),
     el("div",{class:"menue"}, el("button",{class:"gold",onclick:titelBild},"◂ Zurück zum Start"))));
@@ -587,6 +725,7 @@ function storyFortsetzen(){
   szene([["k7","Willkommen zurück, {name}! Weiter geht's in Kapitel "+(Zustand.story.kapitel+1)+"."]], ()=> offen.length? naechsteMission() : bossStart());
 }
 function kapitelStart(){
+  Musik.stimmung("abenteuer");
   const s=Zustand.story, kap=DATEN.kapitel[s.kapitel];
   s.energie=5; storySpeichern(); hudStory();
   const p=$("#panel"); p.innerHTML="";
@@ -644,9 +783,7 @@ function naechsteMission(){
 }
 function missionFragen(ziel, sterne, meldung){
   const d=K(ziel);
-  let typen=["hauptort","nachbar","zutreffend"];
-  if(d.sprache!=="Deutsch" || Math.random()<.3) typen.push("sprache");
-  typen=mischen(typen).slice(0,2);
+  const typen=typenZiehen(ziel,{zutreffend:4, berg:3, fluss:3, hauptort:3, sprache: d.sprache==="Deutsch"?0.5:3, nachbar:1},2);
   let nr=0;
   const kopfMitMeldung = () => el("div",{}, missionsKopf(ziel,`${nr+2}/3: Frage`), nr===0? el("div",{class:"rm ok"},meldung):"");
   const naechste=()=>{
@@ -664,8 +801,12 @@ function kantonBefreien(k, sterne){
   const p=$("#panel"); p.innerHTML="";
   p.append(el("h2",{},`✨ ${K(k).name} ist befreit!`),
     el("div",{class:"sterne"}, "★".repeat(sterne)+"☆".repeat(3-sterne)),
-    el("p",{},`Hauptort: ${K(k).hauptort} · Sprache: ${K(k).sprache}`),
-    el("p",{class:"gedaempft"},"In diesem Kanton "+zufall(K(k).merkmale)+"."),
+    el("div",{class:"steckbrief"},
+      el("div",{},el("b",{},"🏛️ Hauptort: "),K(k).hauptort),
+      el("div",{},el("b",{},"🗣️ Sprache: "),K(k).sprache),
+      K(k).berg ? el("div",{},el("b",{},"⛰️ Höchster Berg: "),`${K(k).berg} (${K(k).hoehe} m)`) : "",
+      K(k).fluss ? el("div",{},el("b",{},"🌊 Fluss im Hauptort: "),K(k).fluss) : ""),
+    el("div",{class:"funfact"},el("b",{},"💡 Fun Fact: "),"In diesem Kanton "+zufall(K(k).merkmale)+"."),
     el("button",{class:"gold",onclick:naechsteMission},"Nächste Mission ▸"));
 }
 
@@ -681,6 +822,7 @@ function bossStart(){
   szene(startZeilen, ()=>bossLaufen(ziel,zeit), {ziel, zeit: Zustand.einst.uebung ? "beliebig vielen" : zeit});
 }
 function bossLaufen(ziel, zeit){
+  Musik.stimmung("boss");
   const s=Zustand.story;
   const pool = s.kapitel===4 ? KUERZEL.slice() : KUERZEL.filter(k=>s.befreit[k]!=null);
   let rest=zeit, treffer=0, ende=false;
@@ -691,7 +833,7 @@ function bossLaufen(ziel, zeit){
       el("div",{class:"reihe"}, el("span",{class:"chip"},`✅ ${treffer}/${ziel}`), el("span",{class:"chip",id:"bossZeit"}, Zustand.einst.uebung?"⏱ ohne Zeit":`⏱ ${rest}s`)), balken);
   };
   const fertig=(sieg)=>{
-    if(ende) return; ende=true; clearInterval(Zustand.bossTimer); Zustand.bossTimer=null; markierungenLoeschen();
+    if(ende) return; ende=true; clearInterval(Zustand.bossTimer); Zustand.bossTimer=null; markierungenLoeschen(); Musik.stimmung(sieg?"sieg":"abenteuer");
     if(sieg){
       Ton.sieg(); s.bosse.push(s.kapitel); s.kapitel++; s.stuecke+=5; storySpeichern(); hudStory();
       szene(DATEN.boss.sieg, ()=> s.kapitel>=5 ? schlussBild() : kapitelStart());
@@ -701,7 +843,7 @@ function bossLaufen(ziel, zeit){
   };
   const naechste=()=>{
     if(ende) return;
-    const k=zufall(pool), typ=zufall(["markiert","markiert","kuerzel","hauptort","merkmal"]);
+    const k=zufall(pool), typ=typenZiehen(k,{markiert:3, merkmal:3, bergwo:2, kuerzel:1, hauptort:2, fluss:1},1)[0];
     frageZeigen(frageErzeugen(k,typ), kopf(), ok=>{
       if(ok){ treffer++; if(treffer>=ziel) return fertig(true); }
       else if(!Zustand.einst.uebung){ rest=Math.max(0,rest-5); if(rest<=0) return fertig(false); }
@@ -717,6 +859,7 @@ function bossLaufen(ziel, zeit){
 
 /* ---------- Schluss und Urkunde ---------- */
 function schlussBild(){
+  Musik.stimmung("sieg");
   const s=Zustand.story; wolkenZeigen(false); storyKarteZeichnen(); hudStory();
   szene(DATEN.schluss, ()=>{
     const max=26*3+25;
@@ -769,6 +912,7 @@ function teamSetupBild(){
   zeichnen();
 }
 function teamsStarten(anzahl, runden, namen){
+  Musik.stimmung("abenteuer");
   stoppeAlles(); vollbild(null); Zustand.modus="teams";
   const starts=DATEN.teams.start[anzahl];
   Zustand.teams={anzahl,runden,runde:1,amZug:0,besitz:{},hq:{},
@@ -830,7 +974,7 @@ function teamFrage(k){
       w.onclick=()=>erobern(ok); w.classList.remove("verborgen");
     };
   } else {
-    const typ=zufall(["hauptort","nachbar","zutreffend","sprache","hauptort"]);
+    const typ=typenZiehen(k,{zutreffend:4, berg:3, fluss:3, hauptort:3, sprache:K(k).sprache==="Deutsch"?0.5:2, nachbar:0.5},1)[0];
     frageZeigen(frageErzeugen(k,typ), kopf, erobern);
   }
 }
@@ -840,6 +984,7 @@ function zugWeiter(){
   teamZug();
 }
 function teamsEnde(){
+  Musik.stimmung("sieg");
   const T=Zustand.teams; stoppeAlles(); hudTeams(); Ton.sieg();
   const rang=T.teams.map((t,i)=>({...t,p:punkte(i)})).sort((a,b)=>b.p-a.p);
   const p=$("#panel"); p.innerHTML="";
@@ -853,7 +998,11 @@ function teamsEnde(){
 /* =====================================================================
    START
    ===================================================================== */
-function tonKnopf(){ $("#tonKnopf").textContent = Zustand.einst.ton ? "🔊" : "🔇"; }
+function tonKnopf(){ $("#tonKnopf").textContent = Zustand.einst.ton ? "🔊" : "🔇";
+  $("#musikKnopf").textContent = Zustand.einst.musik ? "🎵" : "🎵 aus"; $("#musikKnopf").style.opacity = Zustand.einst.musik ? 1 : .5; }
+$("#musikKnopf").addEventListener("click",()=>{ Zustand.einst.musik=!Zustand.einst.musik; einstSpeichern(); tonKnopf(); Zustand.einst.musik?Musik.start():Musik.stopp(); });
+// Browser erlauben Ton erst nach dem ersten Tippen: Musik dann starten
+document.addEventListener("pointerdown",()=>Musik.start(),{once:true});
 $("#tonKnopf").addEventListener("click",()=>{ Zustand.einst.ton=!Zustand.einst.ton; einstSpeichern(); tonKnopf(); });
 $("#menueKnopf").addEventListener("click",()=>frage("Zurück zum Startbildschirm? Das Abenteuer bleibt gespeichert, eine laufende Team-Eroberung nicht.",titelBild,"Zum Start"));
 karteAufbauen(); tonKnopf(); hud("","",""); titelBild();
