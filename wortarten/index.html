@@ -67,6 +67,9 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #d9d0bd}
 #knopfA small{display:block;font-size:11px;font-weight:700;line-height:1.1;text-align:center}
 #knopfA.gedrueckt{transform:scale(.9);opacity:1}
 body.hoch #knopfA{bottom:60px}
+#vollbildKnopf{position:fixed;z-index:20;width:40px;height:40px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);
+  background:rgba(20,15,34,.75);color:#fff;font-size:20px;padding:0;cursor:pointer}
+body.hoch #vollbildKnopf{display:none}
 #drehTipp{display:none;position:fixed;left:0;right:0;text-align:center;color:rgba(233,225,255,.6);font-size:15px;pointer-events:none;z-index:16}
 body.hoch #drehTipp{display:block}
 
@@ -137,6 +140,7 @@ pre.regeln{font-size:12px;background:#f3eefc;padding:10px;border-radius:8px;over
   <button id="knopfProbe" aria-label="Probe">Probe</button>
 </div>
 <button id="menuKnopf" aria-label="Menü">☰</button>
+<button id="vollbildKnopf" class="verborgen" aria-label="Vollbild">⛶</button>
 <div id="toast"></div>
 <div id="drehTipp">↻ Tipp: Gerät quer drehen für ein grösseres Bild</div>
 <div id="overlay" class="verborgen"></div>
@@ -693,7 +697,7 @@ const KARTEN = {
     "TT....T....TTTT",
     "TTTTTTTTTTTTTTT"] }
 };
-const RUINEN_TRUHE = [7, 6];
+const RUINEN_TRUHE = [3, 5];
 
 const VORLAGEN = {
   halle: [
@@ -853,7 +857,10 @@ function baueRaum(id) {
     r = { id, typ, art, ziel: art === "B" ? BONUS_ZIEL[teil] : art, name: WA[art].ort + ": " + namen[typ], boden: "_",
           farbe: art === "B" ? WA[BONUS_ZIEL[teil]].farbe : WA[art].farbe, karte: VORLAGEN[typ].map(z => z.split("")) };
   }
-  if (fortschritt) for (const [c, rr2, ch] of (fortschritt.aenderungen[id] || [])) r.karte[rr2][c] = ch;
+  if (fortschritt) {
+    if (id === "ruinen") fortschritt.aenderungen[id] = (fortschritt.aenderungen[id] || []).map(([c, rr2, ch]) => ch === "Z" && c === 7 && rr2 === 6 ? [RUINEN_TRUHE[0], RUINEN_TRUHE[1], "Z"] : [c, rr2, ch]);
+    for (const [c, rr2, ch] of (fortschritt.aenderungen[id] || [])) r.karte[rr2][c] = ch;
+  }
   return r;
 }
 function karteAendern(c, r, ch) {
@@ -1283,6 +1290,8 @@ function update(dt) {
   const s = spieler;
   if (s.unverwundbar > 0) s.unverwundbar -= dt;
 
+  // Steckt die Figur in einem Hindernis (z.B. eine Truhe ist unter ihr erschienen), wird sie befreit
+  if (!frei(s.x, s.y, s.w, s.h)) befreien();
   // Bewegung (mit Sprint ab dem Verb-Stein)
   if (s.kt > 0) { s.kt -= dt; bewegeAchse(s, s.kvx * dt, 0); bewegeAchse(s, 0, s.kvy * dt); }
   s.bewegt = false;
@@ -1361,6 +1370,13 @@ function update(dt) {
   dinge = dinge.filter(e => !e.weg);
 }
 
+function befreien() {
+  const s = spieler;
+  for (let d = 2; d <= 48; d += 2) for (const [vx, vy] of [[0, 1], [0, -1], [-1, 0], [1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    const nx = s.x + vx * d, ny = s.y + vy * d;
+    if (nx >= 0 && ny >= 0 && nx + s.w <= W && ny + s.h <= HOEHE * T && frei(nx, ny, s.w, s.h)) { s.x = nx; s.y = ny; return; }
+  }
+}
 function vorneFeld(weite = 20) {
   const s = spieler, [vx, vy] = DIRV[s.dir];
   return [Math.floor((s.x + s.w / 2 + vx * weite) / T), Math.floor((s.y + s.h / 2 + vy * weite) / T)];
@@ -1523,10 +1539,10 @@ function geistBewegen(e, dt) {
     if (e.gebannt <= 0) { e.gebannt = 0; if (raum.gebannt === e) raum.gebannt = null; schwebeText(e.x + e.w / 2, e.y - 4, "Entwischt!", "#8f2a22"); }
     return;
   }
-  const tempo = raum.cfg.tempo, v = (e.wort ? 26 : 38) * tempo;
+  const tempo = raum.cfg.tempo * (raum.aufgabe === "bannen" ? .75 : 1), v = (e.wort ? 26 : 38) * tempo;
   let muster = "wandern";
   if (e.wort && raum.typ === "halle") muster = raum.art === "B" ? (e.muster || (e.muster = zufall(["huepfen", "schweben", "steif"]))) :
-    { N: "wandern", V: "huepfen", A: "schweben", P: "verstecken", T: "steif" }[raum.art];
+    { N: "wandern", V: "huepfen", A: "schweben", P: raum.aufgabe === "bannen" ? "schweben" : "verstecken", T: "steif" }[raum.art];
   if (muster === "huepfen") {
     e.wechsel -= dt;
     if (e.wechsel <= 0) {
@@ -1645,18 +1661,29 @@ const SCHRIFT = 'system-ui,-apple-system,"Segoe UI",Arial,sans-serif';
 const puffer = document.createElement("canvas"), pctx = puffer.getContext("2d");
 let massstab = 1, dpr = 1, g = ctx, pufferSchluessel = "", anim = { W: [], L: [], Y: [], N: [], M: [] };
 
+/* Auf Handys wird nicht mehr der ganze Raum verkleinert, sondern näher herangezoomt;
+   die Kamera folgt der Spielfigur. VW × VH = sichtbarer Ausschnitt in Spielpunkten. */
+let VW = W, VH = H, kamera = { ox: 0, oy: 0 };
 function groesse() {
-  const hoch = innerHeight > innerWidth;
+  const vv = window.visualViewport, bw = Math.round(vv ? vv.width : innerWidth), bh = Math.round(vv ? vv.height : innerHeight);
+  const hoch = bh > bw;
   document.body.classList.toggle("hoch", istTouch && hoch);
-  const verfW = innerWidth - 8, verfH = innerHeight - 8 - (istTouch && hoch ? 250 : 0);
-  massstab = Math.max(.4, Math.min(verfW / W, verfH / H));
-  const cw = Math.round(W * massstab), chh = Math.round(H * massstab);
+  document.body.classList.toggle("quer", istTouch && !hoch);
+  const verfW = bw - (istTouch ? 0 : 8), verfH = bh - (istTouch ? 0 : 8) - (istTouch && hoch ? 250 : 0);
+  const passt = Math.min(verfW / W, verfH / H);
+  let sk = passt;
+  if (istTouch && hoch) sk = Math.max(passt, Math.min(1.3, verfH / H));
+  if (istTouch && !hoch) sk = Math.max(passt, Math.min(1.75, (verfW - 230) / W));
+  massstab = Math.max(.4, sk);
+  const cw = Math.round(Math.min(verfW, W * massstab)), chh = Math.round(Math.min(verfH, H * massstab));
+  VW = cw / massstab; VH = chh / massstab;
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   if (cw * chh * dpr * dpr > 2.4e6) dpr = Math.max(1, Math.sqrt(2.4e6 / (cw * chh)));
   leinwand.style.width = cw + "px"; leinwand.style.height = chh + "px";
   leinwand.width = Math.round(cw * dpr); leinwand.height = Math.round(chh * dpr);
-  ctx.setTransform(leinwand.width / W, 0, 0, leinwand.height / H, 0, 0);
-  puffer.width = leinwand.width; puffer.height = Math.round(leinwand.height * (HOEHE * T) / H);
+  ctx.setTransform(leinwand.width / VW, 0, 0, leinwand.height / VH, 0, 0);
+  const k = leinwand.width / VW;
+  puffer.width = Math.round(W * k); puffer.height = Math.round(HOEHE * T * k);
   pufferSchluessel = "";
   requestAnimationFrame(menuePlatzieren);
 }
@@ -1665,8 +1692,14 @@ function menuePlatzieren() {
   k.style.width = k.style.height = s + "px"; k.style.fontSize = Math.round(s * .5) + "px";
   k.style.left = Math.round(r.right - s - 2) + "px"; k.style.top = Math.round(r.top + 1) + "px";
   const tipp = $("#drehTipp"); tipp.style.top = Math.round(r.bottom + 14) + "px";
+  const vb = $("#vollbildKnopf");
+  vb.style.left = Math.round(r.right - 2 * s - 8) + "px"; vb.style.top = Math.round(r.top + 1) + "px"; vb.style.width = vb.style.height = s + "px";
 }
-addEventListener("resize", groesse);
+let groesseTimer = null;
+const groesseSpaeter = () => { groesse(); clearTimeout(groesseTimer); groesseTimer = setTimeout(groesse, 350); };
+addEventListener("resize", groesseSpaeter);
+addEventListener("orientationchange", groesseSpaeter);
+if (window.visualViewport) visualViewport.addEventListener("resize", groesseSpaeter);
 
 const hash = (c, r) => (((c * 73856093) ^ (r * 19349663)) >>> 0);
 const zuf = (h, n) => ((h >>> n) & 255) / 255;
@@ -2260,7 +2293,7 @@ function zeichneDing(e) {
 
 
 function balken(b) {
-  const w = 60, x = Math.max(4, Math.min(W - w - 4, b.x + b.w / 2 - w / 2)), y = b.y + HUD + b.h + 8;
+  const w = 60, x = Math.max(4, Math.min(VW - w - 4, kamera.ox + b.x + b.w / 2 - w / 2)), y = Math.min(VH - 40, kamera.oy + b.y + HUD + b.h + 8);
   rr(x - 1.5, y - 1.5, w + 3, 9, 4.5); fuell("rgba(0,0,0,.6)");
   if (b.leben > 0) { rr(x, y, w * b.leben / b.maxLeben, 6, 3); fuell(lin(0, y, 0, y + 6, [b.art ? farbe(WA[b.art].farbe, 1.4) : "#e2b8ff", b.art ? WA[b.art].farbe : "#a35fd6"])); }
 }
@@ -2372,8 +2405,8 @@ function satzBanner(item, y0, luecke) {
     return w;
   };
   let breite = mass();
-  while (breite > W - 40 && groesse > 10) { groesse--; breite = mass(); }
-  const bx = W / 2 - breite / 2 - 12, bh = groesse + 14;
+  while (breite > VW - 40 && groesse > 10) { groesse--; breite = mass(); }
+  const bx = VW / 2 - breite / 2 - 12, bh = groesse + 14;
   rr(bx + 1, y0 + 2, breite + 24, bh, 10); fuell("rgba(0,0,0,.3)");
   rr(bx, y0, breite + 24, bh, 10); fuell("#fffdf5"); linie("#3b2a5e", 2);
   let x = bx + 12;
@@ -2391,11 +2424,18 @@ function zeichnen() {
   if (!raum) return;
   g = ctx;
   pufferPruefen();
+  const sichtH = VH - HUD, sx = spieler.x + spieler.w / 2, sy = spieler.y + spieler.h / 2;
+  kamera.ox = VW >= W ? (VW - W) / 2 : -Math.max(0, Math.min(W - VW, sx - VW / 2));
+  kamera.oy = sichtH >= HOEHE * T ? (sichtH - HOEHE * T) / 2 : -Math.max(0, Math.min(HOEHE * T - sichtH, sy - sichtH / 2));
+  ctx.fillStyle = "#0b0912"; ctx.fillRect(0, 0, VW, VH);
+  const k = leinwand.width / VW;
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(puffer, 0, Math.round(leinwand.height * HUD / H));
+  ctx.drawImage(puffer, Math.round(kamera.ox * k), Math.round((HUD + kamera.oy) * k));
   ctx.restore();
-  ctx.save(); ctx.translate(0, HUD);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, HUD, VW, sichtH); ctx.clip();
+  ctx.translate(kamera.ox, HUD + kamera.oy);
   ctx.beginPath(); ctx.rect(0, 0, W, HOEHE * T); ctx.clip();
   animierteFelder();
   etiketten = []; belegt = [];
@@ -2417,30 +2457,32 @@ function zeichnen() {
     zeichneHUD(); zeichneAuftrag();
     const L = raum.luecke;
     if (L && L.aktuell && raum.typ === "halle" && !fortschritt.tempel[raum.art].halle && zustand === "laufen")
-      satzBanner({ satz: L.aktuell.text, wort: L.aktuell.wort }, H - 62, L.aktuell.gefunden ? "voll" : "offen");
-    else if (fokus && fokus.satz && zustand === "laufen") satzBanner(fokus.item, H - 62);
+      satzBanner({ satz: L.aktuell.text, wort: L.aktuell.wort }, VH - 62, L.aktuell.gefunden ? "voll" : "offen");
+    else if (fokus && fokus.satz && zustand === "laufen") satzBanner(fokus.item, VH - 62);
   }
-  else rect("#140f22", 0, 0, W, HUD);
-  if (blende > 0) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, blende / .35)})`; ctx.fillRect(0, HUD, W, H - HUD); }
+  else rect("#140f22", 0, 0, VW, HUD);
+  if (blende > 0) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, blende / .35)})`; ctx.fillRect(0, HUD, VW, VH - HUD); }
 }
 
 function zeichneHUD() {
-  rect(lin(0, 0, 0, HUD, ["#231b3a", "#140f22"]), 0, 0, W, HUD);
+  rect(lin(0, 0, 0, HUD, ["#231b3a", "#140f22"]), 0, 0, VW, HUD);
   rect("#4a3876", 0, HUD - 2, W, 2);
-  const max = fortschritt.maxHp / 2, zweiZeilen = max > 8;
+  const max = fortschritt.maxHp / 2, proZeile = VW < 400 ? 5 : 8, zweiZeilen = max > proZeile;
   for (let i = 0; i < max; i++) {
     const rest = spieler.hp - i * 2, s = zweiZeilen ? 12 : 15;
-    herz(8 + (i % 8) * (s + 3), zweiZeilen ? 3 + Math.floor(i / 8) * 14 : 8.5, rest >= 2 ? 2 : rest === 1 ? 1 : 0, s);
+    herz(8 + (i % proZeile) * (s + 3), zweiZeilen ? 3 + Math.floor(i / proZeile) * 14 : 8.5, rest >= 2 ? 2 : rest === 1 ? 1 : 0, s);
   }
+  const herzEnde = 8 + Math.min(max, proZeile) * ((zweiZeilen ? 12 : 15) + 3), steinX = Math.max(herzEnde + 6, Math.min(152, VW - 230));
   ORDNUNG.forEach((a, i) => {
-    const x = 160 + i * 21;
+    const x = steinX + 8 + i * 21;
     if (fortschritt.tempel[a].stein) edelstein(x, 16, 7.5, WA[a].farbe, true);
     else { g.beginPath(); g.moveTo(x, 8.5); g.lineTo(x + 7.5, 14.5); g.lineTo(x, 23.5); g.lineTo(x - 7.5, 14.5); g.closePath(); fuell("rgba(255,255,255,.05)"); linie("#5e5284", 1.2); }
   });
-  kreis(272, 16, 6.5); fuell(rad(270, 14, 0, 7, ["#fff1a8", "#f0b429", "#b07a00"])); linie("#6e4c05", 1);
+  const mx = steinX + 8 + 5 * 21 + 4;
+  kreis(mx, 16, 6.5); fuell(rad(mx - 2, 14, 0, 7, ["#fff1a8", "#f0b429", "#b07a00"])); linie("#6e4c05", 1);
   g.font = `700 12px ${SCHRIFT}`; g.textAlign = "left"; g.textBaseline = "middle"; g.fillStyle = "#ffe8a0";
-  g.fillText(String(fortschritt.muenzen), 282, 16.5);
-  let x = 312;
+  g.fillText(String(fortschritt.muenzen), mx + 10, 16.5);
+  let x = mx + 40;
   if (fortschritt.traenke > 0) {
     g.beginPath(); g.moveTo(x + 3, (6)); g.lineTo(x + 7, (6)); g.lineTo(x + 7, (10)); g.quadraticCurveTo(x + 12, (13), x + 10, (22)); g.lineTo(x, (22)); g.quadraticCurveTo(x - 2, (13), x + 3, (10)); g.closePath();
     fuell(lin(0, 10, 0, 22, ["#ff9ac0", "#e0336f"])); linie("#5a0f2a", 1);
@@ -2453,10 +2495,10 @@ function zeichneHUD() {
       g.lineCap = "round"; linie("#8a5a00", 3.6); linie("#f6c33b", 2.2); g.lineCap = "butt"; x += 24;
     }
   }
-  const name = raum.typ === "aussen" ? raum.name : raum.typ === "ende" ? "Thronsaal" : WA[raum.art].ort, platz = W - 48 - (x + 22);
+  const name = raum.typ === "aussen" ? raum.name : raum.typ === "ende" ? "Thronsaal" : WA[raum.art].ort, rechts = VW - (istTouch && !document.body.classList.contains("hoch") && !$("#vollbildKnopf").classList.contains("verborgen") ? 92 : 48), platz = rechts - (x + 22);
   for (let gr = 12; gr >= 9; gr--) {
     g.font = `600 ${gr}px ${SCHRIFT}`;
-    if (g.measureText(name).width <= platz) { g.textAlign = "right"; g.textBaseline = "middle"; g.fillStyle = "#e9e1ff"; g.fillText(name, W - 48, 16.5); break; }
+    if (g.measureText(name).width <= platz) { g.textAlign = "right"; g.textBaseline = "middle"; g.fillStyle = "#e9e1ff"; g.fillText(name, rechts, 16.5); break; }
   }
 }
 
@@ -2482,9 +2524,11 @@ function zeichneAuftrag() {
     const g2 = ORDNUNG[raum.plattenNaechste]; text = `Platten-Rätsel: Tritt jetzt auf ${WA[g2].ein}.`; f = "#7a6a44";
   }
   if (!text) return;
-  g.font = `600 13px ${SCHRIFT}`; const w = g.measureText(text).width + 22;
-  rr(W / 2 - w / 2, H - 27, w, 23, 11); fuell("rgba(255,253,245,.94)"); linie(f, 2);
-  g.fillStyle = "#1b1530"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, W / 2, H - 15);
+  let gr = 13; g.font = `600 ${gr}px ${SCHRIFT}`;
+  while (g.measureText(text).width + 22 > VW - 8 && gr > 9) { gr--; g.font = `600 ${gr}px ${SCHRIFT}`; }
+  const w = g.measureText(text).width + 22;
+  rr(VW / 2 - w / 2, VH - 27, w, 23, 11); fuell("rgba(255,253,245,.94)"); linie(f, 2);
+  g.fillStyle = "#1b1530"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, VW / 2, VH - 15);
 }
 
 /* ========================================================================
@@ -3198,6 +3242,16 @@ onlineEinrichten();
 wortdatenLaden();
 Musik.an = Speicher.lies("hueterMusik", true) !== false;
 if (istTouch) $("#steuerung").classList.remove("verborgen");
+if (istTouch && document.fullscreenEnabled && !eingebettet) {
+  const vb = $("#vollbildKnopf"); vb.classList.remove("verborgen");
+  vb.addEventListener("click", () => {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen().then(() => { try { screen.orientation.lock("landscape").catch(() => {}); } catch (e) {} }).catch(() => {});
+    } catch (e) {}
+  });
+  document.addEventListener("fullscreenchange", groesseSpaeter);
+}
 groesse();
 raum = baueRaum("dorf"); { const p = feldPos(7, 6); spieler.x = p.x; spieler.y = p.y; }
 let letzte = performance.now();
