@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Zwischen den Kriegen – Dashboard für die Lehrperson</title>
+<style>
+:root{--bg:#f3efe6;--papier:#fffdf8;--tinte:#1f1b16;--grau:#6b6256;--linie:#d9d0bf;--rot:#7a2a22;--gruen:#2e6b43;--gelb:#b8862b;--blau:#2c4a6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tinte);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{background:#1d1a17;color:#f2ead8;padding:14px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header h1{font:700 22px Georgia,serif;margin:0}
+header .unter{color:#bfb39b;font-size:14px}
+header .rechts{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+main{max-width:1400px;margin:0 auto;padding:18px 22px 60px}
+button,select,input{font:inherit}
+button{min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid #b8ab92;background:#fff;color:var(--tinte);cursor:pointer}
+button.haupt{background:var(--rot);border-color:var(--rot);color:#fff;font-weight:700}
+button.klein{min-height:30px;padding:2px 10px;font-size:14px}
+input,select{min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid #b8ab92;background:#fff}
+.karte{background:var(--papier);border:1px solid var(--linie);border-radius:14px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.anmeldung{max-width:460px;margin:60px auto}
+.anmeldung label{display:block;margin:12px 0 4px;font-weight:600}
+.anmeldung input{width:100%}
+.meldung{min-height:22px;color:var(--rot);margin-top:10px}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kachel{background:var(--papier);border:1px solid var(--linie);border-radius:14px;padding:12px 14px}
+.kachel b{display:block;font-size:28px;font-family:Georgia,serif}
+.kachel span{color:var(--grau);font-size:14px}
+.werkzeug{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;background:var(--papier)}
+th,td{border-bottom:1px solid var(--linie);padding:8px 8px;text-align:left;vertical-align:middle}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--grau);background:#f7f2e7;position:sticky;top:0;cursor:pointer}
+tr.zeile{cursor:pointer}
+tr.zeile td:first-child{white-space:nowrap}
+tr.zeile:hover{background:#f6efe1}
+.balken{display:inline-block;width:120px;height:10px;border-radius:6px;background:#e7dfcf;overflow:hidden;vertical-align:middle}
+.balken i{display:block;height:100%;background:var(--gruen)}
+.stufen{display:inline-flex;gap:4px}
+.stufen span{min-width:46px;text-align:center;border-radius:8px;padding:1px 6px;font-size:13px;font-weight:700;color:#fff}
+.s1{background:#3d6b4a}.s2{background:#8a6a1f}.s3{background:#7a2a22}
+.grau{color:var(--grau)}
+.alt{color:#9a3a2a;font-weight:600}
+.panel{position:fixed;inset:0;background:rgba(20,16,12,.45);display:flex;justify-content:flex-end;z-index:20}
+.panel .innen{width:min(900px,100%);height:100%;overflow:auto;background:var(--papier);padding:20px 24px;box-shadow:-6px 0 20px rgba(0,0,0,.2)}
+.panel h2{font:700 26px Georgia,serif;margin:0 0 4px}
+.panel h3{margin:18px 0 6px;font:700 19px Georgia,serif}
+.kartenraster{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.kartenraster>div{border:1px solid var(--linie);border-radius:10px;padding:8px 10px;font-size:14px}
+.marke{display:inline-block;min-width:26px;text-align:center;border-radius:6px;padding:0 5px;margin-right:3px;font-weight:700}
+.m1{background:#d8ecdc;color:#22553a}.m2{background:#f2e4c2;color:#7a5a12}.m0{background:#f3d6d1;color:#7a2a22}.mx{background:#ece7dd;color:#8a8070}
+.heat td{text-align:center;font-weight:700;font-size:14px}
+.heat td:first-child{text-align:left;font-weight:400}
+.hinweis{background:#fff6df;border:1px solid #e5cf94;border-radius:12px;padding:12px 14px}
+textarea{width:100%;font:12px monospace;border-radius:8px;border:1px solid #b8ab92;padding:8px}
+.verborgen{display:none!important}
+@media print{header .rechts,.werkzeug,button{display:none!important}.panel{position:static;background:none}.panel .innen{box-shadow:none;width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Zwischen den Kriegen</h1><div class="unter">Dashboard für die Lehrperson · Ergebnisse der Klasse</div></div>
+  <div class="rechts">
+    <span id="stand" class="unter"></span>
+    <button id="neu" class="verborgen">Aktualisieren</button>
+    <button id="abmelden" class="verborgen">Abmelden</button>
+  </div>
+</header>
+<main>
+  <section id="einrichtung" class="karte hinweis verborgen"></section>
+  <section id="anmeldung" class="karte anmeldung verborgen">
+    <h2 style="font:700 24px Georgia,serif;margin:0 0 6px">Anmelden</h2>
+    <p class="grau" style="margin:0">Mit dem Lehrerkonto aus der Firebase-Konsole. Das Passwort wird nicht gespeichert.</p>
+    <label for="mail">E-Mail</label><input id="mail" type="email" autocomplete="username">
+    <label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password">
+    <div style="margin-top:16px"><button id="login" class="haupt">Anmelden</button></div>
+    <div id="loginMeldung" class="meldung"></div>
+  </section>
+  <section id="uebersicht" class="verborgen">
+    <div id="kacheln" class="kacheln"></div>
+    <div class="werkzeug">
+      <select id="filterKlasse"><option value="">Alle Klassen</option></select>
+      <input id="suche" placeholder="Kürzel suchen" style="width:180px">
+      <button id="csv">CSV exportieren</button>
+      <button id="drucken">Drucken</button>
+      <span class="grau" style="font-size:14px">Tippe auf eine Zeile für die Einzelheiten.</span>
+    </div>
+    <div class="karte" style="padding:0;overflow:auto"><table id="tabelle"></table></div>
+    <div class="karte"><h3 style="margin-top:0;font:700 19px Georgia,serif">Welche Fragen waren schwierig?</h3>
+      <p class="grau" style="margin-top:0;font-size:14px">Anteil richtig beim ersten Versuch, über alle Lernenden, die die Karte gefunden haben.</p>
+      <div style="overflow:auto"><table id="heat" class="heat"></table></div></div>
+  </section>
+</main>
+<div id="panel" class="panel verborgen"><div class="innen" id="panelInnen"></div></div>
+<script>
+"use strict";
+/* Werte aus der Firebase-Konsole (werden beim Bauen aus DATEN.online gesetzt) */
+const CONFIG = {"datenbank": "", "apiKey": "", "projekt": "zdk"};
+/* Kapitel, Karten und Texte aus dem Spiel (beim Bauen erzeugt) */
+const META = {"kapitel": [{"nr": 1, "titel": "November 1918", "ichKann": ["Ich kann erklären, warum die Menschen in Berlin 1918 Hunger hatten.", "Ich kann beschreiben, was am 9. November 1918 in Berlin geschah.", "Ich kann erklären, warum Eberts Satz später gefährlich war."]}], "karten": {"w_hunger": {"titel": "Hunger im Krieg", "kapitel": 1, "stufen": [1, 2, 3]}, "w_juden": {"titel": "Jüdische Soldaten", "kapitel": 1, "stufen": [1, 2, 3]}, "w_versehrte": {"titel": "Verwundet für immer", "kapitel": 1, "stufen": [1, 2, 3]}, "w_revolution": {"titel": "Revolution in Berlin", "kapitel": 1, "stufen": [1, 2, 3]}, "w_9nov": {"titel": "Der Kaiser muss gehen", "kapitel": 1, "stufen": [1, 2, 3]}, "w_republik": {"titel": "Zwei Republiken an einem Tag", "kapitel": 1, "stufen": [1, 2, 3]}, "w_waffenstillstand": {"titel": "Waffenstillstand", "kapitel": 1, "stufen": [1, 2, 3]}, "w_heimkehr": {"titel": "Die Soldaten kehren heim", "kapitel": 1, "stufen": [1, 2, 3]}, "w_landesstreik": {"titel": "Landesstreik in der Schweiz", "kapitel": 1, "stufen": [1, 2, 3]}}};
+
+const $ = s => document.querySelector(s);
+const el = (tag, at, ...kinder) => { const e = document.createElement(tag); for (const k in (at || {})) { const v = at[k]; if (v == null) continue; if (k.startsWith("on")) e[k] = v; else if (k === "class") e.className = v; else e.setAttribute(k, v); }
+  for (const c of kinder.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : String(c)); return e; };
+let token = null, ablauf = 0, daten = {}, sortierung = { feld: "zeit", ab: true }, taktId = null;
+
+/* --- Anmeldung (Firebase Authentication, REST) --- */
+async function anmelden(mail, pw) {
+  const a = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${CONFIG.apiKey}`,
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: mail, password: pw, returnSecureToken: true }) });
+  if (!a.ok) throw new Error("Anmeldung fehlgeschlagen. E-Mail oder Passwort stimmt nicht.");
+  const d = await a.json(); token = d.idToken; ablauf = Date.now() + 55 * 60 * 1000;
+}
+function url(pfad) { return `${CONFIG.datenbank.replace(/\/$/, "")}/${CONFIG.projekt}/${pfad}.json?auth=${encodeURIComponent(token)}`; }
+async function laden() {
+  if (!token || Date.now() > ablauf) { abmelden("Die Anmeldung ist abgelaufen. Bitte neu anmelden."); return; }
+  try {
+    const a = await fetch(url("eingaben"));
+    if (a.status === 401 || a.status === 403) { abmelden("Kein Zugriff. Stimmt die UID in den Regeln mit diesem Konto überein?"); return; }
+    if (!a.ok) throw new Error("HTTP " + a.status);
+    daten = (await a.json()) || {};
+    $("#stand").textContent = "Stand " + new Date().toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    zeichnen();
+  } catch (e) { $("#stand").textContent = "Keine Verbindung – letzter Stand wird gezeigt"; }
+}
+function abmelden(grund) {
+  token = null; if (taktId) clearInterval(taktId); taktId = null;
+  $("#uebersicht").classList.add("verborgen"); $("#neu").classList.add("verborgen"); $("#abmelden").classList.add("verborgen");
+  $("#anmeldung").classList.remove("verborgen"); $("#loginMeldung").textContent = grund || ""; $("#pw").value = "";
+}
+
+/* --- Aufbereitung --- */
+function eintraege() {
+  return Object.entries(daten).map(([id, e]) => { let w = {}; try { w = JSON.parse(e.wert || "{}"); } catch (x) { }
+    return { id, kuerzel: e.kuerzel || "?", klasse: e.klasse || "", zeit: e.zeit || 0, stand: e.stand || "", w }; });
+}
+function kartenStat(w, nr) {
+  const ids = Object.keys(META.karten).filter(k => !nr || META.karten[k].kapitel === nr);
+  const r = { gefunden: 0, total: ids.length, s: { 1: [0, 0], 2: [0, 0], 3: [0, 0] } };
+  for (const id of ids) { const f = (w.karten || {})[id]; if (!f) continue; r.gefunden++;
+    META.karten[id].stufen.forEach((st, i) => { r.s[st][1]++; if (f[i] === 1) r.s[st][0]++; }); }
+  return r;
+}
+const prozent = (a, b) => b ? Math.round(100 * a / b) : null;
+function relativ(t) { if (!t) return "–"; const m = Math.round((Date.now() - t) / 60000); if (m < 1) return "gerade eben"; if (m < 60) return `vor ${m} Min.`; const h = Math.round(m / 60); if (h < 24) return `vor ${h} Std.`; return new Date(t).toLocaleDateString("de-CH"); }
+const FIG = { grete: "Grete", karl: "Karl" }, IK = { "Noch nicht": "😟", "Teilweise": "😐", "Ja, sicher": "🙂" };
+
+function zeichnen() {
+  const alle = eintraege();
+  const klassen = [...new Set(alle.map(e => e.klasse).filter(Boolean))].sort();
+  const fk = $("#filterKlasse"), wahl = fk.value;
+  fk.replaceChildren(el("option", { value: "" }, "Alle Klassen"), ...klassen.map(k => el("option", { value: k }, k))); fk.value = klassen.includes(wahl) ? wahl : "";
+  const suche = $("#suche").value.trim().toLowerCase();
+  const liste = alle.filter(e => (!fk.value || e.klasse === fk.value) && (!suche || e.kuerzel.toLowerCase().includes(suche)));
+  // Kacheln
+  const aktivHeute = liste.filter(e => Date.now() - e.zeit < 24 * 3600 * 1000).length;
+  const fertig = n => liste.filter(e => e.w.erg && e.w.erg[n] && e.w.erg[n].fertig).length;
+  const sum = liste.reduce((a, e) => { const k = kartenStat(e.w); [1, 2, 3].forEach(s => { a[s][0] += k.s[s][0]; a[s][1] += k.s[s][1]; }); return a; }, { 1: [0, 0], 2: [0, 0], 3: [0, 0] });
+  $("#kacheln").replaceChildren(
+    el("div", { class: "kachel" }, el("b", {}, liste.length), el("span", {}, "Lernende mit Spielstand")),
+    el("div", { class: "kachel" }, el("b", {}, aktivHeute), el("span", {}, "in den letzten 24 Stunden aktiv")),
+    ...META.kapitel.slice(0, 8).map(k => el("div", { class: "kachel" }, el("b", {}, `${fertig(k.nr)}/${liste.length}`), el("span", {}, `Kapitel ${k.nr} abgeschlossen · ${k.titel}`))),
+    el("div", { class: "kachel" }, el("b", {}, [1, 2, 3].map(s => (prozent(...sum[s]) ?? "–") + "%").join(" · ")), el("span", {}, "richtig beim 1. Versuch: Stufe 1 · 2 · 3")));
+  // Tabelle
+  const zeilen = liste.map(e => { const k = kartenStat(e.w), fk2 = Object.keys(e.w.erg || {}).filter(n => e.w.erg[n].fertig).length;
+    const letzt = Object.keys(e.w.erg || {}).map(Number).filter(n => e.w.erg[n].fertig).sort((a, b) => b - a)[0];
+    return { e, k, fk: fk2, letzt }; });
+  const S = sortierung;
+  const schluessel = { kuerzel: z => z.e.kuerzel.toLowerCase(), klasse: z => z.e.klasse, kapitel: z => (z.e.w.kapitel || 0) * 1000 + z.fk, karten: z => z.k.gefunden, stufe: z => prozent(z.k.s[3][0], z.k.s[3][1]) ?? -1, zeit: z => z.e.zeit, spielzeit: z => z.e.w.spielzeit || 0 };
+  zeilen.sort((a, b) => { const x = schluessel[S.feld](a), y = schluessel[S.feld](b); return (x > y ? 1 : x < y ? -1 : 0) * (S.ab ? -1 : 1); });
+  const kopf = (t, f) => el("th", { onclick: () => { sortierung = { feld: f, ab: S.feld === f ? !S.ab : true }; zeichnen(); } }, t + (S.feld === f ? (S.ab ? " ▼" : " ▲") : ""));
+  $("#tabelle").replaceChildren(
+    el("thead", {}, el("tr", {}, kopf("Kürzel", "kuerzel"), kopf("Klasse", "klasse"), el("th", {}, "Figur"), kopf("Kapitel · Ort", "kapitel"), kopf("Karten", "karten"), kopf("1. Versuch (Stufe 1 · 2 · 3)", "stufe"), el("th", {}, "Letzter Abschluss"), el("th", {}, "Ich kann"), kopf("Spielzeit", "spielzeit"), kopf("Zuletzt", "zeit"))),
+    el("tbody", {}, zeilen.length ? zeilen.map(z => { const w = z.e.w, er = z.letzt ? w.erg[z.letzt] : null, alt = Date.now() - z.e.zeit > 7 * 24 * 3600 * 1000;
+      return el("tr", { class: "zeile", onclick: () => detail(z.e) },
+        el("td", {}, el("b", {}, z.e.kuerzel)), el("td", {}, z.e.klasse || el("span", { class: "grau" }, "–")), el("td", {}, FIG[w.figur] || "?"),
+        el("td", {}, `Kapitel ${w.kapitel || "?"}`, el("div", { class: "grau", style: "font-size:13px" }, [w.szene, w.datum].filter(Boolean).join(" · "))),
+        el("td", {}, `${z.k.gefunden}/${z.k.total} `, el("span", { class: "balken" }, el("i", { style: `width:${prozent(z.k.gefunden, z.k.total) || 0}%` }))),
+        el("td", {}, el("span", { class: "stufen" }, [1, 2, 3].map(s => el("span", { class: "s" + s, title: `Stufe ${s}: ${z.k.s[s][0]} von ${z.k.s[s][1]}` }, z.k.s[s][1] ? prozent(...z.k.s[s]) + "%" : "–")))),
+        el("td", {}, er ? `K${z.letzt}: Quiz ${er.q ? er.q[0] + "/" + er.q[1] : "–"}, Folge ${er.u ? er.u[0] + "/" + er.u[1] : "–"}` : el("span", { class: "grau" }, "–")),
+        el("td", { style: "font-size:20px" }, er && er.ik ? er.ik.map(t => IK[t] || "·").join(" ") : el("span", { class: "grau" }, "–")),
+        el("td", {}, (w.spielzeit || 0) + " Min."),
+        el("td", { class: alt ? "alt" : "" }, relativ(z.e.zeit)));
+    }) : el("tr", {}, el("td", { colspan: "10", class: "grau" }, "Noch keine Spielstände. Sobald die Lernenden mit Kürzel spielen, erscheinen sie hier."))));
+  // Heatmap
+  const kartenIds = Object.keys(META.karten);
+  $("#heat").replaceChildren(el("thead", {}, el("tr", {}, el("th", {}, "Wissenskarte"), el("th", {}, "Kapitel"), el("th", {}, "Stufe 1"), el("th", {}, "Stufe 2"), el("th", {}, "Stufe 3"), el("th", {}, "gefunden"))),
+    el("tbody", {}, kartenIds.map(id => { const m = META.karten[id]; const werte = m.stufen.map((st, i) => { let ok = 0, n = 0; liste.forEach(e => { const f = (e.w.karten || {})[id]; if (f && f[i] !== -1) { n++; if (f[i] === 1) ok++; } }); return [ok, n]; });
+      const gef = liste.filter(e => (e.w.karten || {})[id]).length; if (!gef) return null;
+      return el("tr", {}, el("td", {}, m.titel), el("td", {}, m.kapitel), ...werte.map(([ok, n]) => { const p = prozent(ok, n); const farbe = p == null ? "#ece7dd" : p >= 75 ? "#d8ecdc" : p >= 50 ? "#f2e4c2" : "#f3d6d1"; return el("td", { style: `background:${farbe}` }, p == null ? "–" : p + "%"); }), el("td", {}, gef));
+    }).filter(Boolean)));
+}
+
+function detail(e) {
+  const w = e.w, innen = $("#panelInnen");
+  const kapTeile = META.kapitel.filter(k => k.nr <= (w.kapitel || 1)).map(k => {
+    const ids = Object.keys(META.karten).filter(id => META.karten[id].kapitel === k.nr), er = (w.erg || {})[k.nr];
+    return el("div", {}, el("h3", {}, `Kapitel ${k.nr} · ${k.titel}`),
+      er && er.fertig ? el("p", {}, `Abschluss: Reihenfolge ${er.r ? er.r.join("/") : "–"} · Ursache und Folge ${er.u ? er.u.join("/") : "–"} · Quiz ${er.q ? er.q.join("/") : "–"}`) : el("p", { class: "grau" }, "Kapitel noch nicht abgeschlossen."),
+      er && er.ik ? el("ul", {}, (k.ichKann || []).map((t, i) => el("li", {}, `${IK[er.ik[i]] || ""} ${t} – ${er.ik[i] || "–"}`))) : null,
+      el("div", { class: "kartenraster" }, ids.map(id => { const f = (w.karten || {})[id];
+        return el("div", {}, el("b", {}, META.karten[id].titel), el("div", { style: "margin-top:4px" }, f ? f.map((x, i) => el("span", { class: "marke m" + (x === 1 ? 1 : x === 2 ? 2 : x === 0 ? 0 : "x"), title: "Stufe " + META.karten[id].stufen[i] }, x === 1 ? "✓" : x === 2 ? "2." : x === 0 ? "✗" : "–")) : el("span", { class: "grau" }, "noch nicht gefunden"))); })));
+  });
+  const code = el("textarea", { rows: "3", readonly: "" }); code.value = e.stand || "";
+  innen.replaceChildren(
+    el("div", { style: "display:flex;gap:10px;align-items:start" }, el("div", { style: "flex:1" }, el("h2", {}, e.kuerzel), el("div", { class: "grau" }, `${e.klasse ? "Klasse " + e.klasse + " · " : ""}spielt ${FIG[w.figur] || "?"} · Kapitel ${w.kapitel || "?"} · ${w.szene || ""} ${w.datum ? "(" + w.datum + ")" : ""}`),
+      el("div", { class: "grau" }, `Kraft ${w.kraft ?? "–"} · Hoffnung ${w.hoffnung ?? "–"} · Spielzeit ${w.spielzeit || 0} Min. · zuletzt ${relativ(e.zeit)}`)),
+      el("button", { onclick: () => $("#panel").classList.add("verborgen") }, "Schliessen ✕")),
+    el("p", {}, el("span", { class: "marke m1" }, "✓"), "richtig beim 1. Versuch ", el("span", { class: "marke m2" }, "2."), "beim 2. Versuch ", el("span", { class: "marke m0" }, "✗"), "falsch ", el("span", { class: "marke mx" }, "–"), "offen"),
+    ...kapTeile,
+    el("h3", {}, "Entscheidungen im Spiel"), (w.entscheidungen || []).length ? el("ol", { style: "font-size:15px" }, w.entscheidungen.map(t => el("li", {}, t))) : el("p", { class: "grau" }, "–"),
+    el("h3", {}, "Spielstand-Code"), el("p", { class: "grau", style: "margin-top:0" }, "Bei einem Gerätewechsel: Code kopieren und der Schülerin oder dem Schüler geben (Titelbild › Spielstand-Code eingeben)."), code,
+    el("div", { style: "display:flex;gap:10px;margin-top:10px;flex-wrap:wrap" },
+      el("button", { onclick: async () => { code.select(); try { await navigator.clipboard.writeText(code.value); } catch (x) { } } }, "Code kopieren"),
+      el("button", { onclick: async () => { if (!confirmLoeschen(e)) return; const a = await fetch(url("eingaben/" + e.id), { method: "DELETE" }); if (a.ok) { delete daten[e.id]; $("#panel").classList.add("verborgen"); zeichnen(); } } }, "Eintrag löschen")));
+  $("#panel").classList.remove("verborgen");
+}
+function confirmLoeschen(e) { return window.confirm(`Den Eintrag von ${e.kuerzel} endgültig löschen? Der Spielstand auf dem Gerät bleibt erhalten.`); }
+
+function csv() {
+  const zeilen = [["Kürzel", "Klasse", "Figur", "Kapitel", "Ort", "Karten gefunden", "Stufe 1 %", "Stufe 2 %", "Stufe 3 %", "Spielzeit Min.", "Zuletzt"].concat(META.kapitel.map(k => `K${k.nr} Quiz`), META.kapitel.map(k => `K${k.nr} Ich kann`))];
+  eintraege().forEach(e => { const k = kartenStat(e.w);
+    zeilen.push([e.kuerzel, e.klasse, FIG[e.w.figur] || "", e.w.kapitel || "", e.w.szene || "", `${k.gefunden}/${k.total}`, prozent(...k.s[1]) ?? "", prozent(...k.s[2]) ?? "", prozent(...k.s[3]) ?? "", e.w.spielzeit || 0, new Date(e.zeit).toLocaleString("de-CH")]
+      .concat(META.kapitel.map(kk => { const r = (e.w.erg || {})[kk.nr]; return r && r.q ? r.q.join("/") : ""; }), META.kapitel.map(kk => { const r = (e.w.erg || {})[kk.nr]; return r && r.ik ? r.ik.join(" | ") : ""; }))); });
+  const text = "\ufeff" + zeilen.map(z => z.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const a = el("a", { href: URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })), download: "zwischen-den-kriegen_klasse_" + new Date().toISOString().slice(0, 10) + ".csv" }); document.body.append(a); a.click(); a.remove();
+}
+
+/* --- Start --- */
+function start() {
+  if (!CONFIG.datenbank || !CONFIG.apiKey) {
+    const e = $("#einrichtung"); e.classList.remove("verborgen");
+    e.replaceChildren(el("h2", { style: "margin-top:0;font:700 22px Georgia,serif" }, "Noch nicht eingerichtet"),
+      el("p", {}, "Für das Dashboard braucht es ein Firebase-Projekt mit Realtime Database und einem Lehrerkonto. Die Schritte stehen in EINRICHTUNG_Firebase.md. Danach werden Datenbank-Adresse und Web-API-Schlüssel in DATEN.online eingetragen."));
+    return;
+  }
+  $("#anmeldung").classList.remove("verborgen");
+  $("#login").onclick = async () => { $("#loginMeldung").textContent = "Melde an …";
+    try { await anmelden($("#mail").value.trim(), $("#pw").value); $("#pw").value = ""; $("#anmeldung").classList.add("verborgen"); $("#uebersicht").classList.remove("verborgen");
+      $("#neu").classList.remove("verborgen"); $("#abmelden").classList.remove("verborgen"); await laden(); taktId = setInterval(() => { if (!document.hidden) laden(); }, 30000); }
+    catch (x) { $("#loginMeldung").textContent = x.message; } };
+  $("#pw").addEventListener("keydown", ev => { if (ev.key === "Enter") $("#login").click(); });
+  $("#neu").onclick = laden; $("#abmelden").onclick = () => abmelden("");
+  $("#filterKlasse").onchange = zeichnen; $("#suche").oninput = zeichnen; $("#csv").onclick = csv; $("#drucken").onclick = () => window.print();
+  $("#panel").addEventListener("click", ev => { if (ev.target.id === "panel") $("#panel").classList.add("verborgen"); });
+}
+start();
+</script>
+</body>
+</html>

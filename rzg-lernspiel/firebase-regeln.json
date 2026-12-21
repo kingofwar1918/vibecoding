@@ -1,0 +1,27 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "zdk": {
+      "eingaben": {
+        ".read": "auth != null && auth.uid === 'LEHRER_UID'",
+        "$geraet": {
+          ".write": "(auth == null && newData.exists()) || (auth != null && auth.uid === 'LEHRER_UID')",
+          ".validate": "$geraet.length >= 12 && $geraet.length <= 40 && newData.hasChildren(['kuerzel', 'zeit', 'wert'])",
+          "kuerzel": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16" },
+          "klasse":  { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "zeit":    { ".validate": "newData.isNumber()" },
+          "wert":    { ".validate": "newData.isString() && newData.val().length <= 30000" },
+          "stand":   { ".validate": "newData.isString() && newData.val().length <= 60000" },
+          "$anderes": { ".validate": false }
+        }
+      },
+
+      "leitstand": {
+        ".read": "auth != null && auth.uid === 'LEHRER_UID'",
+        ".write": "auth != null && auth.uid === 'LEHRER_UID'"
+      }
+    }
+  }
+}
