@@ -9183,6 +9183,7 @@ function zeichneFigur(g, L, x, y, o) {
   o = o || {};
   const sk = o.sk || 1, Hh = L.h * sk, u = Hh / 100;
   const dreh = o.dreh === undefined || o.dreh === null ? (o.dir || 1) : o.dreh, dir = dreh < 0 ? -1 : dreh > 0 ? 1 : (o.dir || 1), breit = Math.max(0.25, Math.min(1, Math.abs(dreh)));
+  const mann = L.geschlecht !== "w";
   const kind = L.alter === "kind", teen = L.alter === "teen", alt = L.alter === "alt";
   const t = o.t || 0, seed = o.seed || 0, pose = o.pose || null;
   const sitzt = pose === "sitzen", flach = o.farbe || null, einfach = !!o.einfach || !!flach;
@@ -9208,7 +9209,7 @@ function zeichneFigur(g, L, x, y, o) {
   const atem = Math.sin(t * 1.5 * eigen + seed * 1.7) * (sitzt ? 1 : ruhe) * 0.32 * u;
   const wiege = sitzt ? 0 : ruhe * (Math.sin(t * 0.52 * eigen + seed * 2.3) * 0.75 + Math.sin(t * 0.23 * eigen + seed) * 0.35) * u;     // Gewicht verlagern
   const hy = gang > 0 ? gang * figMisch(1.75 - 0.8 * Math.cos(2 * ph - 0.35), 1.5 + 2.4 * Math.cos(2 * (ph - 2.75)), lauf) * u - ruhe * 0.4 * u : sitzt ? 0 : -0.4 * u;       // Hüfte tiefer (+) oder höher (-)
-  const hx = wiege, neig = gang * figMisch(0.028, 0.13, lauf) + (sitzt ? 0 : wiege / u * 0.004);
+  const hx = wiege, neig = gang * figMisch(0.028, mann ? 0.23 : 0.13, lauf) + (sitzt ? 0 : wiege / u * 0.004);
   const HL = -hipY - 2.8 * u, obL = HL * 0.507, unL = HL * 0.504;
   const knochen = (sign) => {       // Hüfte, Knie, Knöchel, Fusswinkel
     if (sitzt) return [[sign * 1.2 * u, hipY], [15 * u, hipY - 1.5 * u + (sign < 0 ? 1 * u : 0)], [16.5 * u + (sign < 0 ? -2 * u : 0), -2.8 * u], 0];
@@ -9216,7 +9217,7 @@ function zeichneFigur(g, L, x, y, o) {
     if (gang > 0) {
       let p = ph / TAU + (sign > 0 ? -0.25 : 0.25); p -= Math.floor(p);
       figSchritt(p, S1, 0.57, S1 * 0.232, 2.6, 0.8, 0.3); let ax = FIG_SCHRITT[0], ay = FIG_SCHRITT[1], ar = FIG_SCHRITT[2];
-      if (lauf > 0) { figSchritt(p, S2, 0.35, S2 * 0.12, 15, 0.95, 0.12); ax = figMisch(ax, FIG_SCHRITT[0], lauf); ay = figMisch(ay, FIG_SCHRITT[1], lauf); ar = figMisch(ar, FIG_SCHRITT[2], lauf); }
+      if (lauf > 0) { if (mann) figSchritt(p, S2, 0.37, S2 * 0.135, 17, 1.0, 0.16); else figSchritt(p, S2, 0.35, S2 * 0.12, 15, 0.95, 0.12); ax = figMisch(ax, FIG_SCHRITT[0], lauf); ay = figMisch(ay, FIG_SCHRITT[1], lauf); ar = figMisch(ar, FIG_SCHRITT[2], lauf); }
       fx = figMisch(fx, ax, gang); fy = figMisch(fy, ay, gang); fr = ar * gang;
     }
     const h0 = hx + sign * figMisch(1.3, 0.9, gang) * u + (gang > 0 ? sign * Math.sin(ph) * 1.4 * u * gang : 0), h1 = hipY + hy;
@@ -9254,6 +9255,7 @@ function zeichneFigur(g, L, x, y, o) {
     const s1 = -sign * Math.sin(ph - 0.12), s2 = -sign * Math.sin(ph - 0.75);
     const a0 = 0.02 + Math.sin(t * 1.5 * eigen + seed * 1.7 - 0.8) * 0.012 - wiege / u * 0.012, b0 = 0.3;
     if (gang <= 0) return [a0, b0];
+    if (mann) return [figMisch(a0, figMisch(s1 * 0.42, (s1 > 0 ? s1 * 0.98 : s1 * 0.82) - 0.1, lauf), gang) - neig * figMisch(0.8, 0.35, lauf), figMisch(b0, figMisch(0.3 + 0.2 * s2, 1.72 + 0.34 * s1, lauf), gang)];   // Fäuste vom Kinn bis hinter die Hüfte
     return [figMisch(a0, figMisch(s1 * 0.42, s1 * 0.72 - 0.12, lauf), gang) - neig * 0.8, figMisch(b0, figMisch(0.3 + 0.2 * s2, 1.42 + 0.3 * s2, lauf), gang)];
   };
   const arm = (sign) => {
@@ -9329,17 +9331,18 @@ function zeichneFigur(g, L, x, y, o) {
   }
   // --- Rumpf
   ober();
-  const hemY = L.mantel ? hipY + (kind ? 14 : 19) * u : (L.rock ? hipY - 2 * u : hipY + 4 * u);
+  const offen = mann ? rennG : 0;                                              // Herrenmantel öffnet sich beim Rennen und weht nach hinten
+  const hemY = L.mantel ? hipY + (kind ? 14 : 19) * u - offen * 4 * u : (L.rock ? hipY - 2 * u : hipY + 4 * u);
   const brust = 1 + atem / u * 0.045;                                        // die Brust hebt sich beim Atmen
   let hv = tw * (L.mantel ? 1.25 : 1.05), hh = -tw * (L.mantel ? 1.22 : 1.0);
-  if (L.mantel) { const s = saum(hemY + hy, hv, hh, 3.2 * u), sch = neig * (hemY - hipY); hv = s[0] - hx + sch; hh = s[1] - hx + sch - gang * 0.8 * u; if (gang > 0) hv = Math.max(hv, figMisch(0, Math.max(bv[1][0], bh[1][0]) + 3.6 * u - hx + sch, gang)); }
+  if (L.mantel) { const s = saum(hemY + hy, hv, hh, 3.2 * u), sch = neig * (hemY - hipY); hv = s[0] - hx + sch; hh = s[1] - hx + sch - gang * 0.8 * u; if (gang > 0) hv = Math.max(hv, figMisch(0, Math.max(bv[1][0], bh[1][0]) + 3.6 * u - hx + sch, gang)); if (offen) { hv = figMisch(hv, tw * 1.02 + sch, offen); hh -= offen * (4.2 + 1.6 * Math.sin(2 * ph - 1.2)) * u; } }
   const rumpf = () => {
     g.beginPath();
     g.moveTo(-tw * 0.82, shY);
     g.quadraticCurveTo(0, shY - 2.4 * u, tw * 0.78, shY + 0.4 * u);
     g.quadraticCurveTo(tw * 1.22 * brust, shY + 9 * u, tw * 1.02, hipY - 3 * u);
     g.lineTo(hv, hemY);
-    if (L.mantel) g.quadraticCurveTo((hv + hh) / 2, hemY + 1.2 * u, hh, hemY); else g.lineTo(hh, hemY);
+    if (L.mantel) g.quadraticCurveTo((hv + hh) / 2, hemY + 1.2 * u, hh, hemY - offen * 3.5 * u); else g.lineTo(hh, hemY);
     if (L.mantel) g.lineTo(-tw * 1.06, hipY - 3 * u);
     g.quadraticCurveTo(-tw * 1.15, (shY + hipY) / 2, -tw * 0.82, shY);
     g.closePath();
@@ -9478,6 +9481,7 @@ function zeichneFigur(g, L, x, y, o) {
   const M = FIG_AUSDRUCK, m1 = FIG_MIMIK[o.stimmung || L.mimik || "neutral"] || FIG_MIMIK.neutral, m0 = o.stimmungVon ? FIG_MIMIK[o.stimmungVon] || FIG_MIMIK.neutral : m1;
   const mk = m0 === m1 || o.stimmungK === undefined || o.stimmungK === null ? 1 : Math.max(0, Math.min(1, o.stimmungK));
   for (let i = 0; i < m1.length; i++) M[i] = m0[i] + (m1[i] - m0[i]) * mk;
+  M[FM_MW] += K.laecheln || 0;
   if (o.sprech) { M[FM_MO] = Math.max(M[FM_MO] * 0.6, 0.06) + Math.min(1, o.sprech) * 0.6; M[FM_PR] *= 1 - 0.7 * o.sprech; }
   let lidZu = o.blinzeln;
   if (lidZu === undefined || lidZu === null) lidZu = o.t !== undefined && !einfach ? figBlinzelt(t, seed) : 0;
@@ -9485,7 +9489,7 @@ function zeichneFigur(g, L, x, y, o) {
   const ruhig = 1 - gang * 0.6;
   const kn = M[FM_NE] + (einfach && !gang ? 0 : Math.sin(t * 0.47 * eigen + seed * 1.3) * 0.012 * ruhig + Math.sin(t * 1.13 * eigen + seed * 2.1) * 0.006 * ruhig) + (o.sprech ? Math.sin(t * 3.1) * 0.008 : 0);
   // Hals: geht hinten in den Nacken, vorn unter das Kinn
-  const hx1 = cx + rx * (kind ? 0.2 : teen ? 0.26 : 0.3), hx0 = cx - rx * (0.3 + K.hals), hyo = cy + ry * 0.08, kv = kn * 6 * u;
+  const hx1 = cx + rx * ((kind ? 0.2 : teen ? 0.26 : 0.3) - (K.halsV || 0)), hx0 = cx - rx * (0.3 + K.hals), hyo = cy + ry * 0.08, kv = kn * 6 * u;
   g.beginPath(); g.moveTo(hx0 + kv * 0.6, hyo); g.quadraticCurveTo(hx0 + 0.9 * u + kv * 0.3, shY - 4 * u, hx0 - 0.9 * u, shY + 0.4 * u);
   g.quadraticCurveTo(cx - rx * 0.1, shY + 2.4 * u, hx1 + 0.3 * u, shY + 1.1 * u); g.quadraticCurveTo(hx1 - 0.6 * u, shY - 2.4 * u, hx1 + 0.7 * u + kv, cy + ry * 0.92); g.lineTo(hx1 + kv, hyo); g.closePath();
   g.save(); g.translate(cx, cy);
@@ -9574,7 +9578,9 @@ const FIG_KOPFFORM = (() => {
     augeX: 0.6, augeY: 0.035, auge: 1, brauY: -0.185, brauD: 0.05, ohr: 0.3, hals: 0.4, voll: 1, wimper: 0.6 };
   const teen = Object.assign({}, erw, { stirn: 0.88, braue: 0.885, wurzelX: 0.842, wurzelY: 0, naseX: 1.025, naseY: 0.3, stegY: 0.425, kinnX: 0.885, kinnB: 1.035, kieferX: 0.03, kieferY: 0.67, augeY: 0.06, auge: 1.08, brauY: -0.16, brauD: 0.044, ohr: 0.29, hals: 0.28 });
   const kind = Object.assign({}, erw, { stirn: 0.92, braue: 0.9, wurzelX: 0.858, wurzelY: 0.07, naseX: 0.985, naseY: 0.35, stegX: 0.893, stegY: 0.45, oben: 0.938, mundX: 0.893, mundY: 0.61, unten: 0.92, falte: 0.862, kinnX: 0.872, kinnY: 0.87, kinnB: 0.99, kieferX: 0.05, kieferY: 0.66, augeX: 0.59, augeY: 0.12, auge: 1.2, brauY: -0.1, brauD: 0.034, ohr: 0.27, hals: 0.12 });
-  const w = (f, n) => Object.assign({}, f, { stirn: f.stirn + 0.008, braue: f.braue - 0.014, naseX: f.naseX - 0.012 * n, kinnX: f.kinnX - 0.015 * n, kinnB: f.kinnB - 0.02 * n, kieferX: f.kieferX + 0.03 * n, kieferY: f.kieferY - 0.02 * n, brauD: f.brauD * 0.72, brauY: f.brauY - 0.015, hals: f.hals - 0.1 * n, voll: 1.18, wimper: 1, auge: f.auge * 1.03 });
+  const w = (f, n) => Object.assign({}, f, { stirn: f.stirn + 0.012 * n, braue: f.braue - 0.02 * n, wurzelX: f.wurzelX + 0.012 * n, naseX: f.naseX - 0.05 * n, naseY: f.naseY - 0.035 * n, stegX: f.stegX - 0.014 * n, stegY: f.stegY - 0.022 * n, konkav: n, mundW: 0.05 * n, laecheln: 0.14,
+    oben: f.oben - 0.018 * n, unten: f.unten - 0.012 * n, falte: f.falte - 0.004 * n, mundY: f.mundY - 0.02 * n, kinnX: f.kinnX - 0.032 * n, kinnY: f.kinnY - 0.03 * n, kinnB: f.kinnB - 0.065 * n, kinnW: 0.03 * n, kieferX: f.kieferX + 0.07 * n, kieferY: f.kieferY - 0.045 * n,
+    brauD: f.brauD * 0.56, brauY: f.brauY - 0.03, bogen: 0.02, hals: f.hals - 0.24 * n, halsV: 0.1 * n, voll: 1.4, wimper: 1, auge: f.auge * (1 + 0.13 * n) });
   return { erw_m: erw, erw_w: w(erw, 1), teen_m: teen, teen_w: w(teen, 0.8), kind_m: kind, kind_w: w(kind, 0.3) };
 })();
 /* Ausdruck: Braue vorn/hinten, Lid, Unterlid, Blick x/y, Mundwinkel, Mund offen, Lippen gepresst, Kopf gesenkt, Stirnfalte, Wangenröte */
@@ -9599,36 +9605,36 @@ function figBlinzelt(t, seed) {
 /* Umriss im Profil: Nacken, Hinterkopf, Scheitel, Stirn, Nasenwurzel, Nase, Lippen, Kinn, Kieferlinie */
 function figKopfUmriss(K, M) {
   const o = M[FM_MO], ab = o * 0.13, p = M[FM_PR] * 0.018, f = Math.max(0, M[FM_MW]) * 0.012, v = (K.voll - 1) * 0.04;
-  const lo = K.oben - p - f + v, lu = K.unten - p - f + v * 0.7 - o * 0.012, mx = K.mundX - o * 0.03, my = K.mundY, kx = K.kinnX - o * 0.02, kb = K.kinnB + ab, kbx = kx - 0.22;
+  const lo = K.oben - p - f + v, lu = K.unten - p - f + v * 0.7 - o * 0.012, mx = K.mundX - o * 0.03, my = K.mundY, kx = K.kinnX - o * 0.02, kb = K.kinnB + ab, kbx = kx - 0.22 - (K.kinnW || 0), n = K.konkav || 0;
   return [-0.84, 0.46, -0.95, 0.3, -1.0, 0.1, -1.0, -0.14, -1.0, -0.64, -0.55, -1.0, 0, -1.0, 0.46, -1.0, K.stirn - 0.06, -0.82, K.stirn, -0.44,
-    K.stirn + 0.014, -0.34, K.braue, -0.32, K.braue, -0.22, K.braue, -0.13, K.wurzelX, -0.13, K.wurzelX, K.wurzelY, K.wurzelX + 0.03, K.wurzelY + 0.1, K.naseX - 0.07, K.naseY - 0.11, K.naseX, K.naseY,
+    K.stirn + 0.014, -0.34, K.braue, -0.32, K.braue, -0.22, K.braue, -0.13, K.wurzelX, -0.13, K.wurzelX, K.wurzelY, K.wurzelX + 0.03, K.wurzelY + 0.1, K.naseX - 0.07 - 0.025 * n, K.naseY - 0.11 + 0.035 * n, K.naseX, K.naseY,
     K.naseX + 0.022, K.naseY + 0.065, K.naseX - 0.035, K.stegY - 0.005, K.stegX, K.stegY, K.stegX - 0.006, K.stegY + 0.05, lo - 0.02, my - 0.095, lo, my - 0.05,
     lo + 0.008, my - 0.02, mx + 0.03, my - 0.006, mx, my, mx - 0.02, my + ab * 0.4, mx - 0.01, my + ab * 0.8, mx, my + ab + 0.004,
     mx + 0.03, my + ab + 0.008, lu + 0.008, my + ab + 0.025, lu, my + ab + 0.062, lu - 0.008, my + ab + 0.11, K.falte, my + ab + 0.11, K.falte, my + ab + 0.158,
-    K.falte, K.kinnY + ab - 0.08, kx, K.kinnY + ab - 0.09, kx, K.kinnY + ab, kx, K.kinnY + ab + 0.11, kx - 0.1, kb, kbx, kb,
-    kbx - 0.26, kb, K.kieferX + 0.24, K.kieferY + 0.2 + ab * 0.6, K.kieferX, K.kieferY, K.kieferX - 0.08, K.kieferY - 0.09, -0.1, 0.52, -0.12, 0.4, -0.16, 0.28, -0.26, 0.2, -0.32, 0.14];
+    K.falte, K.kinnY + ab - 0.08, kx, K.kinnY + ab - 0.09, kx, K.kinnY + ab, kx - 0.015 * n, K.kinnY + ab + 0.1 - 0.02 * n, kx - 0.1 - 0.04 * n, kb, kbx, kb,
+    kbx - 0.26 + 0.1 * n, kb - 0.005 * n, K.kieferX + 0.24 + 0.05 * n, K.kieferY + 0.2 + 0.07 * n + ab * 0.6, K.kieferX, K.kieferY, K.kieferX - 0.08, K.kieferY - 0.09, -0.1, 0.52, -0.12, 0.4, -0.16, 0.28, -0.26, 0.2, -0.32, 0.14];
 }
 /* Weiches Licht von vorn, Schatten unter Jochbein und Kiefer (nur gross) */
 function figGesichtSchatten(g, L, K, M, rx, ry, u, umriss, alt, kind) {
   const w = L.geschlecht === "w", D = "78,42,32";
   g.save(); figKurven(g, umriss, rx, ry); g.clip();
-  figFleck(g, rx * 0.36, ry * 1.12, ry * 0.5, D, kind ? 0.22 : 0.3, 1.5);                              // Unterseite des Kiefers
-  figFleck(g, rx * 0.26, ry * 0.5, ry * 0.36, D, alt ? 0.32 : kind ? 0.07 : w ? 0.14 : 0.21, 0.95);     // unter dem Jochbein
-  figFleck(g, rx * (K.augeX + 0.1), ry * (K.augeY - 0.09), ry * 0.24, D, 0.25, 0.85);                    // Augenhöhle
+  figFleck(g, rx * 0.36, ry * 1.12, ry * 0.5, D, kind ? 0.22 : w ? 0.2 : 0.3, 1.5);                              // Unterseite des Kiefers
+  figFleck(g, rx * 0.26, ry * 0.5, ry * 0.36, D, alt ? (w ? 0.2 : 0.32) : kind ? 0.07 : w ? 0.05 : 0.21, 0.95);     // unter dem Jochbein
+  figFleck(g, rx * (K.augeX + 0.1), ry * (K.augeY - 0.09), ry * 0.24, D, w ? 0.15 : 0.25, 0.85);                    // Augenhöhle
   figFleck(g, rx * 0.3, -ry * 0.2, ry * 0.3, D, 0.09, 0.8);                                              // Schläfe
-  figFleck(g, rx * 0.84, ry * 0.8, ry * 0.11, D, 0.26, 1.2);                                             // unter der Unterlippe
-  figFleck(g, rx * 0.86, ry * 0.45, ry * 0.12, D, 0.2, 1.1);                                             // unter der Nase
+  figFleck(g, rx * (w ? 0.81 : 0.84), ry * (w ? 0.77 : 0.8), ry * 0.11, D, w ? 0.13 : 0.26, 1.2);                                             // unter der Unterlippe
+  figFleck(g, rx * 0.86, ry * 0.45, ry * 0.12, D, w ? 0.1 : 0.2, 1.1);                                             // unter der Nase
   figFleck(g, rx * 0.5, ry * 0.3, ry * 0.26, "255,236,214", kind ? 0.14 : 0.2, 1.15);                    // Licht auf dem Jochbein
   figFleck(g, rx * 0.62, -ry * 0.5, ry * 0.32, "255,238,218", 0.16, 1);                                  // Licht auf der Stirn
   figFleck(g, rx * 0.8, ry * 0.93, ry * 0.15, "255,238,218", 0.16, 1);                                   // Licht auf dem Kinn
-  const rot = (kind ? 0.16 : w ? 0.1 : 0.05) + M[FM_RO] * 0.13;
+  const rot = (kind ? 0.16 : w ? 0.17 : 0.05) + M[FM_RO] * 0.13;
   figFleck(g, rx * 0.46, ry * 0.36, ry * 0.3, "186,72,58", rot, 1.1);
   if (M[FM_RO] > 0.6) figFleck(g, -rx * 0.17, ry * 0.17, ry * 0.3, "186,60,50", 0.16 * M[FM_RO], 0.7);          // Scham: auch das Ohr wird rot
   g.restore();
 }
 /* Braue als Form: vorn dick, hinten auslaufend */
 function figBraue(g, K, M, rx, ry, dick) {
-  const y0 = K.brauY - M[FM_BV] * 0.066, y1 = K.brauY + 0.045 - M[FM_BH] * 0.062, ym = K.brauY - 0.055 - (M[FM_BV] * 0.35 + M[FM_BH] * 0.65) * 0.064, d = K.brauD * dick, vx = 0.8 + (M[FM_BV] < 0 ? -M[FM_BV] * 0.02 : 0);
+  const y0 = K.brauY - M[FM_BV] * 0.066, y1 = K.brauY + 0.045 - M[FM_BH] * 0.062, ym = K.brauY - 0.055 - (K.bogen || 0) - (M[FM_BV] * 0.35 + M[FM_BH] * 0.65) * 0.064, d = K.brauD * dick, vx = 0.8 + (M[FM_BV] < 0 ? -M[FM_BV] * 0.02 : 0);
   g.beginPath(); g.moveTo(vx * rx, (y0 - d * 0.35) * ry); g.quadraticCurveTo(0.6 * rx, (ym - d * 0.6) * ry, 0.33 * rx, y1 * ry);
   g.quadraticCurveTo(0.58 * rx, (ym + d * 0.75) * ry, vx * rx, (y0 + d * 0.65) * ry); g.closePath(); g.fill();
 }
@@ -9654,6 +9660,8 @@ function figGesichtGross(g, L, P, K, M, rx, ry, u, alt, kind, t, seed, maske) {
     g.fillStyle = "rgba(255,255,255,.85)"; g.beginPath(); g.arc(ix + ir * 0.26, iy - ir * 0.34, ir * 0.17, 0, TAU); g.fill();
     g.restore();
   } else { g.fillStyle = P.hautLid; g.fill(); }
+  // Wimpern (Frauen und Mädchen): kurz, nach vorn oben geschwungen
+  if (w && zuK > 0.3) { g.strokeStyle = `rgba(38,22,17,${kind || alt ? 0.45 : 0.72})`; g.lineCap = "round"; g.lineWidth = 0.17 * u; g.beginPath(); g.moveTo(ex + a * 0.92, ey - 0.004 * ry); g.quadraticCurveTo(ex + a * 1.1, ey - 0.012 * ry, ex + a * 1.2, ey - 0.045 * ry * zuK); g.moveTo(ex + a * 0.74, ey + yo * 0.5); g.quadraticCurveTo(ex + a * 0.92, ey + yo * 0.66, ex + a * 1.02, ey + yo * 0.95); g.moveTo(ex - a * 0.95, ey + hintenY); g.quadraticCurveTo(ex - a * 1.12, ey + hintenY - 0.004 * ry, ex - a * 1.2, ey - 0.018 * ry); g.stroke(); }
   // Lider
   g.lineCap = "round"; g.lineJoin = "round";
   g.strokeStyle = `rgba(38,22,17,${w ? 0.85 : 0.72})`; g.lineWidth = (w ? 0.33 : 0.28) * u; g.beginPath(); lid(0); g.stroke();
@@ -9677,7 +9685,7 @@ function figGesichtGross(g, L, P, K, M, rx, ry, u, alt, kind, t, seed, maske) {
   g.strokeStyle = "rgba(110,62,48,.36)"; g.lineWidth = 0.3 * u; g.beginPath(); g.moveTo(rx * 0.835, ry * (K.naseY - 0.03)); g.bezierCurveTo(rx * 0.775, ry * (K.naseY + 0.01), rx * 0.785, ry * (K.naseY + 0.115), rx * 0.86, ry * (K.naseY + 0.112)); g.stroke();
   g.fillStyle = "rgba(62,30,24,.6)"; g.beginPath(); g.ellipse(rx * 0.925, ry * (K.stegY - 0.022), rx * 0.042, ry * 0.017, -0.18, 0, TAU); g.fill();
   // Mund
-  const ab = M[FM_MO] * 0.13, my = K.mundY, mx = K.mundX - M[FM_MO] * 0.03, wx = 0.615 - Math.max(0, M[FM_MW]) * 0.055 - M[FM_PR] * 0.02 + M[FM_MO] * 0.015, wy = my + 0.004 - M[FM_MW] * 0.058 + ab * 0.45, p = M[FM_PR] * 0.018, f = Math.max(0, M[FM_MW]) * 0.012, v = (K.voll - 1) * 0.04;
+  const ab = M[FM_MO] * 0.13, my = K.mundY, mx = K.mundX - M[FM_MO] * 0.03, wx = 0.615 + (K.mundW || 0) - Math.max(0, M[FM_MW]) * 0.055 - M[FM_PR] * 0.02 + M[FM_MO] * 0.015, wy = my + 0.004 - M[FM_MW] * 0.058 + ab * 0.45, p = M[FM_PR] * 0.018, f = Math.max(0, M[FM_MW]) * 0.012, v = (K.voll - 1) * 0.04;
   const lo = K.oben - p - f + v, lu = K.unten - p - f + v * 0.7 - M[FM_MO] * 0.012, dd = (0.055 - M[FM_PR] * 0.022) * K.voll, my2 = my + ab + 0.004, bg = 0.022 * M[FM_MW];
   if (ab > 0.004) { g.fillStyle = P.mund; g.beginPath(); g.moveTo((mx + 0.012) * rx, my * ry); g.quadraticCurveTo(0.76 * rx, (my - 0.012 + bg) * ry, wx * rx, wy * ry); g.quadraticCurveTo(0.76 * rx, (my2 + 0.012 + bg) * ry, (mx + 0.012) * rx, my2 * ry); g.closePath(); g.fill();
     if (ab > 0.04) { g.fillStyle = "rgba(214,200,184,.6)"; g.beginPath(); g.moveTo(mx * rx, my * ry); g.quadraticCurveTo(0.78 * rx, (my - 0.01 + bg) * ry, 0.69 * rx, (figMisch(my, wy, 0.6) - 0.002) * ry); g.quadraticCurveTo(0.8 * rx, (my + 0.012 + bg) * ry, (mx - 0.004) * rx, (my + 0.014) * ry); g.closePath(); g.fill(); } }
@@ -9690,7 +9698,7 @@ function figGesichtGross(g, L, P, K, M, rx, ry, u, alt, kind, t, seed, maske) {
   if (ab < 0.05) { g.strokeStyle = `rgba(74,32,27,${0.72 * (1 - ab * 12)})`; g.lineWidth = 0.3 * u; g.beginPath(); g.moveTo((mx + 0.008) * rx, (my + ab * 0.4) * ry); g.quadraticCurveTo(0.76 * rx, (my + 0.0 + bg) * ry, wx * rx, wy * ry); g.stroke(); }
   g.fillStyle = "rgba(84,44,34,.34)"; g.beginPath(); g.ellipse((wx - 0.008) * rx, wy * ry, 0.026 * rx, 0.022 * ry, 0, 0, TAU); g.fill();     // Mundwinkel
   // Nasolabialfalte: bei Alten immer, sonst beim Lächeln und bei Anspannung
-  const nl = L.bart === "voll" ? 0 : Math.max(alt ? 0.27 : kind ? 0 : 0.08, Math.max(0, M[FM_MW]) * (kind ? 0.13 : 0.2), M[FM_PR] * 0.17);
+  const nl = L.bart === "voll" ? 0 : Math.max(alt ? (w ? 0.2 : 0.27) : kind || w ? 0 : 0.08, Math.max(0, M[FM_MW]) * (kind || w ? 0.1 : 0.2), M[FM_PR] * (w ? 0.09 : 0.17));
   if (nl > 0.02) { g.strokeStyle = `rgba(100,56,44,${nl})`; g.lineWidth = 0.34 * u; g.beginPath(); g.moveTo(rx * 0.775, ry * (K.naseY + 0.06)); g.quadraticCurveTo(rx * (0.66 - Math.max(0, M[FM_MW]) * 0.05), ry * (K.naseY + 0.13), rx * (0.555 - Math.max(0, M[FM_MW]) * 0.05), ry * (my + (alt ? 0.06 : -0.02))); g.stroke(); }
   if (alt && L.bart !== "voll") { g.strokeStyle = "rgba(100,56,44,.17)"; g.beginPath(); g.moveTo(rx * (wx - 0.03), ry * (wy + 0.05)); g.quadraticCurveTo(rx * (wx - 0.05), ry * (wy + 0.12), rx * wx, ry * (wy + 0.2)); g.stroke(); }
 }
@@ -13497,51 +13505,58 @@ function frage(text, beiJa, ja = "Ja", nein = "Abbrechen") {
 }
 
 /* Vorlesen (Sprachausgabe des Geräts): weibliche Figuren mit Frauenstimme, männliche mit Männerstimme */
+/* Regel (24.12.2026): Die Vorlesestimme (Erzähltext, Karten, Briefe, Aufträge, eigene Sätze) richtet sich nur nach der gespielten Figur:
+   Karl immer männlich, Grete immer weiblich. Andere Personen sprechen mit einer Stimme ihres Geschlechts, ausser «Nur eine Stimme» ist gewählt.
+   Welche Stimmen es gibt, hängt vom Gerät ab. Im Menü unter «Vorlesestimmen» kann man sie anhören und festlegen. */
+const FRAUENSTIMME = /(anna|petra|helena|katja|hedda|marlene|vicki|leni|amala|elke|louisa|seraphina|ingrid|tanja|klara|sabine|maja|gisela|\bflo\b|sandy|shelley|grandma|google deutsch|\bfemale\b|weiblich)/i;
+const MAENNERSTIMME = /(markus|yannick|viktor|\bmartin\b|stefan|conrad|\bjan\b|killian|kasper|christoph|\bralf\b|bernd|florian|jonas|\bhans\b|klaus|karsten|michael|\beddy\b|\breed\b|\brocko\b|grandpa|\bmale\b|männlich)/i;
 const Stimme = {
-  w: null, m: null, e: null, alle: [],
+  w: null, m: null, alle: [], wartet: null, gewarnt: false,
+  einst() { return Speicher.lies("zdk_stimmen", {}) || {}; },
   init() {
     if (!("speechSynthesis" in window)) return;
     const waehle = () => {
       const vs = speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang));
       // Standarddeutsch zuerst: de-DE, dann de-AT, Schweizer Stimmen (de-CH) nur als letzte Wahl
-      const rang = v => (/de-DE/i.test(v.lang) ? 0 : /de-AT/i.test(v.lang) ? 1 : /de-CH/i.test(v.lang) ? 3 : 2) + (/natural|online|premium|enhanced/i.test(v.name) ? -0.5 : 0);
-      vs.sort((a, b) => rang(a) - rang(b));
-      const frau = /(anna|petra|helena|katja|hedda|marlene|vicki|leni|amala|elke|louisa|seraphina|ingrid|tanja|klara|sabine|maja|gisela|tanja|flo\b|sandy|shelley|grandma|google deutsch|female|weiblich)/i;
-      const mann = /(markus|yannick|viktor|martin|stefan|conrad|\bjan\b|killian|kasper|ralf|bernd|florian|jonas|hans|klaus|eddy|reed|rocko|grandpa|\bmale\b|männlich)/i;
-      this.alle = vs;
-      this.w = vs.find(v => frau.test(v.name) && !mann.test(v.name)) || null;
-      this.m = vs.find(v => mann.test(v.name)) || null;
-      this.e = vs[0] || null;
+      const rang = v => (/de-DE/i.test(v.lang) ? 0 : /de-AT/i.test(v.lang) ? 1 : /de-CH/i.test(v.lang) ? 3 : 2) + (/natural|online|premium|enhanced/i.test(v.name) ? -0.5 : 0) + (/grandpa|grandma|\beddy\b|\bflo\b|\breed\b|\brocko\b|sandy|shelley/i.test(v.name) ? 4 : 0);   // Effektstimmen von Apple zuletzt
+      vs.sort((a, b) => rang(a) - rang(b)); this.alle = vs;
+      const E = this.einst(), mann = v => MAENNERSTIMME.test(v.name), frau = v => FRAUENSTIMME.test(v.name) && !mann(v), name = n => n && vs.find(v => v.name === n);
+      this.w = name(E.w) || vs.find(frau) || vs.find(v => !mann(v)) || null;
+      this.m = name(E.m) || vs.find(mann) || vs.find(v => !frau(v)) || null;      // lieber eine unbekannte Stimme als sicher eine Frauenstimme
+      this.tief = !this.m || (this.m === this.w && !E.m && !mann(this.m));                      // nur eine Stimme ohne klares Geschlecht: für Karl tiefer sprechen
+      if (vs.length && this.wartet) { const f = this.wartet; this.wartet = null; f(); }
     };
     this.waehle = waehle; waehle(); speechSynthesis.onvoiceschanged = waehle;
   },
   /* art: {art:"w"|"m"|"e", kind, teen, alt} */
-  sprich(text, art) {
+  sprich(text, art, ersatz) {
     if (!("speechSynthesis" in window)) return;
-    if (!this.alle.length && this.waehle) this.waehle();
+    this.wartet = null; if (!this.alle.length && this.waehle) this.waehle();
+    // Die Stimmenliste kommt im Browser oft erst nach einem Moment. Ohne sie käme die Standardstimme (meist weiblich): also kurz warten.
+    if (!this.alle.length && !ersatz) { const f = () => this.sprich(text, art, { ohneListe: !this.alle.length }); this.wartet = f; setTimeout(() => { if (this.wartet === f) { this.wartet = null; f(); } }, 1500); return; }
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text.replace(/[«»]/g, ""));
-      const a = (!art || art.art === "e") ? erzaehlStimme() : art;   // Erzaehler, Karten, Briefe: Stimme der gespielten Figur
-      let v = this.e, tonhoehe = 1;
-      if (a.art === "w") { v = this.w || this.e; tonhoehe = (this.w ? 1 : 1.25) * (a.kind ? 1.3 : a.teen ? 1.12 : a.alt ? 0.92 : 1); }
-      if (a.art === "m") { v = this.m || this.e; tonhoehe = (this.m ? 1 : 0.72) * (a.kind ? 1.35 : a.teen ? 1.1 : a.alt ? 0.88 : 0.97); }
-      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "de-DE";
-      u.pitch = klemme(tonhoehe, 0.1, 2); u.rate = a.kind ? 0.95 : 0.92;
-      u.onstart = () => Musik.ducken(true); u.onend = u.onerror = () => Musik.ducken(false);
+      const a = (!art || art.art === "e" || this.einst().eine) ? erzaehlStimme() : art, m = a.art === "m";
+      const v = (ersatz && ersatz.stimme) || (m ? this.m : this.w), ich = m ? "m" : "w";
+      if (m && this.tief && this.alle.length && !this.gewarnt) { this.gewarnt = true; toast("🔊 Dieses Gerät hat keine deutsche Männerstimme. Siehe Menü: Vorlesestimmen."); }
+      const f = m ? (this.tief ? 0.6 : 1) * (a.kind ? 1.35 : a.teen ? 1.08 : a.alt ? 0.88 : 0.97) : (this.w ? 1 : 1.25) * (a.kind ? 1.3 : a.teen ? 1.12 : a.alt ? 0.92 : 1);
+      const vv = v || (this.alle[0] || null); if (vv) { u.voice = vv; u.lang = vv.lang; } else u.lang = "de-DE";
+      u.pitch = klemme(f, 0.1, 2); u.rate = a.kind ? 0.95 : 0.92;
+      u.onstart = () => Musik.ducken(true); u.onend = () => Musik.ducken(false);
+      u.onerror = e => { Musik.ducken(false); if (ersatz || !v || /interrupted|canceled/.test(e.error || "")) return;       // z.B. Online-Stimme ohne Internet: gleiche Art, aber vom Gerät
+        const p = m ? MAENNERSTIMME : FRAUENSTIMME, w = this.alle.find(x => x !== v && x.localService && p.test(x.name)); if (w) this.sprich(text, { art: ich, kind: a.kind, teen: a.teen, alt: a.alt }, { stimme: w }); };
       speechSynthesis.speak(u);
     } catch (e) { }
   },
-  stopp() { if ("speechSynthesis" in window) try { speechSynthesis.cancel(); } catch (e) { } Musik.ducken(false); }
+  stopp() { this.wartet = null; if ("speechSynthesis" in window) try { speechSynthesis.cancel(); } catch (e) { } Musik.ducken(false); }
 };
-/* Wer nicht eine Figur ist (Erzaehltext, Wissenskarten, Briefe, Auftraege), spricht mit der Stimme
-   der gespielten Figur: Grete -> Frauenstimme, Karl -> Maennerstimme (normale Tonhoehe). */
-function erzaehlStimme() { const L = (typeof S !== "undefined" && S && S.figur) ? spielerAussehen() : null; return { art: L && L.geschlecht === "m" ? "m" : "w" }; }
+function erzaehlStimme() { return { art: typeof S !== "undefined" && S && S.figur === "karl" ? "m" : "w" }; }
 function stimmArt(sprecher) {
   if (!sprecher) return erzaehlStimme();
+  if (sprecher === "ich") return Object.assign(erzaehlStimme(), { teen: spielerAussehen().alter === "teen" });
   let L = null;
-  if (sprecher === "ich") L = spielerAussehen();
-  else { const p = DATEN.personen[sprecher]; if (p && p.aussehen) L = DATEN.aussehen[personAussehen(sprecher)]; else return { art: "m" }; }
+  { const p = DATEN.personen[sprecher]; if (p && p.aussehen) L = DATEN.aussehen[personAussehen(sprecher)]; else return { art: "m" }; }
   return { art: L.geschlecht === "w" ? "w" : "m", kind: L.alter === "kind", teen: L.alter === "teen", alt: L.alter === "alt" };
 }
 
@@ -18213,6 +18228,7 @@ function menueZeigen() {
       el("button", { onclick: () => { u.remove(); hilfeZeigen(); } }, "So spielst du"),
       miniListe().some(id => S.mini && S.mini[id]) ? el("button", { onclick: () => { u.remove(); miniMenue(); } }, "🎲 Minispiele nochmals spielen") : null,
       schalter("Texte automatisch vorlesen", "vorlesen"),
+      "speechSynthesis" in window ? el("button", { onclick: () => { u.remove(); stimmenZeigen(); } }, "🔊 Vorlesestimmen: Karl und Grete") : null,
       schalter("Hinweise über Personen und Dingen", "hinweise"),
       schalter("Musik und Geräusche", "ton", () => { Musik.start(); Musik.setzeAn(S.einst.ton); szeneTon(); hud(); }),
       el("button", { onclick: () => { u.remove(); if (typeof onlineZeigen === "function") onlineZeigen(); } }, "Ergebnisse an die Lehrperson · langer Code"),
@@ -18223,6 +18239,23 @@ function menueZeigen() {
   u = ueberlagerung(b);
 }
 
+/* Vorlesestimmen anhören und festlegen (gilt für dieses Gerät) */
+function stimmenZeigen() {
+  let u; const E = Stimme.einst(), merke = () => { Speicher.schreib("zdk_stimmen", E); if (Stimme.waehle) Stimme.waehle(); };
+  const zeile = (key, titel, probe) => {
+    const wahl = el("select", { class: "wahlfeld", id: "stimme_" + key, style: "max-width:360px" }, el("option", { value: "" }, "Automatisch"), Stimme.alle.map(v => el("option", { value: v.name }, v.name.replace(/^Microsoft /, "").replace(/ Online \(Natural\)/, " (online)"))));
+    wahl.value = E[key] && Stimme.alle.some(v => v.name === E[key]) ? E[key] : ""; wahl.onchange = () => { if (wahl.value) E[key] = wahl.value; else delete E[key]; merke(); hinweis(); };
+    return el("div", { class: "schalter", style: "flex-wrap:wrap;gap:10px" }, el("b", {}, titel), el("span", { style: "display:flex;gap:8px;align-items:center" }, wahl, el("button", { onclick: () => { const e = E.eine; E.eine = false; merke(); Stimme.sprich(probe, { art: key }); E.eine = e; merke(); } }, "▶ Probe")));
+  };
+  const info = el("p", { style: "font-size:17px;color:#7a2a22;min-height:22px" });
+  const hinweis = () => { const n = Stimme.m && Stimme.m.name; info.textContent = !Stimme.alle.length ? "Dieses Gerät hat keine deutschen Vorlesestimmen." : !n || Stimme.tief || FRAUENSTIMME.test(n) && !MAENNERSTIMME.test(n) ? "Hier fehlt eine deutsche Männerstimme. Am PC hat der Browser Edge gute. Auf dem iPad kannst du sie in den Einstellungen unter Bedienungshilfen laden (Gesprochene Inhalte, Stimmen, Deutsch)." : ""; };
+  const eine = el("button", { style: "min-width:110px" }, E.eine ? "Ein" : "Aus"); eine.onclick = () => { E.eine = !E.eine; eine.textContent = E.eine ? "Ein" : "Aus"; merke(); };
+  u = ueberlagerung(el("div", { class: "blatt liste", style: "width:760px" }, el("h2", {}, "Vorlesestimmen"),
+    el("p", { style: "font-size:18px" }, "Spielst du Karl, liest eine Männerstimme vor. Spielst du Grete, liest eine Frauenstimme vor. Andere Personen haben ihre eigene Stimme."),
+    zeile("m", "Karl und Männer", "Ich bin Karl Brandt. Ich wohne in der Ackerstrasse in Berlin."), zeile("w", "Grete und Frauen", "Ich bin Grete Brandt. Ich wohne in der Ackerstrasse in Berlin."),
+    el("div", { class: "schalter" }, el("span", {}, "Nur eine Stimme für alles (die Stimme deiner Figur)"), eine), info,
+    el("div", { class: "unten" }, el("button", { class: "haupt", onclick: () => { Stimme.stopp(); u.remove(); } }, "Fertig")))); hinweis();
+}
 function musikNachweisZeigen() {
   let u; const ORT = { thema: "Titel und Schluss", stille: "Wohnung (Abend)", erleichterung: "Wohnung (11. November)", weihnacht: "Weihnachten",
     leierkasten: "Hinterhof", strasse: "Ackerstrasse", revolution: "Vor dem Reichstag", marsch: "Brandenburger Tor", inflation: "1923", zwanziger: "Tanzlokal", kino: "Kino", krise: "Arbeitsamt", bedrohung: "Bedrohung", trauer: "Trauer", abschied: "Abschied",
