@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Kurs Nordost</title>
+<style>
+/* Farben und Masse. Ein Spiel überschreibt die Farben in einer eigenen Datei a2_farben.css.
+   --tap ist 60 px auf der Bühne (1280 × 720): Auf einem iPad mit 1024 px Breite wird die Bühne auf 80 %
+   verkleinert, 60 px ergeben dort 48 px. Nicht kleiner setzen. */
+:root{
+  --tap:60px;
+  --papier:#f3ead3; --papier2:#e1d2ac; --tinte:#1f1a14; --nacht:#0b1520;
+  --akzent:#b5462f; --akzent2:#8c3220; --gold:#d9a441; --gut:#2f7a4f; --nein:#9a3a2c;
+  --panel:rgba(14,20,28,.94); --rand:#55606e; --hell:#f4efe4;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#05080c;color:var(--hell);overflow:hidden;
+  font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;touch-action:manipulation;
+  -webkit-user-select:none;user-select:none}
+#huelle{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#000}
+#leinwand{position:absolute;left:0;top:0;width:1280px;height:720px;display:block}
+#ebene{position:absolute;inset:0}
+.verborgen{display:none !important}
+#quer{position:fixed;inset:0;z-index:99;background:#0b1520;color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:26px;text-align:center;padding:30px}
+button{font:inherit;font-size:21px;min-height:var(--tap);min-width:var(--tap);border-radius:12px;cursor:pointer;color:var(--hell);
+  background:rgba(34,42,54,.95);border:2px solid var(--rand);padding:10px 20px}
+button:active{transform:translateY(1px)}
+/* Knöpfe, die über transform an ihren Platz gesetzt sind, behalten ihn beim Drücken. Sonst springt der Knopf
+   unter dem Finger bzw. Mauszeiger weg, und der Tipp kommt nicht an (Prüfloop 1, 22.12.2026). */
+.ort:active,.knoten:active{transform:translate(-50%,-50%)}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+button.haupt{background:var(--akzent);border-color:#e08a70;color:#fff;font-weight:700}
+button.leise{background:rgba(0,0,0,.25);border-color:#6d7784}
+button[disabled]{opacity:.45;cursor:default}
+input[type=text],input[type=password],textarea,select{font:inherit;font-size:21px;min-height:var(--tap);padding:10px 12px;border-radius:10px;
+  border:2px solid #8a7d62;background:#fffdf6;color:var(--tinte);-webkit-user-select:text;user-select:text}
+
+/* Kopfleiste */
+#hud{position:absolute;left:0;top:0;right:0;height:72px;display:flex;justify-content:space-between;align-items:center;
+  padding:6px 12px;background:linear-gradient(180deg,rgba(8,12,18,.92),rgba(8,12,18,.55) 80%,transparent);z-index:5}
+#werte{display:flex;gap:16px;align-items:center;min-width:0}
+.wert{display:flex;flex-direction:column;gap:3px;font-size:17px;font-weight:700;white-space:nowrap}
+.balken{width:150px;height:14px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden;border:1px solid rgba(255,255,255,.3)}
+.balken i{display:block;height:100%;background:var(--gold);transition:width .5s}
+.balken.tief i{background:#d0604a}
+#ortzeile{font-size:17px;color:#d8dee6;margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:330px}
+#modus{font-size:17px;background:#2f7a4f;border-radius:20px;padding:3px 12px;margin-left:6px}
+#knoepfe{display:flex;gap:8px}
+#knoepfe button{padding:6px 12px;display:flex;align-items:center;gap:6px;font-size:20px}
+#knoepfe button span{font-size:17px}
+#auftrag{position:absolute;left:50%;top:78px;transform:translateX(-50%);max-width:900px;background:rgba(10,14,20,.86);
+  border:1px solid var(--rand);border-radius:22px;padding:7px 20px;font-size:19px;text-align:center;z-index:4}
+#auftrag:empty{display:none}
+#toasts{position:absolute;left:50%;top:128px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;
+  z-index:25;pointer-events:none;max-width:70%}
+.toast{background:rgba(20,18,16,.95);border:1px solid #6b5d4b;color:#f0e6d0;padding:8px 18px;border-radius:20px;font-size:19px;
+  transition:opacity .6s;white-space:nowrap}
+
+/* Orte zum Antippen (Personen, Dinge, Wegpunkte) */
+.ort{position:absolute;transform:translate(-50%,-50%);background:transparent;border:0;padding:0;border-radius:16px;
+  display:flex;align-items:flex-end;justify-content:center;z-index:3}
+.ort .schild{background:rgba(12,16,22,.9);border:2px solid var(--gold);border-radius:18px;padding:4px 14px;font-size:18px;font-weight:700;
+  white-space:nowrap;transform:translateY(34px)}
+.ort.neu .schild{animation:puls 1.6s infinite}
+.ort.erledigt .schild{border-color:#7d8794;color:#c2c9d2;font-weight:400}
+@keyframes puls{0%,100%{box-shadow:0 0 0 0 rgba(217,164,65,.7)}60%{box-shadow:0 0 0 12px rgba(217,164,65,0)}}
+.knoten{position:absolute;transform:translate(-50%,-50%);width:64px;height:64px;min-width:64px;border-radius:50%;padding:0;
+  background:rgba(255,253,246,.92);border:4px solid var(--akzent);color:var(--tinte);font-weight:800;font-size:22px;z-index:3;
+  animation:puls 1.6s infinite}
+.knoten .schild{position:absolute;left:50%;top:66px;transform:translateX(-50%);background:rgba(12,16,22,.9);color:var(--hell);
+  border-radius:14px;padding:2px 12px;font-size:17px;white-space:nowrap;font-weight:600}
+
+/* Dialog */
+#dialog{position:absolute;left:40px;right:40px;bottom:22px;min-height:176px;background:var(--panel);border:2px solid var(--rand);
+  border-radius:18px;display:flex;gap:18px;padding:16px 20px;z-index:6;cursor:pointer}
+#portrait{flex:0 0 138px;width:138px;height:150px;border-radius:12px;background:#27303c;border:2px solid var(--rand)}
+#dialogtext{flex:1;min-width:0;display:flex;flex-direction:column}
+#sprecher{font-weight:800;font-size:20px;color:var(--gold);min-height:24px}
+#zeile{font-size:25px;line-height:1.36;margin:4px 0 8px}
+#zeile.erzaehler{font-style:italic;color:#e3e8ee}
+#wahl{display:flex;flex-direction:column;gap:10px}
+#wahl button{text-align:left;font-size:22px;line-height:1.25;display:flex;gap:12px;align-items:center}
+.taste{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:8px;
+  background:rgba(255,255,255,.14);font-size:17px;font-weight:700;padding:0 6px;flex:0 0 auto}
+#dialogfuss{display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:12px}
+#weiterhinweis{font-size:17px;color:#c9d1da}
+
+/* Datumskarte (Zeitsprung) */
+.datumkarte{position:absolute;inset:0;background:rgba(5,8,12,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:60px;z-index:20;opacity:0;transition:opacity .5s;cursor:pointer}
+.datumkarte.an{opacity:1}
+.datumkarte .d1{font:700 46px Georgia,serif;color:var(--gold);margin-bottom:18px}
+.datumkarte .d2{font-size:27px;line-height:1.4;max-width:900px}
+.datumkarte .tipp2{margin-top:34px;font-size:18px;color:#aab4c0}
+
+/* Überlagerungen: Blätter aus Papier */
+.ueber{position:absolute;inset:0;background:rgba(4,6,10,.72);display:flex;align-items:center;justify-content:center;z-index:30;padding:18px}
+.blatt{background:var(--papier);color:var(--tinte);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.6);max-height:684px;
+  overflow:auto;-webkit-overflow-scrolling:touch;padding:24px 30px;width:1000px;max-width:1240px}
+.blatt h2{font:700 32px Georgia,serif;margin:0 0 10px}
+.blatt h3{font:700 23px Georgia,serif;margin:16px 0 6px}
+.blatt p,.blatt li{font-size:21px;line-height:1.45}
+.blatt button{color:var(--tinte);background:#fffaf0;border-color:#8a7d62}
+.blatt button.haupt{background:var(--akzent);border-color:var(--akzent2);color:#fff}
+.blatt button.leise{background:transparent}
+.blatt .unten{display:flex;gap:12px;justify-content:flex-end;align-items:center;margin-top:16px;flex-wrap:wrap}
+.blatt .jahr{font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:#7a6a4d;font-weight:700}
+.blatt .klein{font-size:17px;color:#5b513f}
+.blatt.schmal{width:720px}
+.karte{display:flex;gap:24px;width:1180px}
+.karte .foto{flex:0 0 380px;display:flex;flex-direction:column;gap:8px}
+.karte .foto img{width:100%;border:6px solid #fffaf0;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.karte .ohnefoto{height:250px;border-radius:12px;background:linear-gradient(160deg,var(--papier2),#cdb98a);display:flex;align-items:center;
+  justify-content:center;font-size:120px}
+.karte .nachweis{font-size:17px;color:#5b513f;line-height:1.3}
+.karte .inhalt{flex:1;min-width:0}
+.punkte{margin:6px 0;padding-left:24px}
+.karte.fragen .foto .punkte li{font-size:17px;line-height:1.35}
+.lehrmittel{font-size:17px;color:#5b513f;margin-top:6px}
+.stufenkopf{display:flex;justify-content:space-between;font-size:17px;color:#5b513f;font-weight:700}
+.stufe.s1{color:#2f7a4f}.stufe.s2{color:#9a6a12}.stufe.s3{color:#8c3220}
+.antw{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.antw button{text-align:left;display:flex;gap:12px;align-items:center;font-size:21px;line-height:1.25}
+.antw button.richtig{background:#dff0e4;border-color:var(--gut);font-weight:700}
+.antw button.falsch{background:#f6dfda;border-color:var(--nein)}
+.rueck{margin-top:10px;padding:10px 14px;border-radius:10px;background:#fff7e2;font-size:20px;line-height:1.4}
+.rueck b.gut{color:var(--gut)}
+.brief{width:760px;font-family:Georgia,serif}
+.brief .kopf{font-weight:700;font-size:22px;margin-bottom:10px}
+.brief .fussnote{font:17px system-ui,sans-serif;color:#5b513f;border-top:1px solid #b9a77f;padding-top:6px;margin-top:10px}
+.menue{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menue button{text-align:left}
+.schalter{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.schalter button.an{background:var(--akzent);color:#fff;border-color:var(--akzent2);font-weight:700}
+.album{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.albumkarte{background:#fffaf0;border:2px solid #b9a77f;border-radius:12px;padding:10px;text-align:center;font-size:17px;min-height:150px;
+  color:var(--tinte);display:block;width:100%}
+.albumkarte .zeichen{font-size:60px;line-height:1.2}
+.albumkarte.zu{opacity:.55}
+.sortier{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.sortzeile{display:flex;align-items:center;gap:10px;background:#fffaf0;border:2px solid #b9a77f;border-radius:10px;padding:6px 10px;font-size:20px}
+.sortzeile .nr{font-weight:800;width:26px}
+.sortzeile .tx{flex:1;min-width:0}
+.sortzeile.ok{border-color:var(--gut);background:#e3f2e7}
+.sortzeile.nein{border-color:var(--nein);background:#f8e4df}
+.sortzeile select{max-width:520px}
+.korrektur{font-size:17px;color:#7a2a22;flex-basis:100%}
+.smileys{display:flex;gap:8px}
+.smiley{display:flex;flex-direction:column;align-items:center;font-size:26px;padding:4px 12px;min-width:104px}
+.smiley span{font-size:17px}
+.smiley.an{background:var(--gold);border-color:#8a6414;font-weight:700}
+table.ergebnis{border-collapse:collapse;width:100%;font-size:19px}
+table.ergebnis td,table.ergebnis th{border-bottom:1px solid #c9b88f;padding:6px 8px;text-align:left;vertical-align:top}
+table.ergebnis td:nth-child(n+3){white-space:nowrap}
+.kann{color:var(--gut);font-weight:700}
+.uebt{color:#8c5a12;font-weight:700}
+.dingzeile{display:flex;gap:14px;align-items:center;background:#fffaf0;border:2px solid #b9a77f;border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.dingzeile .z{font-size:40px;width:56px;text-align:center}
+
+/* Titelbild und Figurenwahl */
+.schirm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:30px;z-index:10;background:linear-gradient(180deg,rgba(5,8,12,.25),rgba(5,8,12,.6))}
+.titel1{font:800 92px Georgia,serif;letter-spacing:.02em;color:#fff;text-shadow:0 5px 0 rgba(0,0,0,.45),0 0 40px rgba(0,0,0,.6)}
+.titel2{font-size:30px;margin-top:4px;color:#f3e6c4;text-shadow:0 2px 6px #000}
+.titel3{font-size:21px;margin-top:8px;color:#dfe6ee;text-shadow:0 2px 6px #000}
+.titelknoepfe{display:flex;flex-direction:column;gap:12px;margin-top:26px;width:440px}
+.titelknoepfe button{font-size:24px}
+.fuss{position:absolute;bottom:12px;left:60px;right:60px;font-size:17px;color:#d4dbe3;text-shadow:0 1px 3px #000}
+.figwahl{display:flex;gap:22px;margin:16px 0}
+.figkarte{width:300px;background:rgba(14,20,28,.9);border:3px solid var(--rand);border-radius:16px;padding:12px;color:var(--hell);font-size:18px;
+  display:block}
+.figkarte.an{border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,164,65,.35)}
+.figkarte .n{font-size:26px;font-weight:800;margin-top:4px}
+.figkarte p{margin:6px 0 0;line-height:1.35;font-size:18px}
+
+/* Eigener Dialog statt confirm() (aus dem lernapp-Grundgerüst) */
+.dialog-hg{position:absolute;inset:0;background:rgba(4,6,10,.75);display:flex;align-items:center;justify-content:center;z-index:60}
+
+@media print{
+  html,body{overflow:visible;height:auto;background:#fff}
+  #huelle{position:static;transform:none !important;width:auto;height:auto;overflow:visible;background:#fff}
+  #leinwand,#hud,#auftrag,#dialog,#quer,.keindruck{display:none !important}
+  .ueber{position:static;background:none;padding:0;display:block}
+  .blatt{box-shadow:none;max-height:none;overflow:visible;width:auto;max-width:none}
+}
+</style>
+</head>
+<body data-zustand="laden">
+<div id="huelle">
+  <canvas id="leinwand" width="1280" height="720"></canvas>
+  <div id="ebene"></div>
+</div>
+<div id="quer" class="verborgen">Bitte halte das Gerät quer. ↻</div>
+<script>
+/* Gebaut mit bau.py aus Quellteilen. Änderungen in den Quellteilen machen und neu bauen,
+   nicht in dieser Datei. Inhalte stehen im Block DATEN (b_daten.js). */
+/* ==========================================================================
+   KURS NORDOST: Mit Karte und Kompass zur Tannbodenhütte
+   RZG Geografie, 1. Oberstufe (Real/Sek; Niveau «Einfach» für die Kleinklasse)
+   Beispielspiel zum Skill «lernspiel»: ein Kapitel, 5-8 Minuten.
+
+   INHALT ÄNDERN: Alles, was Lernende lesen, steht in diesem Block DATEN.
+   Erfunden: Orte (Hinterwil, Tannbodenhütte, Mühlebach), Personen, Geschichte, Karte.
+   Belegt: Regeln des Kartenlesens (swisstopo 2025, siehe DATEN.quellen; Seiten nach der englischen Ausgabe).
+
+   Texte:    "…" oder {einfach:"…", normal:"…"} · {name} = Name der Spielfigur
+   Schritte: {t} Erzählstimme · {s, t} Person · {wahl:[…]} · {karte} · {brief} · {gib} · {fx}
+             {erkunde, bis} · {reise} · {mini} · {punkt} Speicherpunkt · {ende}
+   ========================================================================== */
+const DATEN = {
+  titel: "Kurs Nordost",
+  untertitel: "Mit Karte und Kompass zur Tannbodenhütte",
+  kennung: "kursnordost",
+  lehrerPin: "7316",
+  fach: "RZG · Geografie", klasse: "1. Oberstufe",
+  lp21: "RZG.4.2.b · RZG.4.3.a (beide Grundanspruch)",
+  erfunden: "Hinterwil, die Tannbodenhütte, alle Personen und die Karte sind erfunden. Die Regeln zum Kartenlesen sind echt (Quelle: swisstopo).",
+  anleitung: [
+    "Du bringst einen Akku zur Berghütte. Auf der Karte tippst du auf den Kreis, zu dem du gehen willst.",
+    "Lies die Wegbeschreibung in deiner Tasche 🎒. Sie sagt dir die Richtung.",
+    "Achte auf Kraft und Tageslicht. Ein Umweg kostet Zeit, ein steiler Weg kostet Kraft."
+  ],
+
+  werte: {
+    kraft: { name: "Kraft", zeichen: "♥", start: 6, max: 6, beiNull: "rast" },
+    licht: { name: "Tageslicht", zeichen: "☀", start: 10, max: 10, beiNull: "daemmerung" }
+  },
+
+  figuren: {
+    lio:  { name: "Lio",  look: "lio",  text: "Lio ist dreizehn und oft in den Bergen unterwegs.", stimme: { art: "mann", pitch: 1.12 } },
+    nora: { name: "Nora", look: "nora", text: "Nora ist dreizehn und liest gern Karten.", stimme: { art: "frau", pitch: 1.1 } }
+  },
+  personen: {
+    ursina:  { name: "Ursina, Bergführerin", look: "ursina",  stimme: { art: "frau", pitch: 0.98, rate: 0.95 } },
+    gion:    { name: "Gion, Älpler",         look: "gion",    stimme: { art: "mann", pitch: 0.88, rate: 0.92 } },
+    seraina: { name: "Seraina, Hüttenwartin", look: "seraina", stimme: { art: "frau", pitch: 1.04, rate: 0.95, nr: 1 } }
+  },
+  erzaehlerStimme: { art: "frau", pitch: 1.0, rate: 0.95 },
+  /* Vorlesen: welche Stimmen des Geräts zuerst kommen. "*" = alle nicht genannten. Vorgabe wie in Lewins Spielen:
+     Standarddeutsch zuerst, Schweizer Stimmen zuletzt. Andere Reihenfolge: hier ändern, z.B. ["de-CH", "de-DE", "de-AT"]. */
+  vorlesen: { sprache: "de", reihenfolge: ["de-DE", "de-AT", "*", "de-CH"] },
+
+  dinge: {
+    akku:    { name: "Akku für das Funkgerät", zeichen: "🔋", text: "Schwer wie drei Schulbücher. Er muss heute noch zur Hütte." },
+    karte:   { name: "Wanderkarte 1:25 000", zeichen: "🗺", text: "Oben ist Norden. 4 cm auf der Karte sind 1 km in Wirklichkeit." },
+    zettel:  { name: "Wegbeschreibung von Ursina", zeichen: "📝", text: "1. Vom Dorfplatz nach Nordosten zur Brücke. 2. Nach der Brücke den flacheren Weg nehmen. 3. Beim Wegkreuz nach Norden. Nicht dem Bach nach." },
+    flasche: { name: "Volle Trinkflasche", zeichen: "🧴", text: "Am Dorfbrunnen gefüllt." }
+  },
+
+  lernziele: [
+    { id: "LZ1", text: "Du kannst auf einer Karte die Himmelsrichtungen bestimmen und den Weg in eine genannte Richtung wählen.",
+      ueben: "Lege eine Karte vor dich hin. Zeige Norden, Osten, Süden, Westen und die vier Richtungen dazwischen." },
+    { id: "LZ2", text: "Du kannst an den Höhenlinien erkennen, wo ein Weg steil und wo er flach ist.",
+      ueben: "Suche auf einem Kartenblatt 1:25 000 einen steilen und einen flachen Hang. Begründe mit den Höhenlinien." },
+    { id: "LZ3", text: "Du kannst eine Strecke auf der Karte 1:25 000 in die wirkliche Distanz umrechnen.",
+      ueben: "Miss drei Strecken auf einer Karte 1:25 000 und rechne: Zentimeter geteilt durch 4 ergibt Kilometer." }
+  ],
+
+  /* ---------------- WISSENSKARTEN ----------------
+     Frage: lz = Lernziel, stufe 1-3, f = Frage, a = Antworten, r = Nummer der richtigen (0 = erste),
+            tipp = Hilfe nach einem Fehler, e = Erklärung. Das Spiel mischt die Antworten. */
+  karten: {
+    richtung: {
+      kapitel: 0, titel: "Wo ist Norden?", zeichen: "🧭",
+      punkte: [
+        "Auf den Landeskarten ist Norden immer oben.",
+        "Rechts ist Osten, unten ist Süden, links ist Westen.",
+        "Nordosten liegt zwischen Norden und Osten: auf der Karte rechts oben.",
+        { einfach: "Die Kompassnadel zeigt nach Norden.", normal: "Die Kompassnadel zeigt nach Norden. So drehst du die Karte richtig: Norden auf der Karte zeigt dann nach Norden im Gelände." }
+      ],
+      quelle: "swisstopo (2025): Broschüre «Map reading» (Kartenlesen), S. 21 und 23",
+      fragen: [
+        { lz: "LZ1", stufe: 1, f: "Welche Himmelsrichtung ist auf der Landeskarte oben?", a: ["Norden", "Süden", "Osten"], r: 0,
+          tipp: "Lies den ersten Punkt nochmals.", e: "Bei allen Landeskarten ist der obere Kartenrand Norden." },
+        { lz: "LZ1", stufe: 2, f: "Du sollst nach Südwesten gehen. Wohin zeigt dein Weg auf der Karte?", a: ["Nach links unten", "Nach rechts oben", "Nach rechts unten"], r: 0,
+          tipp: "Süden ist unten, Westen ist links.", e: "Südwesten liegt zwischen Süden (unten) und Westen (links)." },
+        { lz: "LZ1", stufe: 3, f: "Du hältst die Karte verkehrt herum. Was passiert, wenn du «nach oben» läufst?",
+          a: ["Ich laufe nach Süden statt nach Norden.", "Nichts, oben bleibt Norden.", "Ich laufe nach Osten."], r: 0,
+          tipp: "Wohin zeigt der Kartenrand mit Norden, wenn du die Karte drehst?", e: "Darum richtet man die Karte zuerst nach Norden aus, zum Beispiel mit dem Kompass." }
+      ]
+    },
+    hoehen: {
+      kapitel: 0, titel: "Höhenlinien lesen", zeichen: "⛰",
+      punkte: [
+        "Eine Höhenlinie verbindet Punkte, die gleich hoch liegen.",
+        "Liegen die Linien eng beieinander, ist das Gelände steil.",
+        "Liegen die Linien weit auseinander, ist das Gelände flach.",
+        { einfach: "Von einer Linie zur nächsten sind es in den Alpen 20 Meter Höhe.", normal: "Auf der Karte 1:25 000 liegen zwischen zwei Höhenlinien in den Alpen 20 Höhenmeter, im Mittelland und im Jura 10 Höhenmeter." }
+      ],
+      quelle: "swisstopo (2025): Broschüre «Map reading» (Kartenlesen), S. 10",
+      fragen: [
+        { lz: "LZ2", stufe: 1, f: "Die Höhenlinien liegen eng beieinander. Wie ist das Gelände?", a: ["Steil", "Flach", "Sumpfig"], r: 0,
+          tipp: "Lies den zweiten Punkt nochmals.", e: "Viele Linien auf kurzer Strecke heisst: Es geht schnell in die Höhe." },
+        { lz: "LZ2", stufe: 2, f: "Ein Weg in den Alpen kreuzt fünf Höhenlinien. Wie viele Höhenmeter sind das auf der Karte 1:25 000?",
+          a: ["100 Meter", "20 Meter", "500 Meter"], r: 0,
+          tipp: "Von Linie zu Linie sind es 20 Meter.", e: "5 mal 20 Meter ergibt 100 Höhenmeter." },
+        { lz: "LZ2", stufe: 3, f: "Du trägst einen schweren Rucksack. Welchen Weg wählst du und warum?",
+          a: ["Den Weg, der wenige Höhenlinien auf langer Strecke kreuzt: Er ist flacher.", "Den Weg mit den engsten Höhenlinien: Er ist der kürzeste.", "Den Weg ohne Bach: Wasser macht müde."], r: 0,
+          tipp: "Was kostet mit schwerem Gepäck mehr Kraft: steil oder weit?", e: "Der flachere Weg ist länger, schont aber die Kraft. Das ist eine Abwägung." }
+      ]
+    },
+    massstab: {
+      kapitel: 0, titel: "Der Massstab 1:25 000", zeichen: "📏",
+      punkte: [
+        "Der Massstab sagt, wie stark die Karte verkleinert ist.",
+        "1:25 000 heisst: 1 cm auf der Karte sind 25 000 cm in Wirklichkeit. Das sind 250 Meter.",
+        "Merke: 4 cm auf der Karte sind 1 km.",
+        "Rechne so: Zentimeter auf der Karte geteilt durch 4 ergibt Kilometer."
+      ],
+      quelle: "swisstopo (2025): Broschüre «Map reading» (Kartenlesen), S. 8",
+      fragen: [
+        { lz: "LZ3", stufe: 1, f: "Wie viele Zentimeter auf der Karte 1:25 000 sind 1 km?", a: ["4 cm", "1 cm", "25 cm"], r: 0,
+          tipp: "Lies den dritten Punkt nochmals.", e: "4 cm mal 250 Meter ergibt 1000 Meter, also 1 km." },
+        { lz: "LZ3", stufe: 2, f: "Auf der Karte 1:25 000 misst du 8 cm. Wie weit ist das in Wirklichkeit?", a: ["2 km", "8 km", "32 km"], r: 0,
+          tipp: "Teile die Zentimeter durch 4.", e: "8 geteilt durch 4 ergibt 2 km." },
+        { lz: "LZ3", stufe: 3, f: "Zwei Hütten sind 3 km voneinander entfernt. Wie weit liegen sie auf der Karte 1:25 000 auseinander?", a: ["12 cm", "3 cm", "0.75 cm"], r: 0,
+          tipp: "Diesmal umgekehrt: 1 km sind 4 cm.", e: "3 km mal 4 cm ergibt 12 cm." }
+      ]
+    }
+  },
+
+  briefe: {
+    weg: { kopf: "Wegbeschreibung von Ursina", stimme: "ursina",
+      text: ["1. Vom Dorfplatz nach Nordosten zur Brücke.", "2. Nach der Brücke den flacheren Weg nehmen. Der Akku ist schwer.", "3. Beim Wegkreuz nach Norden. Nicht dem Bach nach."],
+      gruss: "Du schaffst das. Ursina",
+      fussnote: "Du findest die Wegbeschreibung jederzeit in deiner Tasche 🎒." }
+  },
+
+  szenen: {
+    dorf: { name: "Dorfplatz Hinterwil", kulisse: "dorf",
+      orte: [
+        { id: "ursina", person: "ursina", x: 330, y: 395, w: 170, h: 290, fuss: 540, name: "Ursina", skript: "ursina" },
+        { id: "brunnen", x: 700, y: 455, w: 200, h: 150, name: "Dorfbrunnen", zeichen: "💧", skript: "brunnen" },
+        { id: "tafel", x: 985, y: 300, w: 150, h: 130, name: "Tafel der Seilbahn", zeichen: "🚡", skript: "tafel" },
+        { id: "weg", x: 1180, y: 430, w: 140, h: 200, name: "Zum Wanderweg", zeichen: "➜", ausgang: true }
+      ] },
+    alp: { name: "Alp Oberstafel", kulisse: "alp", fuss: 545 },
+    huette: { name: "Tannbodenhütte", kulisse: "huette", fuss: 545 }
+  },
+
+  skripte: {
+    ursina: [
+      { wenn: "hat:akku", dann: [ { s: "ursina", t: "Geh los, {name}. Und lies unterwegs meine Wegbeschreibung." } ], sonst: [
+        { s: "ursina", t: "{name}, gut, dass du da bist! Ich habe mir den Fuss verstaucht." },
+        { s: "ursina", t: "Oben in der Tannbodenhütte ist das Funkgerät ausgefallen. Es braucht einen neuen Akku." },
+        { s: "ursina", t: { einfach: "Ohne Funk kann Seraina keine Hilfe rufen.", normal: "Ohne Funk kann die Hüttenwartin Seraina im Notfall keine Hilfe rufen. Handyempfang gibt es dort oben nicht." } },
+        { id: "zusage", frage: "Was sagst du?", wahl: [
+          { t: "«Ich bringe den Akku hoch.»", dann: [ { s: "ursina", t: "Danke! Vor dem Eindunkeln musst du oben sein." } ] },
+          { t: "«Allein? Ich kenne den Weg nicht.»", dann: [ { s: "ursina", t: "Das musst du auch nicht. Du bekommst meine Karte und eine Wegbeschreibung." } ] }
+        ] },
+        { gib: "akku" }, { gib: "karte" },
+        { s: "ursina", t: "Zuerst das Wichtigste: Wo ist auf der Karte Norden?" },
+        { karte: "richtung" },
+        { gib: "zettel" }, { brief: "weg" },
+        { auftrag: "Geh zum Wanderweg. Oder schau dich zuerst noch um." }
+      ] }
+    ],
+    brunnen: [
+      { wenn: "hat:flasche", dann: [ { t: "Deine Flasche ist schon voll." } ], sonst: [
+        { t: "Das Wasser im Dorfbrunnen ist eiskalt und klar." },
+        { gib: "flasche" },
+        { s: "du", t: "Für den Aufstieg kann ich das gut brauchen." } ] }
+    ],
+    tafel: [ { t: "An der Talstation hängt eine Tafel: «Seilbahn wegen Revision geschlossen.»" }, { s: "du", t: "Also zu Fuss." } ],
+    rast: [
+      { t: "Deine Beine sind schwer. Du setzt dich auf einen Stein und ruhst dich aus." },
+      { wenn: "hat:flasche", dann: [ { t: "Du trinkst aus deiner Flasche. Das hilft." }, { fx: { kraft: 4, licht: -1 } } ], sonst: [ { fx: { kraft: 3, licht: -2 } } ] }
+    ],
+    daemmerung: [
+      { setze: "dunkel" },
+      { t: "Die Sonne verschwindet hinter dem Grat. Du schaltest die Stirnlampe ein und gehst vorsichtig weiter." }
+    ]
+  },
+
+  /* ---------------- KARTE MIT WEGPUNKTEN ----------------
+     Norden ist oben. x, y = Lage auf der Bühne (1280 × 720). Wege mit lz und richtig zählen als Beleg
+     für das Lernziel. einweg: kein Zurück. geheim: Der Name erscheint nicht (sonst verrät er die Lösung). */
+  wegnetze: {
+    berg: { name: "Wanderkarte Hinterwil 1:25 000", kulisse: "karte", start: "dorf", ziel: "huette",
+      knoten: {
+        dorf:     { x: 232, y: 566, name: "Hinterwil",
+          ankunft: [ { s: "du", t: "Auf dem Zettel steht: «Vom Dorfplatz nach Nordosten zur Brücke.»" } ] },
+        saegerei: { x: 88, y: 422, zeichen: "A", geheim: true, name: "Alte Sägerei",
+          ankunft: [ { t: "Der Weg endet bei der alten Sägerei. Keine Brücke weit und breit." },
+                     { s: "du", t: "Das war Nordwesten: links oben. Nordosten ist rechts oben." } ] },
+        weiher:   { x: 392, y: 664, zeichen: "C", geheim: true, name: "Weiher",
+          ankunft: [ { t: "Du stehst an einem stillen Weiher. Hier geht es nicht weiter." },
+                     { s: "du", t: "Das war Südosten: rechts unten. Nordosten ist rechts oben." } ] },
+        bruecke:  { x: 404, y: 404, zeichen: "B", geheim: true, name: "Brücke", punkt: true,
+          ankunft: [ { t: "Die Brücke über den Mühlebach! Daneben steht eine Tafel für Wanderer." },
+                     { karte: "hoehen" },
+                     { s: "du", t: "Auf dem Zettel steht: «Nach der Brücke den flacheren Weg nehmen.»" },
+                     { auftrag: "Welcher Weg ist flacher? Schau dir die Höhenlinien an." } ] },
+        hang:     { x: 600, y: 246, zeichen: "D", geheim: true, name: "Steilhang",
+          ankunft: [ { t: "Der Weg führt steil den Hang hinauf. Die Höhenlinien lagen hier ganz eng." },
+                     { s: "du", t: "Puh. Der Akku zieht an den Schultern. Dafür ging es schnell." } ] },
+        tal:      { x: 664, y: 486, zeichen: "E", geheim: true, name: "Talweg",
+          ankunft: [ { t: "Der Weg steigt nur sanft an. Die Höhenlinien lagen hier weit auseinander." },
+                     { s: "du", t: "Das ist länger, aber es geht gut mit dem schweren Akku." } ] },
+        alp:      { x: 856, y: 344, name: "Alp Oberstafel", punkt: true, ankunft: [ { aufruf: "alp" } ] },
+        kreuz:    { x: 1000, y: 318, name: "Wegkreuz",
+          ankunft: [ { s: "du", t: "Ein Wegkreuz. Auf dem Zettel steht: «Beim Wegkreuz nach Norden. Nicht dem Bach nach.»" },
+                     { auftrag: "Welcher Weg führt nach Norden?" } ] },
+        fall:     { x: 1176, y: 356, zeichen: "F", geheim: true, name: "Wasserfall",
+          ankunft: [ { t: "Der Weg endet an einem Wasserfall. Hier kommt niemand hinauf." },
+                     { s: "du", t: "Ich bin dem Bach nach Osten gefolgt. Norden ist auf der Karte oben." } ] },
+        huette:   { x: 1004, y: 168, zeichen: "G", geheim: true, name: "Tannbodenhütte" }
+      },
+      wege: [
+        { a: "dorf", b: "bruecke", einweg: true, lz: "LZ1", richtig: true, fx: { kraft: -1, licht: -1 } },
+        { a: "dorf", b: "saegerei", lz: "LZ1", richtig: false, fx: { licht: -1 } },
+        { a: "dorf", b: "weiher", lz: "LZ1", richtig: false, fx: { licht: -1 } },
+        { a: "bruecke", b: "hang", einweg: true, lz: "LZ2", richtig: false, fx: { kraft: -3, licht: -2 } },
+        { a: "bruecke", b: "tal", einweg: true, lz: "LZ2", richtig: true, fx: { kraft: -1, licht: -3 } },
+        { a: "hang", b: "alp", einweg: true, fx: { licht: -1 } },
+        { a: "tal", b: "alp", einweg: true, fx: { kraft: -1, licht: -1 } },
+        { a: "alp", b: "kreuz", einweg: true, fx: { kraft: -1, licht: -1 } },
+        { a: "kreuz", b: "huette", einweg: true, lz: "LZ1", richtig: true, fx: { kraft: -1, licht: -2 } },
+        { a: "kreuz", b: "fall", lz: "LZ1", richtig: false, fx: { kraft: -1, licht: -1 } }
+      ] }
+  },
+
+  kapitel: [
+    { titel: "Der Akku muss hinauf", kopf: "Kurs Nordost", ziele: ["LZ1", "LZ2", "LZ3"],
+      schritte: [
+        { zeitsprung: { titel: "Samstag, 14 Uhr", text: "Hinterwil, ein Bergdorf. Die Seilbahn steht still. Und oben in der Tannbodenhütte schweigt das Funkgerät." } },
+        { auftrag: "Sprich mit Ursina." },
+        { erkunde: "dorf", bis: "hat:zettel" },
+        { punkt: "Auf der Karte: Start im Dorf", stand: { tasche: ["akku", "karte", "zettel"], auftrag: "Folge der Wegbeschreibung. Tippe auf einen Kreis." } },
+        { auftrag: "Folge der Wegbeschreibung. Tippe auf einen Kreis." },
+        { reise: "berg" },
+        { punkt: "Ankunft bei der Hütte", stand: { tasche: ["akku", "karte", "zettel"], werte: { kraft: 2, licht: 1 } } },
+        { auftrag: "" },
+        { szene: "huette", leute: ["seraina", "du"] },
+        { wenn: "dunkel", dann: [ { t: "Es ist dunkel, als du die Hütte erreichst. Im Fenster brennt Licht." } ],
+          sonst: [ { t: "Die Sonne steht noch über dem Grat, als du die Hütte erreichst." } ] },
+        { s: "seraina", t: "{name}! Du bringst den Akku? Ich warte seit Stunden." },
+        { nimm: "akku" },
+        { t: "Seraina setzt den Akku ein. Das Funkgerät knackt und rauscht. Dann leuchtet die grüne Lampe." },
+        { s: "seraina", t: "Es läuft wieder. Danke! Du hast die Karte gut gelesen." },
+        { ende: true }
+      ],
+      abschlussStand: { tasche: ["karte", "zettel"] },
+      rueckblick: [
+        { wenn: "dunkel", t: "Du bist erst im Dunkeln angekommen. Mit der Stirnlampe hat es gereicht.", sonst: "Du warst vor dem Eindunkeln oben. Deine Entscheidungen haben Zeit gespart." },
+        { wenn: "pause", t: "Auf der Alp hast du eine Pause gemacht. Das gab Kraft und kostete etwas Tageslicht.", sonst: "Auf der Alp bist du gleich weitergegangen. Das sparte Zeit und kostete Kraft." },
+        { wenn: "hat:flasche", t: "Du hattest Wasser vom Dorfbrunnen dabei. Gute Vorbereitung." }
+      ],
+      abschluss: {
+        aufgaben: [
+          { art: "paare", lz: "LZ1", titel: "Himmelsrichtungen auf der Karte", auftrag: "Wähle zu jedem Satzanfang das passende Ende.",
+            paare: [ { u: "Oben auf der Karte ist", f: "Norden." }, { u: "Rechts auf der Karte ist", f: "Osten." }, { u: "Links unten auf der Karte ist", f: "Südwesten." } ] },
+          { art: "paare", lz: "LZ2", titel: "Höhenlinien", auftrag: "Wähle zu jedem Satzanfang das passende Ende.",
+            paare: [ { u: "Enge Höhenlinien bedeuten:", f: "Das Gelände ist steil." }, { u: "Weite Höhenlinien bedeuten:", f: "Das Gelände ist flach." },
+                     { u: "Von Linie zu Linie sind es in den Alpen", f: "20 Höhenmeter." } ] },
+          { art: "paare", lz: "LZ3", titel: "Massstab 1:25 000", auftrag: "Wie weit ist es in Wirklichkeit?",
+            paare: [ { u: "4 cm auf der Karte sind", f: "1 km." }, { u: "2 cm auf der Karte sind", f: "500 m." }, { u: "10 cm auf der Karte sind", f: "2.5 km." } ] }
+        ],
+        vorschau: "Im Unterricht arbeitest du mit einem echten Kartenblatt 1:25 000 deiner Region."
+      } }
+  ],
+
+  quellen: [
+    "Bundesamt für Landestopografie swisstopo (2025): Map reading. Understanding and using national maps (Broschüre «Kartenlesen», englische Ausgabe). S. 8 (Massstab), S. 10 (Höhenkurven), S. 21 und 23 (Karte nach Norden ausrichten).",
+    "Bundesamt für Landestopografie swisstopo: Contour lines (Höhenkurven). Webseite, abgerufen am 22.12.2026."
+  ],
+  nachweise: ["Alle Bilder und die Wanderkarte sind im Spiel selbst gezeichnet. Die Karte zeigt kein echtes Gelände."]
+};
+
+/* Skript der Alp: steht ausserhalb des Blocks oben, damit die Kette der Schritte lesbar bleibt. */
+DATEN.skripte.alp = [
+  { szene: "alp", leute: ["gion", "du"] },
+  { s: "gion", t: "Hoi! Mit dem schweren Rucksack zur Tannbodenhütte? Respekt." },
+  { wenn: "hat:flasche", dann: [ { t: "Du trinkst einen Schluck aus deiner Flasche." }, { fx: { kraft: 1 } } ] },
+  { s: "gion", t: "Wie weit ist es noch? Miss es auf deiner Karte." },
+  { karte: "massstab" },
+  { mini: "messen", lz: "LZ3", id: "alp", cm: 6, loesung: "1.5 km", falsch: ["6 km", "24 km"],
+    frage: "Von der Alp bis zur Hütte sind es auf der Karte 6 cm. Wie weit ist das in Wirklichkeit?",
+    tipp: "4 cm sind 1 km. Teile 6 durch 4.", erklaerung: "6 geteilt durch 4 ergibt 1.5. Es sind noch 1.5 km." },
+  { s: "gion", t: "Anderthalb Kilometer, stimmt. Bergauf brauchst du dafür mit dem Akku fast eine Stunde." },
+  { id: "pause", frage: "Was machst du?", wahl: [
+    { t: "Ich mache zuerst eine Pause.", merk: "pause", fx: { kraft: 2, licht: -1 }, dann: [ { s: "gion", t: "Vernünftig. Setz dich, hier ist ein Stück Käse." } ] },
+    { t: "Ich gehe sofort weiter.", dann: [ { s: "gion", t: "Dann los. Beim Wegkreuz gut auf die Richtung achten!" } ] }
+  ] },
+  { auftrag: "Weiter zum Wegkreuz." }
+];
+</script>
+<script>
+/* ==========================================================================
+   SPIELLOGIK: kennt keine konkreten Inhalte (die stehen im Block DATEN).
+   c_kern.js: Massstab, Speicher, Hilfsmittel, Zustand, Bedingungen, Ton, Vorlesen
+   ========================================================================== */
+"use strict";
+const W = 1280, H = 720;
+const cv = document.getElementById("leinwand"), g = cv.getContext("2d");
+const huelle = document.getElementById("huelle"), ebene = document.getElementById("ebene");
+
+/* ---------- Grösse anpassen (aus «Westwärts»): Bühne 1280 × 720, als Ganzes skaliert ---------- */
+function skalieren() {
+  const faktor = Math.min(window.innerWidth / W, window.innerHeight / H);
+  huelle.style.transform = `scale(${faktor})`;
+  huelle.style.left = Math.max(0, (window.innerWidth - W * faktor) / 2) + "px";
+  huelle.style.top = Math.max(0, (window.innerHeight - H * faktor) / 2) + "px";
+  // Hochformat auf dem Tablet: Die Bühne würde winzig. Hinweis statt Spiel.
+  document.getElementById("quer").classList.toggle("verborgen", !(window.innerHeight > window.innerWidth * 1.15 && window.innerWidth < 1000));
+}
+window.addEventListener("resize", skalieren); skalieren();
+
+/* ---------- Speicher (aus dem lernapp-Grundgerüst): localStorage, sonst Arbeitsspeicher ----------
+   localStorage gilt pro Adresse, nicht pro Spiel: Alle Spiele unter kingofwar1918.github.io teilen ihn.
+   Darum steht DATEN.kennung vor jedem Schlüssel. Die Kennung eines Spiels im Einsatz nie ändern. */
+const Speicher = (() => {
+  let vorhanden = false, ersatz = {};
+  const k = (schluessel) => `${DATEN.kennung}:${schluessel}`;
+  try { const p = "__test__"; window.localStorage.setItem(p, "1"); window.localStorage.removeItem(p); vorhanden = true; } catch (e) { vorhanden = false; }
+  return {
+    dauerhaft: vorhanden,
+    lies(schluessel, standard) {
+      try { const roh = vorhanden ? window.localStorage.getItem(k(schluessel)) : ersatz[schluessel]; return roh == null ? standard : JSON.parse(roh); }
+      catch (e) { return standard; }
+    },
+    schreib(schluessel, wert) {
+      const roh = JSON.stringify(wert);
+      try { if (vorhanden) window.localStorage.setItem(k(schluessel), roh); else ersatz[schluessel] = roh; }
+      catch (e) { ersatz[schluessel] = roh; }          // Speicher voll oder gesperrt: Das Spiel läuft weiter
+    },
+    loesche(schluessel) {
+      try { if (vorhanden) window.localStorage.removeItem(k(schluessel)); } catch (e) {}
+      delete ersatz[schluessel];
+    }
+  };
+})();
+
+/* ---------- Hilfsmittel ---------- */
+/* el() lässt null, undefined und false weg. Kinder immer über el() oder anfuegen() einsetzen, nie
+   ziel.append(bedingung ? el(…) : null): Das schreibt das Wort «null» auf die Seite (lernapp, technik-und-fallen). */
+function el(tag, attr, ...kinder) {
+  const e = document.createElement(tag);
+  for (const k in (attr || {})) {
+    const v = attr[k];
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "class") e.className = v;
+    else if (v === true) e.setAttribute(k, "");
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kinder.flat(Infinity)) if (c != null && c !== false) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  if (tag === "button") e._neu = performance.now();
+  return e;
+}
+/* Schutz gegen den zweiten Tipp eines Doppeltipps (Prüfloop 2, 23.12.2026): Ein Knopf, der eben erst erschienen
+   ist, nimmt in den ersten 250 ms keinen echten Tipp an; ein abgewiesener Tipp verlängert die Frist (wer im Takt
+   «weiter, weiter» tippt, kommt erst nach einer kurzen Pause durch). Ohne den Schutz traf der zweite Tipp auf dem Dialog die
+   Antwort, die an derselben Stelle erschien (Entscheidung ohne Absicht, Werte verändert), und mehrfaches Tippen
+   auf «Prüfen» wertete die nächste Aufgabe leer als falsch. Tastatur und Klicks per Skript sind nicht betroffen. */
+const TIPPSCHUTZ = 250;
+document.addEventListener("click", e => {
+  const b = e.isTrusted && e.detail > 0 && e.target.closest ? e.target.closest("button") : null;
+  if (b && b._neu && performance.now() - b._neu < TIPPSCHUTZ) { e.stopPropagation(); e.preventDefault(); b._neu = window.__tippschutz = performance.now(); }
+}, true);
+function ersetze(ziel, ...kinder) { ziel.replaceChildren(); return anfuegen(ziel, ...kinder); }
+function anfuegen(ziel, ...kinder) { for (const c of kinder.flat(Infinity)) if (c != null && c !== false) ziel.append(c instanceof Node ? c : document.createTextNode(String(c))); return ziel; }
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const klemme = (x, a, b) => Math.max(a, Math.min(b, x));
+function mischen(l) { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function ueberlagerung(inhalt) { const u = el("div", { class: "ueber" }, inhalt); ebene.append(u); return u; }
+/* Ersatz für confirm(): Browserdialoge sind in eingebetteten Ansichten blockiert (lernapp-Grundgerüst). */
+function frage(text, beiJa, jaText = "Ja", neinText = "Abbrechen") {
+  const hg = el("div", { class: "dialog-hg" });
+  hg.append(el("div", { class: "blatt schmal" }, el("p", {}, text),
+    el("div", { class: "unten" }, el("button", { onclick: () => hg.remove() }, neinText),
+      el("button", { class: "haupt", onclick: () => { hg.remove(); beiJa(); } }, jaText))));
+  ebene.append(hg);
+}
+function csvHerunterladen(name, zeilen) {
+  const txt = "\uFEFF" + zeilen.map(z => z.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(";")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([txt], { type: "text/csv;charset=utf-8" }));
+  const a = el("a", { href: url, download: name });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function toast(text) {
+  let box = document.getElementById("toasts");
+  if (!box) { box = el("div", { id: "toasts" }); ebene.append(box); }
+  while (box.children.length >= 2) box.firstChild.remove();
+  const t = el("div", { class: "toast" }, text);
+  box.append(t); setTimeout(() => { t.style.opacity = 0; }, 2400); setTimeout(() => t.remove(), 3100);
+}
+function zustandZeigen(z) { document.body.dataset.zustand = z; document.body.dataset.kapitel = S && S.kapitel != null ? S.kapitel : ""; }
+
+/* ---------- Zustand ----------
+   S = laufender Stand. P = Stand am letzten Speicherpunkt ({punkt:…} im Drehbuch). Gespeichert wird P,
+   dazu alles, was nie verloren gehen darf (Wissenskarten, Belege, Einstellungen). Beim Weiterspielen
+   beginnt das Kapitel am letzten Speicherpunkt; so wirkt keine Folge doppelt. */
+function startWerte() { const w = {}; for (const id in (DATEN.werte || {})) w[id] = DATEN.werte[id].start; return w; }
+function neuerStand() {
+  return { v: 1, spieler: "", figur: Object.keys(DATEN.figuren)[0], kapitel: 0, pos: 0, werte: startWerte(), tasche: [], flags: {},
+    karten: {}, belege: [], entscheidungen: [], kapitelErg: {}, ort: "", auftrag: "", begonnen: false, start: Date.now(), zuletzt: Date.now() };
+}
+const STANDARD_EINST = { ton: true, vorlesen: false, niveau: "normal", uebung: false };
+let EINST = Object.assign({}, STANDARD_EINST, Speicher.lies("einst", {}));
+/* Ein Stand (aus dem Speicher oder aus einem Spielstand-Code) gilt nur, wenn er zu dieser Fassung passt und alle
+   Felder die richtige Art haben. Sonst wird er verworfen: lieber neu beginnen als mitten im Spiel abstürzen. */
+function standGueltig(d) {
+  return !!d && typeof d === "object" && d.v === 1 && !!DATEN.figuren[d.figur] && !!DATEN.kapitel[d.kapitel]
+    && (d.tasche === undefined || (Array.isArray(d.tasche) && d.tasche.every(x => (DATEN.dinge || {})[x])))
+    && ["belege", "entscheidungen"].every(k => d[k] === undefined || Array.isArray(d[k]))
+    && ["werte", "flags", "karten", "kapitelErg"].every(k => d[k] === undefined || (d[k] && typeof d[k] === "object" && !Array.isArray(d[k])));
+}
+let P = Speicher.lies("stand", null);
+P = standGueltig(P) ? Object.assign(neuerStand(), P) : null;      // Stand passt nicht zu dieser Fassung: verwerfen
+let S = P ? JSON.parse(JSON.stringify(P)) : neuerStand();
+function einstSpeichern() { Speicher.schreib("einst", EINST); }
+function speichern() {
+  if (!P) return;
+  P.karten = S.karten; P.belege = S.belege; P.kapitelErg = S.kapitelErg; P.entscheidungen = S.entscheidungen; P.zuletzt = S.zuletzt = Date.now();
+  Speicher.schreib("stand", P);
+}
+function punktSetzen(pos) { S.pos = pos; S.begonnen = true; P = JSON.parse(JSON.stringify(S)); speichern(); }
+function held() { return DATEN.figuren[S.figur] || Object.values(DATEN.figuren)[0]; }
+
+/* ---------- Texte: Niveau, Platzhalter ----------
+   Ein Text ist eine Zeichenkette oder {einfach:"…", normal:"…"} (Niveau in den Einstellungen).
+   {name} = Name der Spielfigur · {a|b} = erster Teil für die erste Figur, zweiter für die zweite */
+function tx(t) {
+  if (t == null) return "";
+  if (typeof t === "object") t = (EINST.niveau === "einfach" ? t.einfach : t.normal) ?? t.normal ?? t.einfach ?? "";
+  const zweite = Object.keys(DATEN.figuren).indexOf(S.figur) === 1;
+  return String(t).replace(/\{name\}/g, held().name).replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => zweite ? b : a);
+}
+
+/* ---------- Bedingungen (aus «Zwischen den Kriegen»): "flag", "!flag", "hat:ding", "kraft<3", "niveau=einfach",
+   "uebung", verbunden mit & (und) und | (oder) ---------- */
+function bed(b) {
+  if (b == null || b === "") return true;
+  return String(b).split("|").some(oder => oder.split("&").every(teil => {
+    let t = teil.trim(), nicht = false;
+    if (t.startsWith("!")) { nicht = true; t = t.slice(1); }
+    let r;
+    const m = t.match(/^(\w+)\s*(<=|>=|<|>|=)\s*(-?[\w.]+)$/);
+    if (t.startsWith("hat:")) r = S.tasche.includes(t.slice(4));
+    else if (t === "uebung") r = !!EINST.uebung;
+    else if (m && m[1] === "niveau") r = EINST.niveau === m[3];
+    else if (m && m[1] === "figur") r = S.figur === m[3];
+    else if (m) { const a = S.werte[m[1]] ?? 0, z = parseFloat(m[3]); r = m[2] === "<" ? a < z : m[2] === ">" ? a > z : m[2] === "<=" ? a <= z : m[2] === ">=" ? a >= z : a === z; }
+    else r = !!S.flags[t];
+    return nicht ? !r : r;
+  }));
+}
+
+/* ---------- Ton (WebAudio, ohne Dateien; nach «Nebel über der Schweiz») ---------- */
+const Ton = {
+  c: null,
+  start() { if (this.c) return; try { this.c = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.c = null; } },
+  piep(freq, dauer, art, laut, ab) {
+    if (!EINST.ton || !this.c) return;
+    try {
+      const t0 = this.c.currentTime + (ab || 0), o = this.c.createOscillator(), v = this.c.createGain();
+      o.type = art || "sine"; o.frequency.value = freq;
+      v.gain.setValueAtTime(0.0001, t0); v.gain.exponentialRampToValueAtTime(laut || 0.12, t0 + 0.02); v.gain.exponentialRampToValueAtTime(0.0001, t0 + dauer);
+      o.connect(v); v.connect(this.c.destination); o.start(t0); o.stop(t0 + dauer + 0.05);
+    } catch (e) {}
+  },
+  tipp() { this.piep(520, 0.07, "triangle", 0.06); },
+  richtig() { this.piep(660, 0.14, "sine", 0.12); this.piep(880, 0.22, "sine", 0.12, 0.12); },
+  nochnicht() { this.piep(300, 0.22, "sine", 0.09); },
+  fund() { [523, 659, 784].forEach((f, i) => this.piep(f, 0.16, "triangle", 0.1, i * 0.09)); },
+  fanfare() { [523, 659, 784, 1047].forEach((f, i) => this.piep(f, 0.3, "triangle", 0.12, i * 0.16)); },
+  schalten() { EINST.ton = !EINST.ton; einstSpeichern(); if (EINST.ton) { this.start(); this.tipp(); } hudAktualisieren(); }
+};
+/* Browser erlauben Ton erst nach dem ersten Antippen. */
+document.addEventListener("pointerdown", () => { Ton.start(); if (Ton.c && Ton.c.state === "suspended") Ton.c.resume(); }, { once: false, passive: true });
+
+/* ---------- Vorlesen (aus «Westwärts» und «Zwischen den Kriegen») ----------
+   Sprachausgabe des Geräts. Welche Stimmen zuerst kommen, ist eine Einstellung in DATEN:
+     DATEN.vorlesen = { sprache: "de", reihenfolge: ["de-DE", "de-AT", "*", "de-CH"] }
+   sprache = Anfang des Sprachcodes, der überhaupt in Frage kommt ("de", "en", "fr").
+   reihenfolge = Rang der Varianten; "*" steht für alle nicht genannten. Fehlt die Angabe, gilt die Vorgabe oben:
+   Standarddeutsch zuerst (de-DE, dann de-AT), Schweizer Stimmen (de-CH) als letzte Wahl. So ist es in «Westwärts»
+   und «Zwischen den Kriegen» gelöst. Schweizer Stimmen zuerst: reihenfolge: ["de-CH", "de-DE", "de-AT"].
+   Jede Person hat eine Stimmart ("frau", "mann"). */
+const VORLESEN = Object.assign({ sprache: "de", reihenfolge: ["de-DE", "de-AT", "*", "de-CH"] }, DATEN.vorlesen || {});
+function stimmenRang(lang) {
+  const l = String(lang || "").replace("_", "-").toLowerCase(), liste = VORLESEN.reihenfolge || [];
+  let i = liste.findIndex(x => x !== "*" && l.startsWith(String(x).toLowerCase()));
+  if (i < 0) i = liste.indexOf("*");
+  return i < 0 ? liste.length : i;
+}
+let STIMMEN = [];
+const FRAU_RE = /(seraphina|katja|amala|louisa|tanja|elke|maja|gisela|leni|anna|petra|hedda|helena|marlene|vicki|sabine|female|frau|weiblich|google deutsch)/i;
+const MANN_RE = /(conrad|killian|florian|kasper|ralf|klaus|bernd|christoph|jonas|stefan|markus|yannick|hans|martin|viktor|\bmale\b|mann|männlich)/i;
+function natuerlich(v) { return /natural|online|neural|google|premium|enhanced/i.test(v.name) ? 1 : 0; }
+function stimmenLaden() {
+  try {
+    const rang = v => stimmenRang(v.lang) - natuerlich(v) * 0.5, sp = String(VORLESEN.sprache || "de").toLowerCase();
+    STIMMEN = speechSynthesis.getVoices().filter(v => String(v.lang || "").toLowerCase().startsWith(sp)).sort((a, b) => rang(a) - rang(b));
+  } catch (e) { STIMMEN = []; }
+}
+try { stimmenLaden(); speechSynthesis.onvoiceschanged = stimmenLaden; } catch (e) {}
+function waehleStimme(cfg) {
+  if (!STIMMEN.length) stimmenLaden();
+  const passend = STIMMEN.filter(v => cfg.art === "frau" ? FRAU_RE.test(v.name) && !MANN_RE.test(v.name) : cfg.art === "mann" ? MANN_RE.test(v.name) : true);
+  const pool = passend.length ? passend : STIMMEN;
+  return pool.length ? pool[(cfg.nr || 0) % pool.length] : null;
+}
+function stimmeVon(wer) {
+  if (!wer) return DATEN.erzaehlerStimme || { art: "frau" };
+  if (wer === "du") return held().stimme || { art: "frau" };
+  return (DATEN.personen[wer] && DATEN.personen[wer].stimme) || { art: "frau" };
+}
+function vorlesen(text, wer) {
+  try {
+    const sy = window.speechSynthesis; if (!sy) return;
+    sy.cancel();
+    // Text in Klammern (Regieanweisung) liest die Erzählstimme
+    const teile = String(text).split(/(\([^)]*\))/).map(x => x.trim()).filter(Boolean);
+    for (const teil of teile) {
+      const cfg = teil.startsWith("(") ? stimmeVon(null) : stimmeVon(wer);
+      const u = new SpeechSynthesisUtterance(teil.replace(/[«»()]/g, ""));
+      const v = waehleStimme(cfg);
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = (VORLESEN.reihenfolge || []).find(x => x !== "*") || VORLESEN.sprache || "de-DE";
+      const p = cfg.pitch || 1; u.pitch = v && natuerlich(v) ? 1 + (p - 1) * 0.3 : p; u.rate = cfg.rate || 0.95; sy.speak(u);
+    }
+  } catch (e) {}
+}
+function stillsein() { try { speechSynthesis.cancel(); } catch (e) {} }
+function autoLesen(text, wer) { if (EINST.vorlesen) vorlesen(text, wer); }
+/* ==========================================================================
+   d_buehne.js: Zeichnen auf der Leinwand. Figuren, Kulissen, Wegnetz, Zeichenschleife.
+   Alles wird im Code gezeichnet (Canvas). Ein Spiel bringt eigene Kulissen mit:
+   KULISSEN.<name> = function (g, t, R) { … }   (g = 2D-Kontext, t = Sekunden, R = Zustand der Bühne)
+   ========================================================================== */
+const KULISSEN = {};          // Hintergründe der Szenen und Karten, vom Spiel gefüllt (k_kulissen.js)
+const MINIS = {};             // Minispiele: MINIS.<name> = async function (schritt) { … }
+const R = { modus: "titel", szene: null, kulisse: "titel", leute: [], sprecher: null, netz: null, marker: null, gen: 0 };
+
+/* ---------- Bausteine für Kulissen ---------- */
+function himmel(c, oben, unten, bis) { const gr = c.createLinearGradient(0, 0, 0, bis || H); gr.addColorStop(0, oben); gr.addColorStop(1, unten); c.fillStyle = gr; c.fillRect(0, 0, W, bis || H); }
+function huegel(c, y, hoehe, farbe, welle, versatz) {
+  c.fillStyle = farbe; c.beginPath(); c.moveTo(0, H);
+  for (let x = 0; x <= W; x += 20) c.lineTo(x, y - Math.sin((x + (versatz || 0)) / (welle || 180)) * hoehe - Math.sin((x + (versatz || 0)) / ((welle || 180) * 0.37)) * hoehe * 0.3);
+  c.lineTo(W, H); c.fill();
+}
+function wolke(c, x, y, s, alpha) { c.fillStyle = `rgba(255,255,255,${alpha == null ? 0.85 : alpha})`; for (const [dx, dy, r] of [[0, 0, 34], [36, -14, 42], [78, 0, 36], [40, 12, 40]]) { c.beginPath(); c.arc(x + dx * s, y + dy * s, r * s, 0, 7); c.fill(); } }
+function rundRechteck(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+/* ---------- Figur ----------
+   look: {haut, haar, frisur:"kurz"|"lang"|"zopf"|"muetze"|"hut"|"glatze", oberteil, hose, schuhe, rucksack, bart, gross}
+   (x, y) = Fusspunkt. Die Figur ist etwa 250 px hoch (gross: 1). */
+function figur(c, x, y, look, opt) {
+  const L = look || {}, o = opt || {}, s = (L.gross || 1) * (o.sk || 1), t = o.t || 0, dir = o.dir || 1;
+  const wipp = Math.sin(t * 2 + x) * 1.5;
+  c.save(); c.translate(x, y); c.scale(s * dir, s);
+  if (!o.ohneSchatten) { c.fillStyle = "rgba(0,0,0,.28)"; c.beginPath(); c.ellipse(0, 2, 46, 9, 0, 0, 7); c.fill(); }
+  c.lineCap = "round"; c.lineJoin = "round";
+  // Beine
+  c.strokeStyle = L.hose || "#3a4a63"; c.lineWidth = 22;
+  c.beginPath(); c.moveTo(-12, -96); c.lineTo(-14, -14); c.moveTo(12, -96); c.lineTo(14, -14); c.stroke();
+  c.fillStyle = L.schuhe || "#2a2420"; rundRechteck(c, -30, -16, 32, 16, 7); c.fill(); rundRechteck(c, 0, -16, 32, 16, 7); c.fill();
+  // Rucksack
+  if (L.rucksack) { c.fillStyle = L.rucksack === true ? "#7a4a2a" : L.rucksack; rundRechteck(c, -42, -176 + wipp, 30, 66, 10); c.fill(); }
+  // Rumpf
+  c.fillStyle = L.oberteil || "#b5462f"; rundRechteck(c, -30, -184 + wipp, 60, 96, 18); c.fill();
+  // Arme
+  c.strokeStyle = L.oberteil || "#b5462f"; c.lineWidth = 16;
+  c.beginPath(); c.moveTo(-26, -170 + wipp); c.lineTo(-36, -108 + wipp); c.moveTo(26, -170 + wipp); c.lineTo(o.zeigt ? 58 : 36, o.zeigt ? -150 + wipp : -108 + wipp); c.stroke();
+  c.fillStyle = L.haut || "#e0b896"; c.beginPath(); c.arc(-36, -102 + wipp, 9, 0, 7); c.arc(o.zeigt ? 62 : 36, (o.zeigt ? -150 : -102) + wipp, 9, 0, 7); c.fill();
+  // Kopf
+  const ky = -214 + wipp;
+  c.fillStyle = L.haut || "#e0b896"; c.fillRect(-8, ky + 22, 16, 14); c.beginPath(); c.arc(0, ky, 31, 0, 7); c.fill();
+  // Haare und Kopfbedeckung
+  c.fillStyle = L.haar || "#4a3324";
+  if (L.frisur !== "glatze") { c.beginPath(); c.arc(0, ky - 4, 32, Math.PI * 1.02, Math.PI * 1.98); c.lineTo(28, ky - 2); c.quadraticCurveTo(0, ky - 22, -30, ky - 2); c.fill(); }
+  if (L.frisur === "lang") { c.fillRect(-33, ky - 6, 12, 50); c.fillRect(21, ky - 6, 12, 50); }
+  if (L.frisur === "zopf") { c.lineWidth = 11; c.strokeStyle = L.haar || "#4a3324"; c.beginPath(); c.moveTo(-26, ky + 8); c.quadraticCurveTo(-44, ky + 36, -34, ky + 62); c.stroke(); }
+  if (L.frisur === "muetze") { c.fillStyle = L.kopfFarbe || "#2f6a8a"; c.beginPath(); c.arc(0, ky - 6, 33, Math.PI, 0); c.fill(); c.fillRect(-35, ky - 10, 70, 10); c.beginPath(); c.arc(0, ky - 40, 8, 0, 7); c.fill(); }
+  if (L.frisur === "hut") { c.fillStyle = L.kopfFarbe || "#5a4630"; c.fillRect(-46, ky - 20, 92, 9); rundRechteck(c, -26, ky - 48, 52, 32, 8); c.fill(); }
+  // Gesicht
+  c.fillStyle = "#1f1a14"; c.beginPath(); c.arc(8, ky + 1, 3.4, 0, 7); c.arc(-10, ky + 1, 3.4, 0, 7); c.fill();
+  if (L.bart) { c.fillStyle = L.bart === true ? (L.haar || "#4a3324") : L.bart; c.beginPath(); c.arc(0, ky + 10, 24, 0.1, Math.PI - 0.1); c.fill(); }
+  c.strokeStyle = "#7a3b2e"; c.lineWidth = 3; c.beginPath();
+  if (o.spricht) { const auf = 3 + Math.abs(Math.sin(t * 9)) * 5; c.ellipse(0, ky + 15, 7, auf, 0, 0, 7); c.fillStyle = "#5a231c"; c.fill(); }
+  else { c.arc(0, ky + 9, 10, 0.25, Math.PI - 0.25); c.stroke(); }
+  c.restore();
+}
+function lookVon(id) {
+  if (id === "du") return LOOKS[held().look] || {};
+  const p = DATEN.personen[id]; return (p && LOOKS[p.look]) || {};
+}
+const LOOKS = {};             // Aussehen der Figuren, vom Spiel gefüllt (k_kulissen.js)
+function portraitZeichnen(leinwand, id) {
+  const c = leinwand.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, leinwand.width, leinwand.height);
+  const gr = c.createLinearGradient(0, 0, 0, leinwand.height); gr.addColorStop(0, "#3a4656"); gr.addColorStop(1, "#1b222c"); c.fillStyle = gr; c.fillRect(0, 0, leinwand.width, leinwand.height);
+  const L = Object.assign({}, lookVon(id), { gross: 1 });
+  figur(c, leinwand.width / 2, leinwand.height + 250, L, { sk: 1.55, ohneSchatten: true });
+}
+
+/* ---------- Wegnetz: Karte mit Wegpunkten (Genre «Abenteuer mit Karte») ----------
+   Die Karte selbst zeichnet die Kulisse des Wegnetzes. Hier kommen der gegangene Weg und die Spielfigur dazu. */
+function wegnetzZeichnen(c, t) {
+  const N = R.netz; if (!N) return;
+  const K = N.def.knoten;
+  c.lineCap = "round"; c.lineJoin = "round";
+  c.strokeStyle = "rgba(181,70,47,.9)"; c.lineWidth = 7; c.setLineDash([2, 13]);
+  c.beginPath(); N.gegangen.forEach((id, i) => { const k = K[id]; if (i) c.lineTo(k.x, k.y); else c.moveTo(k.x, k.y); });
+  if (N.anim) c.lineTo(N.anim.x, N.anim.y);
+  c.stroke(); c.setLineDash([]);
+  const p = N.anim || K[N.ort];
+  c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(p.x, p.y + 4, 16, 6, 0, 0, 7); c.fill();
+  figur(c, p.x, p.y, Object.assign({}, lookVon("du")), { sk: 0.3, t, ohneSchatten: true });
+}
+
+/* ---------- Zeichenschleife ---------- */
+let tAlt = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - tAlt) / 1000); tAlt = now; const t = now / 1000;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+  const kul = KULISSEN[R.kulisse] || KULISSEN.titel;
+  if (kul) kul(g, t, R); else { g.fillStyle = "#1b2a3a"; g.fillRect(0, 0, W, H); }
+  if (R.modus === "netz") {
+    const N = R.netz;
+    if (N && N.anim) { N.anim.f = Math.min(1, N.anim.f + dt / N.anim.dauer); const a = N.anim; a.x = a.x0 + (a.x1 - a.x0) * a.f; a.y = a.y0 + (a.y1 - a.y0) * a.f; if (a.f >= 1) { const fertig = a.fertig; N.anim = null; fertig(); } }
+    wegnetzZeichnen(g, t);
+  } else if (R.modus === "szene") {
+    for (const p of R.leute) figur(g, p.x, p.y, lookVon(p.id), { t, dir: p.dir || 1, spricht: R.sprecher === p.id, sk: p.sk || 1 });
+  }
+  requestAnimationFrame(frame);
+}
+/* ==========================================================================
+   e_ablauf.js: Kopfleiste, Dialog, Drehbuch-Schritte, Erkunden, Reise auf der Karte,
+   Wissenskarten, Briefe, Kapitelabschluss mit Auswertung nach Lernzielen
+   ========================================================================== */
+let UI = {};
+const STOPP = { stopp: true };
+function lebt(gen) { if (gen !== R.gen) throw STOPP; }
+/* Laufendes Drehbuch abbrechen (Titelbild, Sprung): alte Dialoge laufen ins Leere, nichts davon wirkt weiter. */
+function abbrechen() { R.gen++; stillsein(); }
+async function lauf(fn) { abbrechen(); const gen = R.gen; try { await fn(gen); } catch (e) { if (e !== STOPP) { console.error(e); throw e; } } }
+
+/* ---------- Kopfleiste (HUD) ---------- */
+function spielUiZeigen() {
+  ebene.replaceChildren();
+  const werte = Object.entries(DATEN.werte || {}).map(([id, w]) =>
+    el("div", { class: "wert" }, el("b", {}, w.zeichen + " " + w.name), el("div", { class: "balken", id: "wert_" + id }, el("i"))));
+  const hud = el("div", { id: "hud" },
+    el("div", { id: "werte" }, werte, el("div", { id: "ortzeile" }), el("div", { id: "modus", class: "verborgen" }, "Übungsmodus")),
+    el("div", { id: "knoepfe" },
+      el("button", { onclick: tascheZeigen, title: "Tasche", "aria-label": "Tasche" }, "🎒", el("span", { id: "taschenZahl" }, "0/0")),
+      el("button", { onclick: albumZeigen, title: "Wissenskarten", "aria-label": "Wissenskarten" }, "🗂", el("span", { id: "albumZahl" }, "0/0")),
+      el("button", { onclick: () => Ton.schalten(), title: "Ton", "aria-label": "Ton" }, "♪", el("span", { id: "tonTxt" }, "an")),
+      el("button", { onclick: () => { EINST.vorlesen = !EINST.vorlesen; if (!EINST.vorlesen) stillsein(); einstSpeichern(); hudAktualisieren(); }, title: "Alle Texte vorlesen", "aria-label": "Vorlesen" }, "🗣", el("span", { id: "leseTxt" }, "aus")),
+      el("button", { onclick: menueZeigen, title: "Menü", "aria-label": "Menü" }, "☰", el("span", {}, "Menü"))));
+  const auftrag = el("div", { id: "auftrag" });
+  const dialog = el("div", { id: "dialog", class: "verborgen" },
+    el("canvas", { id: "portrait", width: 138, height: 150 }),
+    el("div", { id: "dialogtext" },
+      el("div", { id: "sprecher" }), el("div", { id: "zeile" }), el("div", { id: "wahl" }),
+      el("div", { id: "dialogfuss" },
+        el("button", { id: "vorlesenBtn", class: "leise", onclick: e => { e.stopPropagation(); vorlesen(document.getElementById("zeile").textContent, R.sprichtGerade); } }, "🔊 Vorlesen"),
+        el("span", { id: "weiterhinweis" }, "Tippen = weiter ▸"))));
+  ebene.append(hud, auftrag, dialog);
+  UI = { hud, auftrag, dialog };
+  hudAktualisieren();
+}
+function hudAktualisieren() {
+  for (const id in (DATEN.werte || {})) {
+    const b = document.getElementById("wert_" + id); if (!b) continue;
+    const w = DATEN.werte[id], anteil = klemme((S.werte[id] ?? 0) / w.max, 0, 1);
+    b.firstChild.style.width = anteil * 100 + "%"; b.classList.toggle("tief", anteil <= 0.25);
+    b.title = `${S.werte[id]} von ${w.max}`;
+  }
+  const setze = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+  setze("taschenZahl", S.tasche.length + "/" + Object.keys(DATEN.dinge || {}).length);
+  setze("albumZahl", Object.keys(S.karten).length + "/" + Object.keys(DATEN.karten || {}).length);
+  setze("tonTxt", EINST.ton ? "an" : "aus"); setze("leseTxt", EINST.vorlesen ? "liest" : "aus");
+  setze("ortzeile", S.ort || "");
+  const m = document.getElementById("modus"); if (m) m.classList.toggle("verborgen", !EINST.uebung);
+  if (UI.auftrag) UI.auftrag.textContent = S.auftrag || "";
+}
+
+/* ---------- Werte verändern. Im Übungsmodus gibt es keinen Abzug (nach «Nebel über der Schweiz»). ---------- */
+function wirke(fx) {
+  if (!fx) return;
+  const teile = [];
+  for (const id in fx) {
+    const w = (DATEN.werte || {})[id]; if (!w) continue;
+    let d = fx[id];
+    if (d < 0 && EINST.uebung && !w.uebungAbzug) continue;   // uebungAbzug (z.B. Geld): wird auch im Übungsmodus abgezogen
+    S.werte[id] = klemme((S.werte[id] ?? 0) + d, 0, w.max);
+    teile.push(`${w.zeichen} ${w.name} ${d > 0 ? "+" : "−"}${Math.abs(d)}${w.einheit || ""}`);
+  }
+  if (teile.length) toast(teile.join("   "));
+  hudAktualisieren();
+}
+/* Ist ein Wert auf null, läuft das Skript aus DATEN.werte.<id>.beiNull: eine Folge in der Geschichte, kein «Game over». */
+async function nullPruefen(gen) {
+  for (const id in (DATEN.werte || {})) {
+    const w = DATEN.werte[id];
+    if ((S.werte[id] ?? 0) > 0) { delete S.flags["null_" + id]; continue; }
+    if (w.beiNull && !S.flags["null_" + id] && !R.inNull) { S.flags["null_" + id] = true; R.inNull = true; try { await spiele(DATEN.skripte[w.beiNull] || [], gen); } finally { R.inNull = false; } }
+  }
+}
+/* Beleg für ein Lernziel: zählt nur der erste Versuch an einer Stelle. */
+function beleg(lz, ok, wo) {
+  if (!lz) return;
+  if (S.belege.some(b => b.wo === wo && b.k === S.kapitel)) return;
+  S.belege.push({ lz, ok: !!ok, wo, k: S.kapitel });
+}
+
+/* ---------- Dialog (aus «Westwärts») ---------- */
+function sprechen(wer, text) {
+  return new Promise(res => {
+    const d = UI.dialog; d.classList.remove("verborgen");
+    const zeile = document.getElementById("zeile"), spr = document.getElementById("sprecher"), wahl = document.getElementById("wahl");
+    wahl.replaceChildren(); document.getElementById("weiterhinweis").classList.remove("verborgen");
+    zeile.textContent = text; zeile.className = wer ? "" : "erzaehler";
+    const pc = document.getElementById("portrait");
+    if (wer) { spr.textContent = wer === "du" ? held().name + " (du)" : tx(DATEN.personen[wer].name); pc.classList.remove("verborgen"); portraitZeichnen(pc, wer); R.sprecher = wer; }
+    else { spr.textContent = ""; pc.classList.add("verborgen"); R.sprecher = null; }
+    R.sprichtGerade = wer; autoLesen(text, wer);
+    const weiter = () => { d.removeEventListener("click", weiter); R.sprecher = null; stillsein(); Ton.tipp(); res(); };
+    setTimeout(() => d.addEventListener("click", weiter), 200);      // kurzer Schutz gegen doppeltes Tippen
+  });
+}
+function waehlen(optionen, frageText) {
+  return new Promise(res => {
+    const d = UI.dialog; d.classList.remove("verborgen");
+    document.getElementById("weiterhinweis").classList.add("verborgen");
+    const spr = document.getElementById("sprecher"), zeile = document.getElementById("zeile"), wahl = document.getElementById("wahl");
+    const pc = document.getElementById("portrait");
+    spr.textContent = held().name + " (du)"; zeile.textContent = frageText || "Was machst du?"; zeile.className = "erzaehler";
+    pc.classList.remove("verborgen"); portraitZeichnen(pc, "du"); R.sprichtGerade = null;
+    ersetze(wahl, ...optionen.map((o, i) => el("button", { onclick: e => { e.stopPropagation(); stillsein(); wahl.replaceChildren(); res(o); } },
+      el("span", { class: "taste" }, i + 1), tx(o.t))));
+    autoLesen(zeile.textContent + " " + optionen.map((o, i) => (i + 1) + ": " + tx(o.t)).join(". "), null);
+  });
+}
+function dialogWeg() { if (UI.dialog) UI.dialog.classList.add("verborgen"); R.sprecher = null; }
+
+function zeitsprung(z) {
+  return new Promise(res => {
+    dialogWeg();
+    const k = el("div", { class: "datumkarte" }, el("div", { class: "d1" }, tx(z.titel)), el("div", { class: "d2" }, tx(z.text)), el("div", { class: "tipp2" }, "Tippen = weiter ▸"));
+    ebene.append(k); requestAnimationFrame(() => requestAnimationFrame(() => k.classList.add("an"))); autoLesen(tx(z.titel) + ". " + tx(z.text), null);
+    setTimeout(() => k.addEventListener("click", () => { stillsein(); k.remove(); res(); }), 500);
+  });
+}
+function briefZeigen(id) {
+  return new Promise(res => {
+    dialogWeg(); const b = DATEN.briefe[id]; let u;
+    const blatt = el("div", { class: "blatt brief" }, el("div", { class: "kopf" }, tx(b.kopf)), b.text.map(p => el("p", {}, tx(p))),
+      b.gruss ? el("p", {}, tx(b.gruss)) : null, b.fussnote ? el("div", { class: "fussnote" }, b.fussnote) : null,
+      el("div", { class: "unten" }, el("button", { class: "leise", onclick: () => vorlesen(b.text.map(tx).join(" "), b.stimme) }, "🔊 Vorlesen"),
+        el("button", { class: "haupt", onclick: () => { stillsein(); u.remove(); res(); } }, "Weiter ▸")));
+    u = ueberlagerung(blatt); autoLesen(b.text.map(tx).join(" "), b.stimme);
+  });
+}
+
+/* ---------- Wissenskarten (aus «Westwärts»): zuerst lesen, dann Fragen in drei Stufen ----------
+   Niveau «einfach»: nur die Fragen der Stufen 1 und 2. Jede Frage gehört zu einem Lernziel (lz). */
+const STUFEN = ["", "Stufe 1 · Wissen", "Stufe 2 · Verstehen", "Stufe 3 · Anwenden und beurteilen"];
+function bildQuelle(k) { return (typeof BILDER !== "undefined" && BILDER[k]) || null; }
+function kartenFragen(K) { return K.fragen.map((q, i) => ({ q, i })).filter(x => EINST.niveau !== "einfach" || x.q.stufe <= 2); }
+function kartenSterne(id) { return S.karten[id] ? S.karten[id].fragen.filter(f => f && f.ok).length : 0; }
+function wissenskarte(id, nurLesen) {
+  return new Promise(res => {
+    dialogWeg();
+    const K = DATEN.karten[id]; const neu = !S.karten[id];
+    if (neu && !nurLesen) { S.karten[id] = { fragen: K.fragen.map(() => ({ ok: null, versuche: 0 })) }; Ton.fund(); }
+    const st = S.karten[id] || { fragen: [] };
+    const liste = kartenFragen(K);
+    let u;
+    const foto = K.bild && bildQuelle(K.bild)
+      ? el("div", { class: "foto" }, el("img", { src: bildQuelle(K.bild), alt: K.bildtext || K.titel }), el("div", { class: "nachweis" }, K.nachweis || ""))
+      : el("div", { class: "foto" }, el("div", { class: "ohnefoto" }, K.zeichen || "✦"));
+    const frageBox = el("div", {});
+    const unten = el("div", { class: "unten" });
+    const punkte = el("ul", { class: "punkte" }, K.punkte.map(p => el("li", {}, tx(p))));
+    const lm = K.quelle ? el("div", { class: "lehrmittel" }, "Quelle: " + K.quelle) : null;
+    const inhalt = el("div", { class: "inhalt" }, K.jahr ? el("div", { class: "jahr" }, K.jahr) : null, el("h2", {}, tx(K.titel)), punkte, lm, frageBox, unten);
+    const blatt = el("div", { class: "blatt karte" }, foto, inhalt);
+    u = ueberlagerung(blatt);
+    const lesetext = () => tx(K.titel) + ". " + K.punkte.map(tx).join(" ");
+    const schliessen = () => { stillsein(); u.remove(); hudAktualisieren(); speichern(); res(); };
+    function zuFragen() { blatt.classList.add("fragen"); anfuegen(foto, punkte, lm); eine(0); }
+    function eine(n) {
+      if (n >= liste.length) {
+        const sterne = liste.filter(x => st.fragen[x.i].ok).length;
+        ersetze(frageBox, el("h3", {}, `Geschafft! ${"★".repeat(sterne)}${"☆".repeat(liste.length - sterne)}`),
+          el("p", {}, "Ein Stern für jede Frage, die du beim ersten Versuch richtig hattest. Die Karte liegt jetzt in deiner Sammlung 🗂."));
+        ersetze(unten, el("button", { class: "leise", onclick: () => vorlesen(lesetext()) }, "🔊 Karte vorlesen"), el("button", { class: "haupt", onclick: schliessen }, "Weiter ▸"));
+        return;
+      }
+      const { q, i } = liste[n]; autoLesen(tx(q.f), null);
+      const kn = mischen(q.a.map((t, j) => ({ t, j }))).map((o, k) => el("button", { "data-i": o.j }, el("span", { class: "taste" }, k + 1), tx(o.t)));
+      const rueck = el("div", { class: "rueck verborgen" });
+      ersetze(frageBox, el("div", { class: "stufenkopf" }, el("span", {}, `Frage ${n + 1} von ${liste.length}`), el("span", { class: "stufe s" + q.stufe }, STUFEN[q.stufe] || "")),
+        el("h3", {}, tx(q.f)), el("div", { class: "antw" }, kn), rueck);
+      ersetze(unten, el("button", { class: "leise", onclick: () => vorlesen(tx(q.f) + " " + q.a.map(tx).join(". ")) }, "🔊 Frage vorlesen"));
+      kn.forEach(b => b.addEventListener("click", () => {
+        const j = +b.dataset.i; st.fragen[i].versuche++;
+        if (j === q.r) {
+          if (st.fragen[i].ok === null) st.fragen[i].ok = true;
+          beleg(q.lz, st.fragen[i].ok === true, "karte:" + id + ":" + i);
+          b.classList.add("richtig"); kn.forEach(x => { x.disabled = true; }); Ton.richtig();
+          ersetze(rueck, el("b", { class: "gut" }, "Richtig! "), tx(q.e)); rueck.classList.remove("verborgen");
+          ersetze(unten, el("button", { class: "haupt", onclick: () => eine(n + 1) }, n + 1 < liste.length ? "Nächste Frage ▸" : "Fertig ▸"));
+          speichern();
+        } else {
+          st.fragen[i].ok = false; b.classList.add("falsch"); b.disabled = true; Ton.nochnicht();
+          ersetze(rueck, el("b", {}, "Noch nicht. "), "Tipp: " + tx(q.tipp || "Lies die Karte nochmals.")); rueck.classList.remove("verborgen");
+        }
+      }));
+    }
+    if (nurLesen) { ersetze(unten, el("button", { class: "leise", onclick: () => vorlesen(lesetext()) }, "🔊 Vorlesen"), el("button", { class: "haupt", onclick: () => { stillsein(); u.remove(); res(); } }, "Schliessen")); }
+    else {
+      ersetze(frageBox, el("p", { class: "klein" }, liste.length ? `Lies die Karte genau. Danach beantwortest du ${liste.length === 1 ? "eine Frage" : liste.length + " Fragen"} dazu.` : ""));
+      ersetze(unten, el("button", { class: "leise", onclick: () => vorlesen(lesetext()) }, "🔊 Karte vorlesen"),
+        el("button", { class: "haupt", onclick: () => { stillsein(); if (liste.length) zuFragen(); else schliessen(); } }, liste.length ? "Zu den Fragen ▸" : "Weiter ▸"));
+      autoLesen(lesetext(), null);
+    }
+  });
+}
+
+/* ---------- Szene setzen ---------- */
+function szeneSetzen(id, leute) {
+  const sz = DATEN.szenen[id]; R.modus = "szene"; R.szene = id; R.kulisse = sz.kulisse || id; R.netz = null;
+  S.ort = tx(sz.name || ""); hudAktualisieren();
+  const liste = leute || [], n = liste.length, xs = n === 1 ? [640] : n === 2 ? [470, 810] : [340, 640, 940];
+  R.leute = liste.map((p, i) => ({ id: p, x: xs[i] ?? 640, y: sz.fuss || 660, dir: xs[i] > 640 ? -1 : 1 }));
+}
+function orteWeg() { ebene.querySelectorAll(".ort, .knoten").forEach(e => e.remove()); }
+
+/* ---------- Erkunden (nach «Zwischen den Kriegen»): Personen und Dinge in der Szene antippen ----------
+   {erkunde:"szene", bis:"bedingung"}: Die Szene ist fertig, wenn die Bedingung erfüllt ist und, falls es
+   einen Ort mit ausgang:true gibt, dieser angetippt wurde. */
+async function erkunden(s, gen) {
+  const id = s.erkunde, sz = DATEN.szenen[id];
+  for (;;) {
+    lebt(gen);
+    const orte = (sz.orte || []).filter(o => bed(o.wenn) && (!o.ausgang || bed(s.bis)));
+    R.modus = "szene"; R.szene = id; R.kulisse = sz.kulisse || id; R.netz = null; S.ort = tx(sz.name || ""); hudAktualisieren();
+    R.leute = orte.filter(o => o.person).map(o => ({ id: o.person, x: o.x, y: o.fuss || (o.y + (o.h || 240) / 2), dir: o.dir || (o.x > 640 ? -1 : 1), sk: o.sk || 1 }));
+    dialogWeg(); orteWeg();
+    if (!orte.some(o => o.ausgang) && bed(s.bis) && s.bis) return;
+    const gewaehlt = await new Promise(res => {
+      for (const o of orte) {
+        const flag = "ort_" + id + "_" + o.id, war = !!S.flags[flag];
+        ebene.append(el("button", { class: "ort " + (war ? "erledigt" : "neu"), "data-ort": o.id, "aria-label": tx(o.name),
+          style: `left:${o.x}px;top:${o.y}px;width:${Math.max(64, o.w || 120)}px;height:${Math.max(64, o.h || 120)}px`,
+          onclick: () => { Ton.tipp(); res(o); } }, el("span", { class: "schild" }, (o.zeichen ? o.zeichen + " " : "") + tx(o.name))));
+      }
+    });
+    lebt(gen); orteWeg();
+    S.flags["ort_" + id + "_" + gewaehlt.id] = true;
+    const skript = typeof gewaehlt.skript === "string" ? DATEN.skripte[gewaehlt.skript] : gewaehlt.skript;
+    if (skript) await spiele(skript, gen);
+    if (gewaehlt.ausgang) return;
+  }
+}
+
+/* ---------- Reise auf der Karte: von Wegpunkt zu Wegpunkt (Genre «Abenteuer mit Karte») ----------
+   DATEN.wegnetze.<id> = { kulisse, name, start, ziel, knoten:{id:{x,y,name,zeichen,ankunft:[…],punkt:true}},
+                           wege:[{a,b,wenn,fx,lz,richtig,dann:[…],bleib:true}] }
+   Ein Weg mit lz und richtig zählt als Beleg für das Lernziel: Das Wissen steckt in der Wahl des Wegs. */
+async function reisen(s, gen, topPos) {
+  const id = s.reise, def = DATEN.wegnetze[id];
+  const alt = S.netz && S.netz.id === id ? S.netz : null;
+  const N = R.netz = { id, def, ort: alt ? alt.ort : def.start, gegangen: alt ? alt.gegangen.slice() : [def.start], anim: null };
+  const zurKarte = () => { R.netz = N; R.modus = "netz"; R.kulisse = def.kulisse || id; R.leute = []; S.ort = tx(def.name || ""); hudAktualisieren(); dialogWeg(); };
+  zurKarte();
+  const merke = () => { S.netz = { id, ort: N.ort, gegangen: N.gegangen.slice() }; };
+  const ankunft = async () => {
+    const k = def.knoten[N.ort], flag = "an_" + id + "_" + N.ort;
+    if (k.ankunft && !S.flags[flag]) { S.flags[flag] = true; await spiele(k.ankunft, gen); lebt(gen); zurKarte(); }
+    merke(); if (k.punkt && topPos != null) punktSetzen(topPos);
+  };
+  if (!alt) await ankunft();
+  while (N.ort !== def.ziel) {
+    lebt(gen); orteWeg(); zurKarte();
+    const wege = def.wege.filter(w => (w.a === N.ort || (w.b === N.ort && !w.einweg)) && bed(w.wenn));
+    const wahl = await new Promise(res => {
+      wege.forEach((w, i) => {
+        const zielId = w.a === N.ort ? w.b : w.a, k = def.knoten[zielId];
+        ebene.append(el("button", { class: "knoten", "data-knoten": zielId, "aria-label": tx(k.name || "Wegpunkt"), style: `left:${k.x}px;top:${k.y}px`,
+          onclick: () => { Ton.tipp(); res({ w, zielId }); } }, k.zeichen || String(i + 1), k.name && !k.geheim ? el("span", { class: "schild" }, tx(k.name)) : null));
+      });
+    });
+    lebt(gen); orteWeg();
+    const { w, zielId } = wahl;
+    if (w.lz && w.a === N.ort) beleg(w.lz, w.richtig !== false, "weg:" + id + ":" + N.ort);     // nur in Richtung a → b: Der Rückweg von einem Irrweg ist keine zweite Antwort
+    S.entscheidungen.push({ t: "Weg: " + tx(def.knoten[N.ort].name || N.ort) + " → " + tx(def.knoten[zielId].name || zielId), k: S.kapitel });
+    if (w.bleib) { if (w.fx) wirke(w.fx); if (w.dann) await spiele(w.dann, gen); await nullPruefen(gen); zurKarte(); continue; }
+    const von = def.knoten[N.ort], nach = def.knoten[zielId];
+    await new Promise(res => { N.anim = { x0: von.x, y0: von.y, x1: nach.x, y1: nach.y, x: von.x, y: von.y, f: 0, dauer: klemme(Math.hypot(nach.x - von.x, nach.y - von.y) / 320, 0.5, 1.6), fertig: res }; });
+    lebt(gen);
+    N.ort = zielId; N.gegangen.push(zielId); if (w.fx) wirke(w.fx);
+    if (w.dann) { await spiele(w.dann, gen); lebt(gen); zurKarte(); }
+    await nullPruefen(gen); lebt(gen); zurKarte(); await ankunft();
+  }
+  orteWeg(); S.netz = null;
+}
+
+/* ---------- Drehbuch abspielen (aus «Westwärts», erweitert nach «Zwischen den Kriegen») ----------
+   Schritte:  {t:"…"} Erzählstimme · {s:"person", t:"…"} Person spricht · {s:"du", t:"…"} Spielfigur
+              {wahl:[{t, dann:[…], fx:{kraft:-1}, merk:"flag", wenn:"…", lz:"LZ1", richtig:true, nochmal:true}], frage:"…", mischen:true}
+              {wenn:"bedingung", dann:[…], sonst:[…]} · {setze:"flag"} · {loesche:"flag"} · {gib:"ding"} · {nimm:"ding"}
+              {fx:{kraft:1}} · {karte:"id"} · {brief:"id"} · {auftrag:"…"} · {zeitsprung:{titel,text}}
+              {szene:"id", leute:["person","du"]} · {erkunde:"szene", bis:"…"} · {reise:"wegnetz"} · {mini:"name", …}
+              {aufruf:"skript"} · {punkt:"Name der Stelle"} (Speicherpunkt, nur zuoberst im Kapitel) · {ende:true} */
+async function spiele(schritte, gen, oben) {
+  for (let i = oben ? (S.pos || 0) : 0; i < schritte.length; i++) {
+    lebt(gen);
+    const s = schritte[i];
+    if (s.punkt !== undefined) { if (oben) punktSetzen(i); continue; }
+    if (s.t !== undefined) { const text = tx(s.t); if (text.trim()) await sprechen(s.s || null, text); }
+    else if (s.wahl) {
+      let optionen = s.wahl.filter(o => bed(o.wenn));
+      if (s.mischen) optionen = mischen(optionen);          // Wissensfrage: Die richtige Antwort steht nicht immer am selben Platz
+      for (;;) {
+        const o = await waehlen(optionen, s.frage ? tx(s.frage) : null); lebt(gen);
+        if (o.lz) beleg(o.lz, o.richtig !== false, "wahl:" + (s.id || tx(s.wahl[0].t).slice(0, 40)));
+        S.entscheidungen.push({ t: tx(o.t).replace(/[«»]/g, ""), k: S.kapitel });
+        if (o.merk) S.flags[o.merk] = true;
+        if (o.fx) wirke(o.fx);
+        if (o.richtig === true) Ton.richtig(); else if (o.richtig === false) Ton.nochnicht();
+        if (o.dann) await spiele(o.dann, gen);
+        if (!o.nochmal) break;                    // nochmal: Die Geschichte erklärt, dann darf man neu wählen
+        optionen = optionen.filter(x => x !== o);
+        if (!optionen.length) break;
+      }
+      await nullPruefen(gen);
+    }
+    else if (s.wenn !== undefined) await spiele(bed(s.wenn) ? (s.dann || []) : (s.sonst || []), gen);
+    else if (s.setze) [].concat(s.setze).forEach(f => { S.flags[f] = true; });
+    else if (s.loesche) [].concat(s.loesche).forEach(f => { delete S.flags[f]; });
+    else if (s.gib) { if (!S.tasche.includes(s.gib)) { S.tasche.push(s.gib); Ton.fund(); toast("🎒 In deiner Tasche: " + tx(DATEN.dinge[s.gib].name)); hudAktualisieren(); await pause(500); } }
+    else if (s.nimm) { S.tasche = S.tasche.filter(d => d !== s.nimm); hudAktualisieren(); }
+    else if (s.fx) { wirke(s.fx); await nullPruefen(gen); }
+    else if (s.karte) await wissenskarte(s.karte);
+    else if (s.brief) await briefZeigen(s.brief);
+    else if ("auftrag" in s) { S.auftrag = tx(s.auftrag); hudAktualisieren(); }
+    else if (s.zeitsprung) await zeitsprung(s.zeitsprung);
+    else if (s.szene) szeneSetzen(s.szene, s.leute);
+    else if (s.erkunde) await erkunden(s, gen);
+    else if (s.reise) await reisen(s, gen, oben ? i : null);
+    else if (s.mini) { dialogWeg(); const erg = await MINIS[s.mini](s); lebt(gen); if (s.lz) beleg(s.lz, !!(erg && erg.ok), "mini:" + s.mini + ":" + (s.id || i)); }
+    else if (s.aufruf) await spiele(DATEN.skripte[s.aufruf] || [], gen);
+    else if (s.ende) { await kapitelAbschluss(gen); return; }
+  }
+  if (!oben) return;
+  dialogWeg();
+}
+async function kapitelAb(nr, gen) {
+  for (let k = nr; k < DATEN.kapitel.length; k++) {
+    S.kapitel = k; zustandZeigen("spiel");
+    if (!S.pos) { await kapitelZiele(DATEN.kapitel[k]); lebt(gen); }
+    await spiele(DATEN.kapitel[k].schritte, gen, true); lebt(gen);
+    if (!(S.kapitelErg[k] && S.kapitelErg[k].fertig)) await kapitelAbschluss(gen);
+    lebt(gen);
+    if (k + 1 >= DATEN.kapitel.length) { S.fertig = true; P = JSON.parse(JSON.stringify(S)); speichern(); titelZeigen(); return; }
+    S.kapitel = k + 1; S.pos = 0; S.netz = null; S.auftrag = ""; punktSetzen(0);
+  }
+}
+
+/* ---------- Lernziele am Kapitelanfang ---------- */
+function zielVon(id) { return (DATEN.lernziele || []).find(z => z.id === id) || { id, text: id }; }
+function kapitelZiele(K) {
+  return new Promise(res => {
+    let u;
+    const karten = Object.values(DATEN.karten || {}).filter(k => (k.kapitel || 0) === S.kapitel).length;
+    u = ueberlagerung(el("div", { class: "blatt", style: "width:920px" },
+      el("div", { class: "jahr" }, tx(K.kopf || "Kapitel " + (S.kapitel + 1))), el("h2", {}, "Das kannst du am Schluss"),
+      el("ul", {}, K.ziele.map(z => el("li", {}, tx(zielVon(z).text)))),
+      karten ? el("p", { class: "klein" }, `Unterwegs findest du ${karten === 1 ? "eine Wissenskarte" : karten + " Wissenskarten"}. Sie helfen dir bei deinen Entscheidungen.`) : null,
+      el("div", { class: "unten" }, el("button", { class: "leise", onclick: () => vorlesen("Das kannst du am Schluss. " + K.ziele.map(z => tx(zielVon(z).text)).join(" ")) }, "🔊 Vorlesen"),
+        el("button", { class: "haupt", onclick: () => { stillsein(); u.remove(); res(); } }, "Los geht's ▸"))));
+  });
+}
+
+/* ---------- Auswertung nach Lernzielen (nach lernapp «Prüfung üben»): keine Note, keine Rangliste ---------- */
+const SCHWELLE = 0.6;
+function lzStand(lz, kap) {
+  const b = S.belege.filter(x => x.lz === lz && (kap == null || x.k === kap));
+  const ok = b.filter(x => x.ok).length;
+  return { ok, n: b.length, kann: b.length > 0 && ok / b.length >= SCHWELLE };
+}
+
+/* ---------- Kapitelabschluss (aus «Westwärts»): Aufgaben, Selbsteinschätzung, Ergebnisblatt ---------- */
+function kapitelAbschluss(gen) {
+  return new Promise((res, rej) => {
+    dialogWeg(); orteWeg(); zustandZeigen("abschluss"); S.auftrag = ""; hudAktualisieren();
+    const K = DATEN.kapitel[S.kapitel], A = K.abschluss || {}, aufgaben = A.aufgaben || [];
+    const erg = S.kapitelErg[S.kapitel] = S.kapitelErg[S.kapitel] || {};
+    const box = el("div", { class: "blatt", style: "width:1060px" }); const u = ueberlagerung(box);
+    const kopf = n => el("div", { class: "jahr" }, `Abschluss · ${n} von ${aufgaben.length + 1}`);
+    function aufgabe(n) {
+      if (gen !== R.gen) { u.remove(); return rej(STOPP); }
+      if (n >= aufgaben.length) return ichKann();
+      const a = aufgaben[n];
+      if (a.art === "ordnen") {
+        let liste = mischen(a.punkte.map((t, i) => ({ t, i })));
+        if (liste.every((o, k) => o.i === k)) liste.reverse();
+        const sort = el("div", { class: "sortier" });
+        const zeichne = pruef => ersetze(sort, ...liste.map((o, k) => el("div", { class: "sortzeile" + (pruef ? (o.i === k ? " ok" : " nein") : "") },
+          el("span", { class: "nr" }, k + 1), el("span", { class: "tx" }, tx(o.t)),
+          el("button", { disabled: k === 0 || !!pruef, "aria-label": "nach oben", onclick: () => { [liste[k - 1], liste[k]] = [liste[k], liste[k - 1]]; zeichne(); } }, "▲"),
+          el("button", { disabled: k === liste.length - 1 || !!pruef, "aria-label": "nach unten", onclick: () => { [liste[k + 1], liste[k]] = [liste[k], liste[k + 1]]; zeichne(); } }, "▼"))));
+        zeichne();
+        const knopf = el("button", { class: "haupt" }, "Prüfen");
+        knopf.onclick = () => { const p = liste.filter((o, k) => o.i === k).length; liste.forEach((o, k) => beleg(a.lz, o.i === k, "ab:" + n + ":" + o.i)); speichern(); zeichne(true);
+          knopf.replaceWith(el("b", {}, `${p} von ${liste.length} am richtigen Platz. `), el("button", { class: "haupt", onclick: () => aufgabe(n + 1) }, "Weiter ▸")); };
+        ersetze(box, kopf(n + 1), el("h2", {}, tx(a.titel || "Bring es in die richtige Reihenfolge")), el("p", {}, tx(a.auftrag || "Ordne mit ▲ und ▼.")), sort, el("div", { class: "unten" }, knopf));
+      } else if (a.art === "paare") {
+        const folgen = mischen(a.paare.map(x => x.f));
+        const zeilen = a.paare.map(x => { const sel = el("select", { "aria-label": "Auswahl" }, el("option", { value: "" }, "Bitte wählen …"), folgen.map(f => el("option", { value: f }, tx(f)))); return { x, s: sel, z: el("div", { class: "sortzeile", style: "flex-wrap:wrap" }, el("span", { class: "tx" }, tx(x.u)), el("span", {}, "→"), sel) }; });
+        const knopf = el("button", { class: "haupt" }, "Prüfen");
+        knopf.onclick = () => { let p = 0; zeilen.forEach(({ x, s, z }, i) => { const ok = s.value === x.f; if (ok) p++; beleg(a.lz, ok, "ab:" + n + ":" + i); z.classList.add(ok ? "ok" : "nein"); s.disabled = true; if (!ok) z.append(el("div", { class: "korrektur" }, "Richtig ist: " + tx(x.f))); });
+          speichern(); knopf.replaceWith(el("b", {}, `${p} von ${zeilen.length} richtig. `), el("button", { class: "haupt", onclick: () => aufgabe(n + 1) }, "Weiter ▸")); };
+        ersetze(box, kopf(n + 1), el("h2", {}, tx(a.titel || "Was gehört zusammen?")), el("p", {}, tx(a.auftrag || "Wähle zu jedem Satz die passende Ergänzung.")),
+          el("div", { class: "sortier" }, zeilen.map(z => z.z)), el("div", { class: "unten" }, knopf));
+      } else aufgabe(n + 1);
+    }
+    function ichKann() {
+      const wahl = K.ziele.map(() => null);
+      const SM = [["😟", "noch nicht"], ["🙂", "teilweise"], ["😃", "sicher"]];
+      const zeilen = K.ziele.map((z, i) => { const knoepfe = SM.map(([e, t], k) => el("button", { class: "smiley", onclick: () => { wahl[i] = k; knoepfe.forEach((b, m) => b.classList.toggle("an", m === k)); } }, e, el("span", {}, t)));
+        return el("div", { class: "sortzeile" }, el("span", { class: "tx" }, tx(zielVon(z).text).replace(/^Du kannst/, "Ich kann")), el("div", { class: "smileys" }, knoepfe)); });
+      ersetze(box, kopf(aufgaben.length + 1), el("h2", {}, "Wie sicher bist du?"), el("div", { class: "sortier" }, zeilen),
+        el("div", { class: "unten" }, el("button", { class: "haupt", onclick: () => { erg.ichKann = wahl.map(w => w == null ? "-" : SM[w][1]); erg.fertig = true; speichern(); ergebnis(); } }, "Fertig ▸")));
+    }
+    function ergebnis() {
+      zustandZeigen("ergebnis"); Ton.fanfare();
+      const kann = [], uebt = [];
+      for (const z of K.ziele) { const st = lzStand(z, S.kapitel), Z = zielVon(z); (st.kann ? kann : uebt).push({ Z, st }); }
+      erg.lz = Object.fromEntries(K.ziele.map(z => { const st = lzStand(z, S.kapitel); return [z, [st.ok, st.n]]; })); speichern();
+      const rueck = (K.rueckblick || []).map(r => bed(r.wenn) ? r.t : r.sonst).filter(Boolean);
+      const letztes = S.kapitel + 1 >= DATEN.kapitel.length;
+      ersetze(box, el("div", { class: "jahr" }, tx(K.kopf || "") + " · Ergebnisblatt"), el("h2", {}, `Gut gemacht, ${S.spieler || held().name}!`),
+        rueck.length ? el("div", {}, el("h3", {}, "Deine Geschichte"), el("ul", {}, rueck.map(t => el("li", {}, tx(t))))) : null,
+        kann.length ? el("div", {}, el("h3", { class: "kann" }, "Das kannst du schon"), el("ul", {}, kann.map(x => el("li", {}, tx(x.Z.text), el("span", { class: "klein" }, ` (${x.st.ok} von ${x.st.n})`))))) : null,
+        uebt.length ? el("div", {}, el("h3", { class: "uebt" }, "Das übst du noch"), el("ul", {}, uebt.map(x => el("li", {}, tx(x.Z.text), el("span", { class: "klein" }, x.st.n ? ` (${x.st.ok} von ${x.st.n})` : " (noch nicht gezeigt)"),
+          x.Z.ueben ? el("div", { class: "klein" }, "So übst du weiter: " + tx(x.Z.ueben)) : null)))) : null,
+        el("p", { class: "klein" }, "Deine Einschätzung: " + K.ziele.map((z, i) => `${z}: ${erg.ichKann[i]}`).join(" · ")),
+        A.vorschau ? el("p", {}, el("b", {}, "Wie geht es weiter? "), tx(A.vorschau)) : null,
+        el("div", { class: "unten keindruck" },
+          el("button", { onclick: () => window.print() }, "🖨 Drucken"),
+          el("button", { class: "haupt", onclick: () => { u.remove(); res(); } }, letztes ? "Zum Titelbild" : "Nächstes Kapitel ▸")));
+    }
+    aufgabe(0);
+  });
+}
+/* ==========================================================================
+   f_bildschirme.js: Titelbild, Figurenwahl, Anleitung, Tasche, Album, Menü, Einstellungen,
+   Bildnachweise und Quellen, Spielstand-Code, Bereich für die Lehrperson, Tastatur
+   ========================================================================== */
+function titelZeigen() {
+  abbrechen(); zustandZeigen("titel");
+  R.modus = "titel"; R.kulisse = "titel"; R.leute = []; R.netz = null;
+  ebene.replaceChildren();
+  const hat = P && P.begonnen && !P.fertig;
+  ebene.append(el("div", { class: "schirm" },
+    el("div", { class: "titel1" }, DATEN.titel),
+    el("div", { class: "titel2" }, DATEN.untertitel),
+    el("div", { class: "titel3" }, [DATEN.fach, DATEN.klasse].filter(Boolean).join(" · ")),
+    el("div", { class: "titelknoepfe" },
+      hat ? el("button", { class: "haupt", onclick: weiterspielen }, `Weiterspielen (${(DATEN.figuren[P.figur] || held()).name}, Kapitel ${P.kapitel + 1})`) : null,
+      el("button", { class: hat ? "" : "haupt", onclick: () => hat ? frage("Neues Spiel beginnen? Der gespeicherte Spielstand auf diesem Gerät wird ersetzt.", figurWaehlen, "Ja, neu beginnen") : figurWaehlen() }, "Neues Spiel"),
+      el("button", { onclick: anleitung }, "So spielst du"),
+      el("button", { onclick: einstellungenZeigen }, "⚙️ Einstellungen"),
+      el("button", { class: "leise", onclick: lehrpersonZeigen }, "Für die Lehrperson")),
+    el("div", { class: "fuss" }, DATEN.erfunden || "")));
+}
+function anleitung() {
+  let u; u = ueberlagerung(el("div", { class: "blatt" }, el("h2", {}, "So spielst du"),
+    el("ul", {}, (DATEN.anleitung || []).concat([
+      "Tippe auf den Text, dann geht es weiter.",
+      "Mit 🗣 liest das Spiel alle Texte vor. Mit 🔊 liest es einen einzelnen Text vor.",
+      "In 🎒 siehst du, was du dabeihast. In 🗂 liegen deine Wissenskarten.",
+      "Dein Spielstand wird auf diesem Gerät gespeichert."]).map(t => el("li", {}, t))),
+    el("div", { class: "unten" }, el("button", { class: "haupt", onclick: () => u.remove() }, "Alles klar"))));
+}
+function figurWaehlen() {
+  zustandZeigen("figur"); ebene.replaceChildren();
+  let wahl = Object.keys(DATEN.figuren)[0];
+  const inp = el("input", { type: "text", maxlength: 20, placeholder: "freiwillig", autocomplete: "off", "aria-label": "Vorname oder Fantasiename" });
+  const karten = Object.entries(DATEN.figuren).map(([id, F]) => {
+    const cvs = el("canvas", { width: 170, height: 200 }); figur(cvs.getContext("2d"), 85, 196, LOOKS[F.look] || {}, { sk: 0.74 });
+    return el("button", { class: "figkarte" + (id === wahl ? " an" : ""), "data-id": id, onclick: () => { wahl = id; karten.forEach(k => k.classList.toggle("an", k.dataset.id === wahl)); } },
+      cvs, el("div", { class: "n" }, F.name), el("p", {}, F.text));
+  });
+  const los = el("button", { class: "haupt", id: "losBtn", onclick: () => { S = neuerStand(); S.figur = wahl; S.spieler = inp.value.trim().slice(0, 20); P = null; neuStarten(); } }, "Los geht's ▸");
+  ebene.append(el("div", { class: "schirm", style: "background:rgba(5,8,12,.62)" },
+    el("div", { class: "titel2", style: "font-size:40px" }, "Wen spielst du?"),
+    el("div", { class: "figwahl" }, karten),
+    el("div", {}, el("label", { style: "font-size:20px" }, "Dein Vorname oder ein Fantasiename: ", inp)),
+    el("p", { class: "titel3", style: "font-size:17px" }, "Der Name bleibt auf diesem Gerät. Er steht nur auf deinem Ergebnisblatt."),
+    el("div", { style: "display:flex;gap:12px;margin-top:10px" }, el("button", { onclick: titelZeigen }, "Zurück"), los)));
+}
+function neuStarten() { spielUiZeigen(); punktSetzen(0); lauf(gen => kapitelAb(0, gen)); }
+function weiterspielen() { S = JSON.parse(JSON.stringify(P)); spielUiZeigen(); lauf(gen => kapitelAb(S.kapitel, gen)); }
+
+/* ---------- Tasche (nach «Zwischen den Kriegen»), Album, Menü ---------- */
+function tascheZeigen() {
+  let u; const ids = Object.keys(DATEN.dinge || {});
+  u = ueberlagerung(el("div", { class: "blatt schmal" }, el("h2", {}, `Deine Tasche (${S.tasche.length}/${ids.length})`),
+    S.tasche.length ? S.tasche.map(id => { const d = DATEN.dinge[id]; return el("div", { class: "dingzeile" }, el("div", { class: "z" }, d.zeichen || "•"), el("div", {}, el("b", {}, tx(d.name)), el("div", { class: "klein" }, tx(d.text)))); })
+      : el("p", {}, "Deine Tasche ist noch leer."),
+    el("div", { class: "unten" }, el("button", { class: "haupt", onclick: () => u.remove() }, "Schliessen"))));
+}
+function albumZeigen() {
+  let u; const ids = Object.keys(DATEN.karten || {});
+  const kartenEl = ids.map(id => { const K = DATEN.karten[id], da = !!S.karten[id], n = kartenFragen(K).length, sterne = kartenSterne(id);
+    return el("button", { class: "albumkarte" + (da ? "" : " zu"), disabled: !da, onclick: () => { u.remove(); wissenskarte(id, true); } },
+      el("div", { class: "zeichen" }, da ? (K.zeichen || "✦") : "?"), el("div", {}, da ? tx(K.titel) : "noch nicht gefunden"), da ? el("div", {}, "★".repeat(Math.min(sterne, n)) + "☆".repeat(Math.max(0, n - sterne))) : null); });
+  u = ueberlagerung(el("div", { class: "blatt" }, el("h2", {}, "Deine Wissenskarten"), el("div", { class: "album" }, kartenEl),
+    el("div", { class: "unten" }, el("button", { class: "haupt", onclick: () => u.remove() }, "Schliessen"))));
+}
+function menueZeigen() {
+  let u; const K = DATEN.kapitel[S.kapitel];
+  u = ueberlagerung(el("div", { class: "blatt schmal" }, el("h2", {}, "Menü"),
+    el("div", { class: "menue" },
+      el("button", { onclick: () => u.remove() }, "▸ Weiterspielen"),
+      el("button", { onclick: () => { u.remove(); kapitelZiele(K); } }, "🎯 Lernziele"),
+      el("button", { onclick: () => { u.remove(); anleitung(); } }, "❓ So spielst du"),
+      el("button", { onclick: () => { u.remove(); einstellungenZeigen(); } }, "⚙️ Einstellungen"),
+      el("button", { onclick: () => { u.remove(); nachweise(); } }, "🖼 Bildnachweise und Quellen"),
+      el("button", { onclick: () => { u.remove(); codeZeigen(); } }, "💾 Spielstand-Code"),
+      el("button", { onclick: () => { u.remove(); lehrpersonZeigen(); } }, "Für die Lehrperson"),
+      el("button", { onclick: () => { u.remove(); speichern(); titelZeigen(); } }, "⏏ Zum Titelbild")),
+    el("p", { class: "klein" }, "Das Spiel speichert an festen Stellen. Beim Weiterspielen beginnst du an der letzten dieser Stellen."),
+    el("div", { class: "unten" }, el("button", { class: "haupt", onclick: () => u.remove() }, "Schliessen"))));
+}
+/* Einstellungen gelten für dieses Gerät (nach «Nebel über der Schweiz»: Niveau und Übungsmodus). */
+function einstellungenZeigen() {
+  let u;
+  const zeichne = () => {
+    const schalter = (werte, aktuell, setzen) => el("div", { class: "schalter" }, werte.map(([w, t]) => el("button", { class: w === aktuell ? "an" : "", onclick: () => { setzen(w); einstSpeichern(); hudAktualisieren(); neu(); } }, t)));
+    return el("div", { class: "blatt schmal" }, el("h2", {}, "⚙️ Einstellungen"), el("p", { class: "klein" }, "Gilt nur für dieses Gerät."),
+      el("h3", {}, "Niveau"), schalter([["einfach", "Einfach: kürzere Texte, Fragen bis Stufe 2"], ["normal", "Normal: alle Fragen"]], EINST.niveau, w => { EINST.niveau = w; }),
+      el("h3", {}, "Übungsmodus"), el("p", { class: "klein" }, "Kein Abzug bei den Werten. Für den Einstieg oder zum Ausprobieren."),
+      schalter([[false, "Aus"], [true, "An"]], EINST.uebung, w => { EINST.uebung = w; }),
+      el("h3", {}, "Ton"), schalter([[true, "An"], [false, "Aus"]], EINST.ton, w => { EINST.ton = w; }),
+      el("h3", {}, "Alle Texte vorlesen"), schalter([[false, "Aus"], [true, "An"]], EINST.vorlesen, w => { EINST.vorlesen = w; if (!w) stillsein(); }),
+      el("h3", {}, "Spielstand"),
+      el("button", { onclick: () => frage("Gespeicherten Spielstand auf diesem Gerät löschen?", () => { Speicher.loesche("stand"); P = null; S = neuerStand(); u.remove(); titelZeigen(); }, "Löschen") }, "🗑 Spielstand löschen"),
+      el("div", { class: "unten" }, el("button", { class: "haupt", onclick: () => u.remove() }, "Schliessen")));
+  };
+  const neu = () => { ersetze(u, zeichne()); };
+  u = ueberlagerung(zeichne());
+}
+function nachweise() {
+  let u;
+  const bild = Object.values(DATEN.karten || {}).filter(k => k.nachweis).map(k => k.nachweis).concat(DATEN.nachweise || []);
+  u = ueberlagerung(el("div", { class: "blatt" }, el("h2", {}, "Bildnachweise und Quellen"),
+    el("h3", {}, "Erfunden und belegt"), el("p", {}, DATEN.erfunden || ""),
+    el("h3", {}, "Bilder"), el("ul", {}, (bild.length ? bild : ["Alle Bilder in diesem Spiel sind im Spiel selbst gezeichnet."]).map(t => el("li", {}, t))),
+    el("h3", {}, "Quellen"), el("ul", {}, (DATEN.quellen || []).map(t => el("li", {}, t))),
+    el("div", { class: "unten" }, el("button", { class: "haupt", onclick: () => u.remove() }, "Schliessen"))));
+}
+
+/* ---------- Spielstand-Code (aus «Zwischen den Kriegen»): ganzer Spielstand als Text, zum Gerätewechsel ---------- */
+function b64url(bytes) { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function vonB64url(t) { const s = atob(t.replace(/-/g, "+").replace(/_/g, "/")); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+const CODE_KOPF = DATEN.kennung.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+async function standCode(mitName) {
+  const kopie = Object.assign({}, P || S); if (!mitName) kopie.spieler = "";
+  const roh = new TextEncoder().encode(JSON.stringify(kopie));
+  if (typeof CompressionStream === "function") {
+    try { const st = new Blob([roh]).stream().pipeThrough(new CompressionStream("deflate-raw")); const z = new Uint8Array(await new Response(st).arrayBuffer()); return CODE_KOPF + "1." + b64url(z); } catch (e) {}
+  }
+  return CODE_KOPF + "0." + b64url(roh);
+}
+async function standAusCode(code) {
+  code = (code || "").trim().replace(/\s+/g, "");
+  const [kopf, rest] = code.split(".");
+  if (!rest || (kopf !== CODE_KOPF + "1" && kopf !== CODE_KOPF + "0")) throw new Error("Das ist kein Spielstand-Code für dieses Spiel.");
+  let bytes;
+  try {
+    bytes = vonB64url(rest);
+    if (kopf.endsWith("1")) { const st = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw")); bytes = new Uint8Array(await new Response(st).arrayBuffer()); }
+  } catch (e) { throw new Error("Der Code ist beschädigt. Kopiere ihn nochmals ganz."); }
+  let d; try { d = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { throw new Error("Der Code ist unvollständig."); }
+  if (!standGueltig(d)) throw new Error("Der Code passt nicht zu dieser Fassung des Spiels.");
+  return Object.assign(neuerStand(), d);
+}
+function codeZeigen() {
+  let u; const feld = el("textarea", { readonly: true, rows: 3, "aria-label": "Spielstand-Code", style: "width:100%;font:15px monospace" });
+  const ein = el("textarea", { rows: 3, placeholder: `Code hier einfügen (beginnt mit ${CODE_KOPF}1.)`, "aria-label": "Code einfügen", style: "width:100%;font:15px monospace" });
+  const info = el("p", { class: "klein", style: "min-height:24px" });
+  u = ueberlagerung(el("div", { class: "blatt", style: "width:820px" }, el("h2", {}, "Spielstand-Code"),
+    el("p", {}, "Mit diesem Code spielst du auf einem anderen Gerät weiter. Der Code enthält den Stand von der letzten Speicherstelle."),
+    feld,
+    el("div", { class: "unten" }, el("button", { onclick: async () => { feld.value = await standCode(true); feld.select(); try { await navigator.clipboard.writeText(feld.value); info.textContent = "Code kopiert."; } catch (e) { info.textContent = "Code markiert. Jetzt kopieren."; } } }, "Code anzeigen und kopieren")),
+    el("h3", {}, "Code von einem anderen Gerät"), ein, info,
+    el("div", { class: "unten" }, el("button", { onclick: () => u.remove() }, "Schliessen"),
+      el("button", { class: "haupt", onclick: async () => { try { const d = await standAusCode(ein.value); P = d; Speicher.schreib("stand", P); u.remove(); weiterspielen(); } catch (e) { info.textContent = e.message; } } }, "Mit diesem Code weiterspielen ▸"))));
+}
+
+/* ---------- Für die Lehrperson (aus «Westwärts» und «Zwischen den Kriegen») ----------
+   Die PIN steht im Quelltext. Sie hält die Klasse vom versehentlichen Öffnen ab, mehr nicht. */
+function spruenge() {
+  const liste = [];
+  DATEN.kapitel.forEach((K, k) => {
+    liste.push({ t: `Kapitel ${k + 1}: ${tx(K.titel)} (Anfang)`, k, pos: 0, stand: null });
+    K.schritte.forEach((s, i) => { if (s.punkt !== undefined && i > 0) liste.push({ t: `Kapitel ${k + 1}: ${s.punkt}`, k, pos: i, stand: s.stand || null }); });
+    liste.push({ t: `Kapitel ${k + 1}: Abschluss`, k, pos: K.schritte.length, stand: K.abschlussStand || null });
+  });
+  return liste;
+}
+function springe(sp) {
+  const alt = S; S = neuerStand();
+  Object.assign(S, { spieler: alt.spieler, figur: alt.figur, karten: alt.karten, belege: alt.belege, kapitelErg: Object.assign({}, alt.kapitelErg), entscheidungen: alt.entscheidungen });
+  delete S.kapitelErg[sp.k];
+  S.kapitel = sp.k; const st = sp.stand || {};
+  (st.flags || []).forEach(f => { S.flags[f] = true; }); S.tasche = (st.tasche || []).slice(); Object.assign(S.werte, st.werte || {}); S.netz = st.netz || null; S.auftrag = st.auftrag || "";
+  spielUiZeigen(); punktSetzen(sp.pos); lauf(gen => kapitelAb(sp.k, gen));
+}
+function ergebnisZeilen() {
+  const kopf = ["Name", "Figur", "Datum", "Niveau", "Übungsmodus"], z = [S.spieler, held().name, new Date(S.zuletzt).toLocaleString("de-CH"), EINST.niveau, EINST.uebung ? "an" : "aus"];
+  for (const Z of (DATEN.lernziele || [])) { const st = lzStand(Z.id); kopf.push(Z.id + " richtig", Z.id + " Belege", Z.id + " Stand"); z.push(st.ok, st.n, st.n ? (st.kann ? "kann schon" : "übt noch") : "nicht gezeigt"); }
+  for (const id in (DATEN.karten || {})) { kopf.push("Karte " + tx(DATEN.karten[id].titel)); z.push(S.karten[id] ? kartenSterne(id) + "/" + kartenFragen(DATEN.karten[id]).length : ""); }
+  DATEN.kapitel.forEach((K, k) => { kopf.push(`Kapitel ${k + 1} fertig`, `Kapitel ${k + 1} Ich kann`); const e = S.kapitelErg[k] || {}; z.push(e.fertig ? "ja" : "nein", (e.ichKann || []).join(" | ")); });
+  for (const id in (DATEN.werte || {})) { kopf.push(DATEN.werte[id].name); z.push(S.werte[id]); }
+  kopf.push("Entscheidungen"); z.push(S.entscheidungen.map(e => e.t).join(" | "));
+  return [kopf, z];
+}
+/* Dateiname ohne den Namen der Lernenden (konventionen, Abschnitt 10): Der Name steht nur in der Datei selbst. */
+function exportieren() { const d = new Date(), z = n => String(n).padStart(2, "0"); csvHerunterladen(`${DATEN.kennung}_ergebnis_${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.csv`, ergebnisZeilen()); }
+function lehrpersonZeigen() {
+  let u;
+  const feld = el("input", { type: "password", inputmode: "numeric", placeholder: "PIN", autocomplete: "off", "aria-label": "PIN", style: "width:180px" });
+  const bereich = el("div", { id: "lehrbereich" });
+  const oeffnen = () => {
+    if (!DATEN.lehrerPin || feld.value !== DATEN.lehrerPin) { ersetze(bereich, el("p", { class: "uebt" }, "Die PIN stimmt nicht.")); return; }
+    ersetze(bereich, 
+      el("p", {}, `Spielstand auf diesem Gerät: ${S.spieler || "(ohne Namen)"} spielt ${held().name}, Kapitel ${S.kapitel + 1}. Niveau: ${EINST.niveau}. Übungsmodus: ${EINST.uebung ? "an" : "aus"}. ${Speicher.dauerhaft ? "" : "Achtung: Diese Ansicht speichert nicht dauerhaft."}`),
+      el("p", { class: "klein" }, [DATEN.fach, DATEN.klasse, DATEN.lp21 ? "Lehrplan 21: " + DATEN.lp21 : ""].filter(Boolean).join(" · ")),
+      el("h3", {}, "Lernziele auf diesem Gerät"),
+      el("table", { class: "ergebnis" }, el("tbody", {}, (DATEN.lernziele || []).map(Z => { const st = lzStand(Z.id); return el("tr", {}, el("td", {}, Z.id), el("td", {}, tx(Z.text)), el("td", {}, st.n ? `${st.ok} von ${st.n}` : "-"), el("td", { class: st.n ? (st.kann ? "kann" : "uebt") : "" }, st.n ? (st.kann ? "kann schon" : "übt noch") : "nicht gezeigt")); }))),
+      el("h3", {}, "An eine Stelle springen (zum Vorbereiten oder für Nachzügler)"),
+      el("p", { class: "klein" }, "Wissenskarten und Ergebnisse auf diesem Gerät bleiben erhalten."),
+      el("div", { class: "menue" }, spruenge().map(sp => el("button", { onclick: () => { u.remove(); springe(sp); } }, sp.t))),
+      el("div", { class: "unten" }, el("button", { onclick: exportieren }, "⬇ Ergebnis als CSV")));
+  };
+  u = ueberlagerung(el("div", { class: "blatt" }, el("h2", {}, "Für die Lehrperson"),
+    el("p", {}, "Ergebnisse auf diesem Gerät ansehen, an eine Stelle springen, Ergebnis exportieren."),
+    el("div", { style: "display:flex;gap:10px;align-items:center" }, feld, el("button", { class: "haupt", onclick: oeffnen }, "Öffnen")),
+    bereich, el("div", { class: "unten" }, el("button", { onclick: () => u.remove() }, "Schliessen"))));
+  feld.addEventListener("keydown", e => { if (e.key === "Enter") oeffnen(); });
+}
+
+/* ---------- Tastatur (für Beamer und Laptop; auf dem iPad genügt Tippen) ---------- */
+function sichtbar(e) { return e && !e.classList.contains("verborgen") && e.offsetParent !== null; }
+document.addEventListener("keydown", e => {
+  const ziel = e.target;
+  if (ziel && (ziel.tagName === "INPUT" || ziel.tagName === "SELECT" || ziel.tagName === "TEXTAREA")) return;
+  const k = e.key, weiter = k === " " || k === "Enter";
+  const dk = ebene.querySelector(".datumkarte"); if (dk) { if (weiter) { e.preventDefault(); dk.click(); } return; }
+  const ue = [...ebene.querySelectorAll(".dialog-hg, .ueber")].pop();
+  if (ue) {
+    if (/^[1-9]$/.test(k)) { const b = [...ue.querySelectorAll(".antw button")][+k - 1]; if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }
+    if (weiter) { const hb = [...ue.querySelectorAll("button.haupt:not([disabled])")].filter(sichtbar).pop(); if (hb) { e.preventDefault(); hb.click(); } return; }
+    if (k === "Escape") { const zu = [...ue.querySelectorAll("button")].find(b => /Schliessen|Alles klar|Abbrechen/.test(b.textContent)); if (zu) zu.click(); }
+    return;
+  }
+  const d = UI.dialog;
+  if (d && sichtbar(d)) {
+    const wahl = [...document.querySelectorAll("#wahl button")];
+    if (wahl.length) { if (/^[1-9]$/.test(k) && wahl[+k - 1]) { e.preventDefault(); wahl[+k - 1].click(); } return; }
+    if (weiter) { e.preventDefault(); d.click(); return; }
+    if (k === "v" || k === "V") vorlesen(document.getElementById("zeile").textContent, R.sprichtGerade);
+    return;
+  }
+  const orte = [...ebene.querySelectorAll(".ort, .knoten")];
+  if (orte.length && /^[1-9]$/.test(k) && orte[+k - 1]) { e.preventDefault(); orte[+k - 1].click(); return; }
+  if (k === "Escape" && document.getElementById("hud")) menueZeigen();
+});
+/* ==========================================================================
+   k_kulissen.js von «Kurs Nordost»: Figuren, Hintergründe, Wanderkarte, Minispiel «messen».
+   Alles ist im Code gezeichnet. Die Karte zeigt kein echtes Gelände.
+   ========================================================================== */
+Object.assign(LOOKS, {
+  lio:     { haut: "#d9a982", haar: "#3a2a1c", frisur: "muetze", kopfFarbe: "#c2572f", oberteil: "#2f6f8c", hose: "#3d4656", rucksack: "#c9772e" },
+  nora:    { haut: "#e6c0a0", haar: "#6a3f22", frisur: "zopf", oberteil: "#b5462f", hose: "#3d4656", rucksack: "#2f7a4f" },
+  ursina:  { haut: "#e0b592", haar: "#2e2018", frisur: "lang", oberteil: "#d9a441", hose: "#39424e", gross: 1.06 },
+  gion:    { haut: "#cf9f7c", haar: "#77706a", frisur: "hut", kopfFarbe: "#5a4630", oberteil: "#5f7d4a", hose: "#4a3f33", bart: "#8a837c", gross: 1.08 },
+  seraina: { haut: "#e3ba98", haar: "#a14a2a", frisur: "kurz", oberteil: "#7a3b6a", hose: "#39424e", gross: 1.04 }
+});
+
+/* ---------- Bausteine ---------- */
+function bergkette(c, punkte, farbe, schnee) {
+  c.fillStyle = farbe; c.beginPath(); c.moveTo(0, H); punkte.forEach(([x, y]) => c.lineTo(x, y)); c.lineTo(W, H); c.fill();
+  if (!schnee) return;
+  c.fillStyle = schnee;
+  for (let i = 1; i < punkte.length - 1; i++) { const [x, y] = punkte[i]; if (y < punkte[i - 1][1] && y < punkte[i + 1][1] && y < 330) { c.beginPath(); c.moveTo(x, y); c.lineTo(x - 42, y + 58); c.lineTo(x - 14, y + 44); c.lineTo(x + 6, y + 66); c.lineTo(x + 26, y + 42); c.lineTo(x + 46, y + 60); c.fill(); } }
+}
+function tanne(c, x, y, s, farbe) { c.fillStyle = "#4a3524"; c.fillRect(x - 4 * s, y - 14 * s, 8 * s, 16 * s); c.fillStyle = farbe || "#24523c"; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(x, y - (86 - i * 8) * s); c.lineTo(x - (20 + i * 9) * s, y - (40 - i * 16) * s); c.lineTo(x + (20 + i * 9) * s, y - (40 - i * 16) * s); c.fill(); } }
+function haus(c, x, y, w, h, wand, dach, fenster) {
+  c.fillStyle = wand; c.fillRect(x, y - h, w, h);
+  c.fillStyle = dach; c.beginPath(); c.moveTo(x - 18, y - h); c.lineTo(x + w / 2, y - h - w * 0.36); c.lineTo(x + w + 18, y - h); c.fill();
+  c.fillStyle = fenster || "#34506b"; const n = Math.max(1, Math.floor(w / 80));
+  for (let i = 0; i < n; i++) { c.fillRect(x + 22 + i * ((w - 44) / n), y - h + 26, 34, 40); }
+  c.fillStyle = "#5a3a24"; c.fillRect(x + w / 2 - 18, y - 70, 36, 70);
+}
+const GIPFEL_A = [[0, 380], [120, 250], [230, 330], [360, 170], [480, 300], [600, 210], [740, 320], [860, 150], [990, 290], [1110, 200], [1280, 340]];
+const GIPFEL_B = [[0, 470], [160, 380], [300, 440], [470, 350], [640, 430], [800, 360], [960, 440], [1130, 370], [1280, 450]];
+
+KULISSEN.titel = function (c, t) {
+  himmel(c, "#26507a", "#f3c27a", 520);
+  c.fillStyle = "rgba(255,240,190,.95)"; c.beginPath(); c.arc(1010, 250, 58, 0, 7); c.fill();
+  wolke(c, ((t * 7) % 1500) - 200, 120, 1.1, 0.55); wolke(c, ((t * 4 + 700) % 1500) - 200, 190, 0.8, 0.45);
+  bergkette(c, GIPFEL_A, "#5b7391", "rgba(255,255,255,.9)"); bergkette(c, GIPFEL_B, "#3f5f58");
+  huegel(c, 560, 30, "#2f5a40", 210, 80);
+  haus(c, 890, 540, 150, 80, "#6a4a32", "#3a2a1e", "#f6d98a");
+  for (const [x, s] of [[120, 1.5], [220, 1.1], [330, 1.7], [1130, 1.4], [1210, 1.0]]) tanne(c, x, 640, s);
+  c.fillStyle = "#1f3f2e"; c.fillRect(0, 630, W, 90);
+};
+KULISSEN.dorf = function (c, t) {
+  himmel(c, "#7ab6dc", "#d9ecf2", 470);
+  wolke(c, ((t * 5) % 1500) - 200, 90, 1, 0.8);
+  bergkette(c, GIPFEL_A, "#8097ae", "#ffffff"); bergkette(c, GIPFEL_B, "#5f8a6a");
+  c.fillStyle = "#b8b2a2"; c.fillRect(0, 468, W, 252);                                       // Platz
+  c.fillStyle = "rgba(0,0,0,.05)"; for (let x = -40; x < W; x += 90) for (let y = 480; y < 720; y += 46) c.fillRect(x + (y % 92 ? 45 : 0), y, 84, 40);
+  haus(c, 30, 470, 230, 190, "#e6dcc4", "#8a3f2c"); haus(c, 470, 470, 180, 150, "#d9c8a4", "#6a3324");
+  // Talstation der Seilbahn mit Tafel
+  c.fillStyle = "#7d8791"; c.fillRect(880, 300, 250, 170); c.fillStyle = "#4d5661"; c.fillRect(860, 280, 290, 28);
+  c.strokeStyle = "#3a3f46"; c.lineWidth = 4; c.beginPath(); c.moveTo(1000, 290); c.lineTo(1280, 120); c.stroke();
+  c.fillStyle = "#fff8e2"; rundRechteck(c, 925, 250, 122, 96, 8); c.fill(); c.strokeStyle = "#b5462f"; c.lineWidth = 5; c.stroke();
+  c.fillStyle = "#b5462f"; c.font = "700 19px system-ui"; c.textAlign = "center"; c.fillText("Seilbahn", 986, 288); c.fillText("Revision", 986, 318); c.textAlign = "left";
+  // Brunnen
+  c.fillStyle = "#8d8a84"; rundRechteck(c, 610, 430, 180, 70, 10); c.fill(); c.fillStyle = "#6cb7d6"; c.fillRect(622, 438, 156, 16);
+  c.fillStyle = "#77746e"; c.fillRect(690, 350, 20, 90); c.fillStyle = "#6cb7d6"; c.fillRect(708, 372, 5, 68 + Math.sin(t * 8) * 3);
+  // Wegweiser
+  c.fillStyle = "#6a4a32"; c.fillRect(1176, 330, 10, 200);
+  c.fillStyle = "#f2c230"; c.beginPath(); c.moveTo(1120, 336); c.lineTo(1230, 336); c.lineTo(1250, 354); c.lineTo(1230, 372); c.lineTo(1120, 372); c.fill();
+  c.fillStyle = "#1f1a14"; c.font = "700 17px system-ui"; c.fillText("Wanderweg", 1128, 361);
+};
+KULISSEN.alp = function (c, t) {
+  himmel(c, "#6aa9d4", "#f2e7c9", 480);
+  wolke(c, ((t * 5 + 300) % 1500) - 200, 110, 0.9, 0.8);
+  bergkette(c, GIPFEL_A.map(([x, y]) => [x, y + 40]), "#7f95ab", "#ffffff");
+  huegel(c, 470, 26, "#6f9a55", 260, 40); c.fillStyle = "#6f9a55"; c.fillRect(0, 480, W, 240);
+  haus(c, 840, 480, 260, 110, "#6a4a32", "#3f2e22", "#2a2019");
+  c.strokeStyle = "#5a4630"; c.lineWidth = 7; c.beginPath(); c.moveTo(0, 456); c.lineTo(300, 440); c.moveTo(0, 478); c.lineTo(300, 462); c.stroke();
+  for (let x = 20; x < 300; x += 70) { c.fillStyle = "#5a4630"; c.fillRect(x, 430, 9, 62); }
+  for (const [x, y] of [[130, 560], [260, 610], [1010, 610], [1160, 560], [480, 640]]) { c.fillStyle = "#f2d24a"; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.arc(x + 26, y + 12, 4, 0, 7); c.fill(); }
+};
+KULISSEN.huette = function (c, t) {
+  const dunkel = S.flags.dunkel;
+  if (dunkel) { himmel(c, "#0d1a30", "#33405e", 500); for (let i = 0; i < 60; i++) { c.fillStyle = `rgba(255,255,255,${0.4 + 0.4 * Math.sin(t * 2 + i)})`; c.fillRect((i * 211) % W, (i * 97) % 300, 2, 2); } }
+  else { himmel(c, "#3f76ad", "#f6c98a", 500); c.fillStyle = "rgba(255,236,170,.95)"; c.beginPath(); c.arc(1080, 190, 46, 0, 7); c.fill(); }
+  bergkette(c, GIPFEL_A.map(([x, y]) => [x, y + 90]), dunkel ? "#1d2a44" : "#6d84a0", dunkel ? "rgba(200,210,235,.6)" : "#ffffff");
+  c.fillStyle = dunkel ? "#22332e" : "#7f9a6a"; c.fillRect(0, 480, W, 240);
+  c.fillStyle = dunkel ? "#3a3f46" : "#9a9a94"; for (const [x, y, r] of [[160, 610, 40], [1120, 640, 54], [990, 560, 22]]) { c.beginPath(); c.ellipse(x, y, r * 1.4, r, 0, 0, 7); c.fill(); }
+  haus(c, 520, 480, 420, 150, dunkel ? "#3d2c20" : "#7a5638", dunkel ? "#1f1712" : "#3f2e22", dunkel ? "#f7d774" : "#34506b");
+  c.fillStyle = "#b5462f"; c.fillRect(676, 250, 6, 60); c.fillStyle = "#d8362b"; c.fillRect(682, 250, 44, 30); c.fillStyle = "#fff"; c.fillRect(699, 255, 8, 20); c.fillRect(693, 261, 20, 8);
+  c.strokeStyle = "#2a2a2a"; c.lineWidth = 3; c.beginPath(); c.moveTo(900, 330); c.lineTo(900, 250); c.stroke();          // Funkantenne
+  c.beginPath(); c.moveTo(886, 262); c.lineTo(914, 262); c.moveTo(890, 276); c.lineTo(910, 276); c.stroke();
+};
+
+/* ---------- Wanderkarte: einmal in einen Puffer gezeichnet ---------- */
+let KARTENPUFFER = null;
+function karteMalen() {
+  const o = document.createElement("canvas"); o.width = W; o.height = H; const c = o.getContext("2d");
+  c.fillStyle = "#f3eeda"; c.fillRect(0, 0, W, H);
+  // Wald
+  c.fillStyle = "#cfe3b8";
+  for (const [x, y, rx, ry] of [[190, 330, 150, 90], [520, 610, 190, 70], [1130, 560, 150, 120], [760, 180, 120, 60]]) { c.beginPath(); c.ellipse(x, y, rx, ry, 0.3, 0, 7); c.fill(); }
+  // Höhenlinien: weit gespannter Hang (flach) von Südwest nach Nordost
+  c.strokeStyle = "#b9824a"; c.lineWidth = 1.6;
+  for (let i = 0; i < 9; i++) { const d = i * 96; c.beginPath(); c.moveTo(-40 + d * 0.95, 760); c.bezierCurveTo(140 + d, 560 - i * 6, 250 + d, 500, 420 + d * 1.05, -40); c.stroke(); }
+  // Höhenlinien: enger Kegel (steil) zwischen Brücke und Steilhang
+  for (let r = 26; r <= 200; r += 15) { c.lineWidth = r % 3 ? 1.6 : 2.6; c.beginPath(); c.ellipse(548, 262, r * 1.05, r * 0.82, -0.5, 0, 7); c.stroke(); }
+  c.fillStyle = "#8a5a2a"; c.font = "italic 15px Georgia"; c.fillText("1900", 536, 268); c.fillText("1500", 316, 610); c.fillText("1700", 706, 600); c.fillText("2000", 1090, 470);
+  // Bach
+  c.strokeStyle = "#4d9ac9"; c.lineWidth = 6; c.lineCap = "round"; c.beginPath(); c.moveTo(1280, 372); c.bezierCurveTo(1150, 350, 1090, 330, 1000, 330); c.bezierCurveTo(820, 360, 560, 380, 404, 412); c.bezierCurveTo(300, 450, 250, 640, 120, 720); c.stroke();
+  c.fillStyle = "#2f77a6"; c.font = "italic 17px Georgia"; c.fillText("Mühlebach", 640, 352);
+  // Weiher
+  c.fillStyle = "#7fbde0"; c.beginPath(); c.ellipse(420, 676, 46, 22, 0, 0, 7); c.fill();
+  // Wege
+  const K = DATEN.wegnetze.berg.knoten;
+  c.strokeStyle = "#3a332b"; c.lineWidth = 4; c.setLineDash([12, 9]);
+  for (const w of DATEN.wegnetze.berg.wege) { c.beginPath(); c.moveTo(K[w.a].x, K[w.a].y); c.lineTo(K[w.b].x, K[w.b].y); c.stroke(); }
+  c.setLineDash([]);
+  // Dorf, Brücke, Alp, Hütte als Signaturen
+  c.fillStyle = "#3a332b"; for (const [dx, dy] of [[-26, -8], [-6, -22], [16, -6], [-14, 14], [10, 16]]) c.fillRect(K.dorf.x + dx, K.dorf.y + dy, 13, 11);
+  c.fillRect(K.alp.x - 9, K.alp.y - 8, 18, 14); c.fillRect(K.huette.x - 10, K.huette.y - 9, 20, 16);
+  c.strokeStyle = "#3a332b"; c.lineWidth = 3; c.beginPath(); c.moveTo(K.bruecke.x - 16, K.bruecke.y - 12); c.lineTo(K.bruecke.x + 16, K.bruecke.y + 4); c.moveTo(K.bruecke.x - 12, K.bruecke.y + 6); c.lineTo(K.bruecke.x + 20, K.bruecke.y + 22); c.stroke();
+  // Kartenrand, Titel, Nordpfeil, Massstabsleiste
+  c.strokeStyle = "#3a332b"; c.lineWidth = 6; c.strokeRect(3, 3, W - 6, H - 6);
+  c.fillStyle = "rgba(243,238,218,.92)"; rundRechteck(c, 24, 610, 300, 92, 10); c.fill(); c.strokeStyle = "#8a7550"; c.lineWidth = 2; c.stroke();
+  c.fillStyle = "#1f1a14"; c.font = "700 19px system-ui"; c.fillText("Massstab 1:25 000", 40, 640);
+  const cm = 46;        // 1 cm auf dieser Karte = 46 px; 4 cm = 1 km
+  for (let i = 0; i < 4; i++) { c.fillStyle = i % 2 ? "#f3eeda" : "#1f1a14"; c.fillRect(40 + i * cm, 652, cm, 12); } c.strokeStyle = "#1f1a14"; c.lineWidth = 1.5; c.strokeRect(40, 652, cm * 4, 12);
+  c.font = "15px system-ui"; c.fillStyle = "#1f1a14"; c.fillText("0", 36, 684); c.fillText("4 cm = 1 km", 150, 684);
+  c.font = "15px system-ui"; c.fillText("Höhenlinien alle 20 m", 40, 698 + 0);
+  c.fillStyle = "#1f1a14"; c.beginPath(); c.moveTo(1216, 640); c.lineTo(1200, 690); c.lineTo(1216, 678); c.lineTo(1232, 690); c.fill(); c.font = "800 26px Georgia"; c.textAlign = "center"; c.fillText("N", 1216, 632); c.textAlign = "left";
+  return o;
+}
+KULISSEN.karte = function (c) { if (!KARTENPUFFER) KARTENPUFFER = karteMalen(); c.drawImage(KARTENPUFFER, 0, 0); };
+
+/* ---------- Minispiel «messen»: Strecke mit dem Lineal ablesen und mit dem Massstab umrechnen ----------
+   {mini:"messen", cm:6, loesung:"1.5 km", falsch:["6 km","24 km"], frage, tipp, erklaerung}
+   Ergebnis {ok:true}, wenn die erste Antwort stimmt. Ein Fehler führt zum Tipp, nicht zum Abbruch. */
+MINIS.messen = function (s) {
+  return new Promise(res => {
+    let erster = true, u;
+    const bild = el("canvas", { width: 900, height: 190, style: "width:900px;height:190px;border-radius:10px;background:#f3eeda;border:2px solid #b9a77f" });
+    const c = bild.getContext("2d"), cm = 110, x0 = 90, y0 = 70;
+    c.strokeStyle = "#3a332b"; c.lineWidth = 5; c.setLineDash([12, 9]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + s.cm * cm, y0); c.stroke(); c.setLineDash([]);
+    c.fillStyle = "#3a332b"; c.fillRect(x0 - 12, y0 - 10, 20, 16); c.fillRect(x0 + s.cm * cm - 8, y0 - 10, 20, 16);
+    c.font = "700 18px system-ui"; c.fillText("Alp", x0 - 22, y0 - 20); c.fillText("Hütte", x0 + s.cm * cm - 24, y0 - 20);
+    c.fillStyle = "#f2d98a"; c.fillRect(x0 - 20, 100, s.cm * cm + 60, 56); c.strokeStyle = "#8a6414"; c.lineWidth = 2; c.strokeRect(x0 - 20, 100, s.cm * cm + 60, 56);
+    c.fillStyle = "#1f1a14"; c.font = "700 20px system-ui"; c.textAlign = "center";
+    for (let i = 0; i <= s.cm; i++) { c.fillRect(x0 + i * cm - 1, 100, 3, 22); c.fillText(String(i), x0 + i * cm, 146); if (i < s.cm) for (let k = 1; k < 10; k++) c.fillRect(x0 + i * cm + k * cm / 10, 100, 1, k === 5 ? 16 : 9); }
+    c.textAlign = "left"; c.font = "16px system-ui"; c.fillText("cm", x0 + s.cm * cm + 16, 146);
+    const rueck = el("div", { class: "rueck verborgen" }), unten = el("div", { class: "unten" });
+    const knoepfe = mischen([s.loesung].concat(s.falsch)).map((t, i) => el("button", {}, el("span", { class: "taste" }, i + 1), t));
+    knoepfe.forEach(b => b.addEventListener("click", () => {
+      if (b.lastChild.textContent === s.loesung) {
+        b.classList.add("richtig"); knoepfe.forEach(x => { x.disabled = true; }); Ton.richtig();
+        ersetze(rueck, el("b", { class: "gut" }, "Richtig! "), tx(s.erklaerung)); rueck.classList.remove("verborgen");
+        ersetze(unten, el("button", { class: "haupt", onclick: () => { stillsein(); u.remove(); res({ ok: erster }); } }, "Weiter ▸"));
+      } else { erster = false; b.classList.add("falsch"); b.disabled = true; Ton.nochnicht(); ersetze(rueck, el("b", {}, "Noch nicht. "), "Tipp: " + tx(s.tipp)); rueck.classList.remove("verborgen"); }
+    }));
+    u = ueberlagerung(el("div", { class: "blatt", style: "width:1000px" }, el("div", { class: "jahr" }, "Karte 1:25 000 · 4 cm = 1 km"), el("h2", {}, "Miss die Strecke"),
+      bild, el("h3", {}, tx(s.frage)), el("div", { class: "antw" }, knoepfe), rueck, unten));
+    unten.append(el("button", { class: "leise", onclick: () => vorlesen(tx(s.frage)) }, "🔊 Vorlesen"));
+    autoLesen(tx(s.frage), null);
+  });
+};
+/* ==========================================================================
+   z_start.js: Start
+   ========================================================================== */
+document.title = DATEN.titel + (DATEN.untertitel ? ": " + DATEN.untertitel : "");
+requestAnimationFrame(frame);
+titelZeigen();
+</script>
+</body>
+</html>
