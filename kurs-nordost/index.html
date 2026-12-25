@@ -7,10 +7,9 @@
 <title>Kurs Nordost</title>
 <style>
 /* Farben und Masse. Ein Spiel überschreibt die Farben in einer eigenen Datei a2_farben.css.
-   --tap ist 60 px auf der Bühne (1280 × 720): Auf einem iPad mit 1024 px Breite wird die Bühne auf 80 %
-   verkleinert, 60 px ergeben dort 48 px. Nicht kleiner setzen. */
+   --tap: Richtgrösse der Knöpfe auf der Bühne (1280 × 720), rund 48 px wie in «Zwischen den Kriegen». */
 :root{
-  --tap:60px;
+  --tap:48px;
   --papier:#f3ead3; --papier2:#e1d2ac; --tinte:#1f1a14; --nacht:#0b1520;
   --akzent:#b5462f; --akzent2:#8c3220; --gold:#d9a441; --gut:#2f7a4f; --nein:#9a3a2c;
   --panel:rgba(14,20,28,.94); --rand:#55606e; --hell:#f4efe4;
@@ -46,6 +45,8 @@ input[type=text],input[type=password],textarea,select{font:inherit;font-size:21p
 .balken{width:150px;height:14px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden;border:1px solid rgba(255,255,255,.3)}
 .balken i{display:block;height:100%;background:var(--gold);transition:width .5s}
 .balken.tief i{background:#d0604a}
+.zahl{font-size:22px;line-height:1.1;color:var(--gold)}
+.zahl.tief{color:#e88a74}
 #ortzeile{font-size:17px;color:#d8dee6;margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:330px}
 #modus{font-size:17px;background:#2f7a4f;border-radius:20px;padding:3px 12px;margin-left:6px}
 #knoepfe{display:flex;gap:8px}
@@ -498,10 +499,30 @@ const W = 1280, H = 720;
 const cv = document.getElementById("leinwand"), g = cv.getContext("2d");
 const huelle = document.getElementById("huelle"), ebene = document.getElementById("ebene");
 
+/* ---------- Scharfe Zeichenflächen: Rechenpixel = Gerätepixel, gezeichnet wird in logischen Massen ----------
+   Ein fest 1280 × 720 grosses Canvas wird auf dem iPad und am Beamer hochgezogen und wirkt unscharf.
+   SCHAERFE = Gerätepixel je Bühnenpixel, höchstens 2 (2560 × 1440), damit die Zeichenschleife nicht ruckelt.
+   Jede Zeichenfläche holt ihren Kontext über scharf(leinwand, breite, höhe); die CSS-Grösse bleibt breite × höhe. */
+let SCHAERFE = 1;
+function scharf(leinwand, breite, hoehe) {
+  const b = Math.round(breite * SCHAERFE), h = Math.round(hoehe * SCHAERFE);
+  if (leinwand.width !== b || leinwand.height !== h) { leinwand.width = b; leinwand.height = h; }   // löscht den Inhalt: nur wenn nötig
+  const c = leinwand.getContext("2d"); c.setTransform(b / breite, 0, 0, h / hoehe, 0, 0); return c;
+}
+
+/* Standbilder (Porträt, Figurenwahl, eigene Canvas): zeichnen(c) wird nach dem Drehen oder Grössenwechsel wiederholt. */
+function scharfMalen(leinwand, breite, hoehe, zeichnen) {
+  leinwand._neuMalen = () => { const c = scharf(leinwand, breite, hoehe); c.clearRect(0, 0, breite, hoehe); zeichnen(c); };
+  leinwand._neuMalen();
+}
+
 /* ---------- Grösse anpassen (aus «Westwärts»): Bühne 1280 × 720, als Ganzes skaliert ---------- */
 function skalieren() {
   const faktor = Math.min(window.innerWidth / W, window.innerHeight / H);
   huelle.style.transform = `scale(${faktor})`;
+  SCHAERFE = Math.min(2, Math.max(1, faktor * (window.devicePixelRatio || 1)));
+  scharf(cv, W, H);                                  // auch beim Drehen; die Zeichenschleife malt gleich neu
+  for (const l of document.querySelectorAll("canvas")) if (l._neuMalen) l._neuMalen();
   huelle.style.left = Math.max(0, (window.innerWidth - W * faktor) / 2) + "px";
   huelle.style.top = Math.max(0, (window.innerHeight - H * faktor) / 2) + "px";
   // Hochformat auf dem Tablet: Die Bühne würde winzig. Hinweis statt Spiel.
@@ -790,10 +811,12 @@ function lookVon(id) {
 }
 const LOOKS = {};             // Aussehen der Figuren, vom Spiel gefüllt (k_kulissen.js)
 function portraitZeichnen(leinwand, id) {
-  const c = leinwand.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, leinwand.width, leinwand.height);
-  const gr = c.createLinearGradient(0, 0, 0, leinwand.height); gr.addColorStop(0, "#3a4656"); gr.addColorStop(1, "#1b222c"); c.fillStyle = gr; c.fillRect(0, 0, leinwand.width, leinwand.height);
+  const b = 138, h = 150;                                                            // Masse wie #portrait im Stil
+  scharfMalen(leinwand, b, h, c => {
+  const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#3a4656"); gr.addColorStop(1, "#1b222c"); c.fillStyle = gr; c.fillRect(0, 0, b, h);
   const L = Object.assign({}, lookVon(id), { gross: 1 });
-  figur(c, leinwand.width / 2, leinwand.height + 250, L, { sk: 1.55, ohneSchatten: true });
+  figur(c, b / 2, h + 250, L, { sk: 1.55, ohneSchatten: true });
+  });
 }
 
 /* ---------- Wegnetz: Karte mit Wegpunkten (Genre «Abenteuer mit Karte») ----------
@@ -815,7 +838,7 @@ function wegnetzZeichnen(c, t) {
 let tAlt = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - tAlt) / 1000); tAlt = now; const t = now / 1000;
-  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+  g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); g.clearRect(0, 0, W, H);
   const kul = KULISSEN[R.kulisse] || KULISSEN.titel;
   if (kul) kul(g, t, R); else { g.fillStyle = "#1b2a3a"; g.fillRect(0, 0, W, H); }
   if (R.modus === "netz") {
@@ -838,11 +861,19 @@ function lebt(gen) { if (gen !== R.gen) throw STOPP; }
 function abbrechen() { R.gen++; stillsein(); }
 async function lauf(fn) { abbrechen(); const gen = R.gen; try { await fn(gen); } catch (e) { if (e !== STOPP) { console.error(e); throw e; } } }
 
-/* ---------- Kopfleiste (HUD) ---------- */
+/* ---------- Kopfleiste (HUD) ----------
+   Ein Wert erscheint als Balken; Geld (einheit Fr., CHF, €) als Zahl («Fr. 37»). Pro Wert: anzeige: "zahl" | "balken". */
+const istGeld = w => /^\s*(Fr\.|CHF|€)\s*$/.test(w.einheit || "");
+const alsZahl = w => w.anzeige ? w.anzeige === "zahl" : istGeld(w);
+function zahlText(w, n) {
+  const z = Number.isInteger(n) ? n.toLocaleString("de-CH") : n.toLocaleString("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return istGeld(w) ? w.einheit.trim() + " " + z : z + (w.einheit || "");
+}
 function spielUiZeigen() {
   ebene.replaceChildren();
   const werte = Object.entries(DATEN.werte || {}).map(([id, w]) =>
-    el("div", { class: "wert" }, el("b", {}, w.zeichen + " " + w.name), el("div", { class: "balken", id: "wert_" + id }, el("i"))));
+    el("div", { class: "wert" }, el("b", {}, w.zeichen + " " + w.name),
+      alsZahl(w) ? el("span", { class: "zahl", id: "wert_" + id }) : el("div", { class: "balken", id: "wert_" + id }, el("i"))));
   const hud = el("div", { id: "hud" },
     el("div", { id: "werte" }, werte, el("div", { id: "ortzeile" }), el("div", { id: "modus", class: "verborgen" }, "Übungsmodus")),
     el("div", { id: "knoepfe" },
@@ -867,6 +898,7 @@ function hudAktualisieren() {
   for (const id in (DATEN.werte || {})) {
     const b = document.getElementById("wert_" + id); if (!b) continue;
     const w = DATEN.werte[id], anteil = klemme((S.werte[id] ?? 0) / w.max, 0, 1);
+    if (alsZahl(w)) { b.textContent = zahlText(w, S.werte[id] ?? 0); b.classList.toggle("tief", !S.werte[id]); continue; }
     b.firstChild.style.width = anteil * 100 + "%"; b.classList.toggle("tief", anteil <= 0.25);
     b.title = `${S.werte[id]} von ${w.max}`;
   }
@@ -1286,7 +1318,7 @@ function figurWaehlen() {
   let wahl = Object.keys(DATEN.figuren)[0];
   const inp = el("input", { type: "text", maxlength: 20, placeholder: "freiwillig", autocomplete: "off", "aria-label": "Vorname oder Fantasiename" });
   const karten = Object.entries(DATEN.figuren).map(([id, F]) => {
-    const cvs = el("canvas", { width: 170, height: 200 }); figur(cvs.getContext("2d"), 85, 196, LOOKS[F.look] || {}, { sk: 0.74 });
+    const cvs = el("canvas", { style: "width:170px;height:200px" }); scharfMalen(cvs, 170, 200, c => figur(c, 85, 196, LOOKS[F.look] || {}, { sk: 0.74 }));
     return el("button", { class: "figkarte" + (id === wahl ? " an" : ""), "data-id": id, onclick: () => { wahl = id; karten.forEach(k => k.classList.toggle("an", k.dataset.id === wahl)); } },
       cvs, el("div", { class: "n" }, F.name), el("p", {}, F.text));
   });
@@ -1563,7 +1595,7 @@ KULISSEN.huette = function (c, t) {
 /* ---------- Wanderkarte: einmal in einen Puffer gezeichnet ---------- */
 let KARTENPUFFER = null;
 function karteMalen() {
-  const o = document.createElement("canvas"); o.width = W; o.height = H; const c = o.getContext("2d");
+  const o = document.createElement("canvas"), c = scharf(o, W, H);
   c.fillStyle = "#f3eeda"; c.fillRect(0, 0, W, H);
   // Wald
   c.fillStyle = "#cfe3b8";
@@ -1599,7 +1631,10 @@ function karteMalen() {
   c.fillStyle = "#1f1a14"; c.beginPath(); c.moveTo(1216, 640); c.lineTo(1200, 690); c.lineTo(1216, 678); c.lineTo(1232, 690); c.fill(); c.font = "800 26px Georgia"; c.textAlign = "center"; c.fillText("N", 1216, 632); c.textAlign = "left";
   return o;
 }
-KULISSEN.karte = function (c) { if (!KARTENPUFFER) KARTENPUFFER = karteMalen(); c.drawImage(KARTENPUFFER, 0, 0); };
+KULISSEN.karte = function (c) {
+  if (!KARTENPUFFER || KARTENPUFFER.width !== Math.round(W * SCHAERFE)) KARTENPUFFER = karteMalen();   // neu nach Drehen/Grössenwechsel
+  c.drawImage(KARTENPUFFER, 0, 0, W, H);
+};
 
 /* ---------- Minispiel «messen»: Strecke mit dem Lineal ablesen und mit dem Massstab umrechnen ----------
    {mini:"messen", cm:6, loesung:"1.5 km", falsch:["6 km","24 km"], frage, tipp, erklaerung}
@@ -1608,7 +1643,8 @@ MINIS.messen = function (s) {
   return new Promise(res => {
     let erster = true, u;
     const bild = el("canvas", { width: 900, height: 190, style: "width:900px;height:190px;border-radius:10px;background:#f3eeda;border:2px solid #b9a77f" });
-    const c = bild.getContext("2d"), cm = 110, x0 = 90, y0 = 70;
+    const cm = 110, x0 = 90, y0 = 70;
+    scharfMalen(bild, 900, 190, c => {
     c.strokeStyle = "#3a332b"; c.lineWidth = 5; c.setLineDash([12, 9]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + s.cm * cm, y0); c.stroke(); c.setLineDash([]);
     c.fillStyle = "#3a332b"; c.fillRect(x0 - 12, y0 - 10, 20, 16); c.fillRect(x0 + s.cm * cm - 8, y0 - 10, 20, 16);
     c.font = "700 18px system-ui"; c.fillText("Alp", x0 - 22, y0 - 20); c.fillText("Hütte", x0 + s.cm * cm - 24, y0 - 20);
@@ -1616,6 +1652,7 @@ MINIS.messen = function (s) {
     c.fillStyle = "#1f1a14"; c.font = "700 20px system-ui"; c.textAlign = "center";
     for (let i = 0; i <= s.cm; i++) { c.fillRect(x0 + i * cm - 1, 100, 3, 22); c.fillText(String(i), x0 + i * cm, 146); if (i < s.cm) for (let k = 1; k < 10; k++) c.fillRect(x0 + i * cm + k * cm / 10, 100, 1, k === 5 ? 16 : 9); }
     c.textAlign = "left"; c.font = "16px system-ui"; c.fillText("cm", x0 + s.cm * cm + 16, 146);
+    });
     const rueck = el("div", { class: "rueck verborgen" }), unten = el("div", { class: "unten" });
     const knoepfe = mischen([s.loesung].concat(s.falsch)).map((t, i) => el("button", {}, el("span", { class: "taste" }, i + 1), t));
     knoepfe.forEach(b => b.addEventListener("click", () => {
