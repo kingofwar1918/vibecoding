@@ -23,6 +23,7 @@ Lernspiele für die Oberstufe, entstanden mit Vibe Coding.
 | Nebel über der Schweiz – Kantone-Abenteuer | Geografie | https://kingofwar1918.github.io/vibecoding/kantone/ |
 | Hüter der Wortsteine – Wortarten-Abenteuer | Deutsch | https://kingofwar1918.github.io/vibecoding/wortarten/ |
 | Kurs Nordost – Karte und Kompass (Beispielspiel) | Geografie | https://kingofwar1918.github.io/vibecoding/kurs-nordost/ |
+| Westwärts – Kolumbus 1492 | Geschichte | https://kingofwar1918.github.io/vibecoding/westwaerts/ |
 
 Jedes Spiel ist eine einzelne HTML-Datei ohne Login und ohne externe Abhängigkeiten. Inhalte (Fragen, Texte) stehen jeweils zuoberst im Code im Block `DATEN`.
 
