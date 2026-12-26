@@ -6,10 +6,10 @@
     "zdk": {
       "eingaben": {
         ".read": "auth != null && auth.uid === 'LEHRER_UID'",
-        "$geraet": {
+        "$stand": {
           ".write": "(auth == null && newData.exists()) || (auth != null && auth.uid === 'LEHRER_UID')",
-          ".validate": "$geraet.length >= 12 && $geraet.length <= 40 && newData.hasChildren(['kuerzel', 'zeit', 'wert'])",
-          "kuerzel": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16" },
+          ".validate": "$stand.length >= 12 && $stand.length <= 40 && newData.hasChildren(['kuerzel', 'zeit', 'wert'])",
+          "kuerzel": { ".validate": "newData.isString() && newData.val().matches(/^[A-Z]{3,12}-[0-9][0-9]$/)" },
           "klasse":  { ".validate": "newData.isString() && newData.val().length <= 20" },
           "zeit":    { ".validate": "newData.isNumber()" },
           "wert":    { ".validate": "newData.isString() && newData.val().length <= 30000" },

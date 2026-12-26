@@ -142,11 +142,31 @@ function eintraege() {
   return Object.entries(daten).map(([id, e]) => { let w = {}; try { w = JSON.parse(e.wert || "{}"); } catch (x) { }
     return { id, kuerzel: e.kuerzel || "?", klasse: e.klasse || "", zeit: e.zeit || 0, stand: e.stand || "", w }; });
 }
+/* Eine Person kann mehrere Spielstände haben: die eigene Geschichte, Hausaufgaben, ein zweites Gerät. Das Dashboard fasst alle mit demselben Kürzel zusammen. */
+const gewicht = e => (e.w.ha ? 0 : 1000) + Object.keys(e.w.karten || {}).length + 10 * Object.values(e.w.erg || {}).filter(x => x && x.fertig).length;
+function personen() {
+  const nach = new Map(); eintraege().forEach(e => { const k = e.kuerzel.toUpperCase(); nach.set(k, (nach.get(k) || []).concat(e)); });
+  return [...nach.values()].map(l => {
+    l.sort((a, b) => gewicht(b) - gewicht(a) || b.zeit - a.zeit);
+    const h = l[0], w = Object.assign({}, h.w, { karten: {}, erg: {}, mini: {}, spielzeit: 0 }), hausaufgaben = {};
+    for (const e of l) {
+      for (const id in (e.w.karten || {})) { const f = e.w.karten[id]; w.karten[id] = w.karten[id] ? w.karten[id].map((x, i) => x === -1 ? f[i] : x) : f.slice(); }
+      for (const n in (e.w.erg || {})) { const x = e.w.erg[n]; if (x && (!w.erg[n] || (!w.erg[n].fertig && x.fertig))) w.erg[n] = Object.assign({ ha: !!e.w.ha }, x); }
+      for (const id in (e.w.mini || {})) { const m = e.w.mini[id]; if (!w.mini[id] || m[0] > w.mini[id][0]) w.mini[id] = m; }
+      w.spielzeit += e.w.spielzeit || 0;
+      if (e.w.ha) hausaufgaben[e.w.ha] = hausaufgaben[e.w.ha] || !!((e.w.erg || {})[e.w.ha] || {}).fertig;
+    }
+    const neu = l.slice().sort((a, b) => b.zeit - a.zeit);
+    return { id: h.id, kuerzel: h.kuerzel, klasse: (neu.find(e => e.klasse) || h).klasse, zeit: neu[0].zeit, w, hausaufgaben, staende: l };
+  });
+}
+const haText = e => Object.keys(e.hausaufgaben).map(n => `K${n} ${e.hausaufgaben[n] ? "✓" : "angefangen"}`).join(", ");
+const karmaText = w => (w.karma === undefined ? "–" : (w.karma > 0 ? "+" : "") + w.karma) + (w.weg === "taeter" ? " · Täterweg" : "");
 function kartenStat(w, nr) {
   const ids = Object.keys(META.karten).filter(k => !nr || META.karten[k].kapitel === nr);
   const r = { gefunden: 0, total: ids.length, s: { 1: [0, 0], 2: [0, 0], 3: [0, 0] } };
   for (const id of ids) { const f = (w.karten || {})[id]; if (!f) continue; r.gefunden++;
-    META.karten[id].stufen.forEach((st, i) => { r.s[st][1]++; if (f[i] === 1) r.s[st][0]++; }); }
+    META.karten[id].stufen.forEach((st, i) => { if (f[i] === -1 || f[i] === undefined) return; r.s[st][1]++; if (f[i] === 1) r.s[st][0]++; }); }
   return r;
 }
 const prozent = (a, b) => b ? Math.round(100 * a / b) : null;
@@ -154,7 +174,7 @@ function relativ(t) { if (!t) return "–"; const m = Math.round((Date.now() - t
 const FIG = { grete: "Grete", karl: "Karl" }, IK = { "Noch nicht": "😟", "Teilweise": "😐", "Ja, sicher": "🙂" };
 
 function zeichnen() {
-  const alle = eintraege();
+  const alle = personen();
   const klassen = [...new Set(alle.map(e => e.klasse).filter(Boolean))].sort();
   const fk = $("#filterKlasse"), wahl = fk.value;
   fk.replaceChildren(el("option", { value: "" }, "Alle Klassen"), ...klassen.map(k => el("option", { value: k }, k))); fk.value = klassen.includes(wahl) ? wahl : "";
@@ -174,11 +194,11 @@ function zeichnen() {
     const letzt = Object.keys(e.w.erg || {}).map(Number).filter(n => e.w.erg[n].fertig).sort((a, b) => b - a)[0];
     return { e, k, fk: fk2, letzt }; });
   const S = sortierung;
-  const schluessel = { kuerzel: z => z.e.kuerzel.toLowerCase(), klasse: z => z.e.klasse, kapitel: z => (z.e.w.kapitel || 0) * 1000 + z.fk, karten: z => z.k.gefunden, stufe: z => prozent(z.k.s[3][0], z.k.s[3][1]) ?? -1, zeit: z => z.e.zeit, spielzeit: z => z.e.w.spielzeit || 0 };
+  const schluessel = { kuerzel: z => z.e.kuerzel.toLowerCase(), klasse: z => z.e.klasse, kapitel: z => (z.e.w.kapitel || 0) * 1000 + z.fk, karten: z => z.k.gefunden, stufe: z => prozent(z.k.s[3][0], z.k.s[3][1]) ?? -1, zeit: z => z.e.zeit, spielzeit: z => z.e.w.spielzeit || 0, karma: z => z.e.w.karma || 0 };
   zeilen.sort((a, b) => { const x = schluessel[S.feld](a), y = schluessel[S.feld](b); return (x > y ? 1 : x < y ? -1 : 0) * (S.ab ? -1 : 1); });
   const kopf = (t, f) => el("th", { onclick: () => { sortierung = { feld: f, ab: S.feld === f ? !S.ab : true }; zeichnen(); } }, t + (S.feld === f ? (S.ab ? " ▼" : " ▲") : ""));
   $("#tabelle").replaceChildren(
-    el("thead", {}, el("tr", {}, kopf("Kürzel", "kuerzel"), kopf("Klasse", "klasse"), el("th", {}, "Figur"), kopf("Kapitel · Ort", "kapitel"), kopf("Karten", "karten"), kopf("1. Versuch (Stufe 1 · 2 · 3)", "stufe"), el("th", {}, "Letzter Abschluss"), el("th", {}, "Ich kann"), kopf("Spielzeit", "spielzeit"), kopf("Zuletzt", "zeit"))),
+    el("thead", {}, el("tr", {}, kopf("Kürzel", "kuerzel"), kopf("Klasse", "klasse"), el("th", {}, "Figur"), kopf("Kapitel · Ort", "kapitel"), kopf("Karten", "karten"), kopf("1. Versuch (Stufe 1 · 2 · 3)", "stufe"), el("th", {}, "Letzter Abschluss"), el("th", {}, "Ich kann"), el("th", {}, "Hausaufgaben"), kopf("Karma", "karma"), kopf("Spielzeit", "spielzeit"), kopf("Zuletzt", "zeit"))),
     el("tbody", {}, zeilen.length ? zeilen.map(z => { const w = z.e.w, er = z.letzt ? w.erg[z.letzt] : null, alt = Date.now() - z.e.zeit > 7 * 24 * 3600 * 1000;
       return el("tr", { class: "zeile", onclick: () => detail(z.e) },
         el("td", {}, el("b", {}, z.e.kuerzel)), el("td", {}, z.e.klasse || el("span", { class: "grau" }, "–")), el("td", {}, FIG[w.figur] || "?"),
@@ -187,9 +207,10 @@ function zeichnen() {
         el("td", {}, el("span", { class: "stufen" }, [1, 2, 3].map(s => el("span", { class: "s" + s, title: `Stufe ${s}: ${z.k.s[s][0]} von ${z.k.s[s][1]}` }, z.k.s[s][1] ? prozent(...z.k.s[s]) + "%" : "–")))),
         el("td", {}, er ? `K${z.letzt}: Quiz ${er.q ? er.q[0] + "/" + er.q[1] : "–"}, Folge ${er.u ? er.u[0] + "/" + er.u[1] : "–"}` : el("span", { class: "grau" }, "–")),
         el("td", { style: "font-size:20px" }, er && er.ik ? er.ik.map(t => IK[t] || "·").join(" ") : el("span", { class: "grau" }, "–")),
+        el("td", {}, haText(z.e) || el("span", { class: "grau" }, "–")), el("td", {}, karmaText(w)),
         el("td", {}, (w.spielzeit || 0) + " Min."),
         el("td", { class: alt ? "alt" : "" }, relativ(z.e.zeit)));
-    }) : el("tr", {}, el("td", { colspan: "10", class: "grau" }, "Noch keine Spielstände. Sobald die Lernenden mit Kürzel spielen, erscheinen sie hier."))));
+    }) : el("tr", {}, el("td", { colspan: "12", class: "grau" }, "Noch keine Spielstände. Sobald die Lernenden mit Kürzel spielen, erscheinen sie hier."))));
   // Eigene Antworten (Reflexion) nach Kapitel
   const rfSel = $("#rfKapitel");
   if (!rfSel.options.length) { META.kapitel.forEach(k => rfSel.append(el("option", { value: k.nr }, `Kapitel ${k.nr}: ${k.titel}`))); rfSel.onchange = () => zeichnen(); }
@@ -215,9 +236,9 @@ function zeichnen() {
 
 function detail(e) {
   const w = e.w, innen = $("#panelInnen");
-  const kapTeile = META.kapitel.filter(k => k.nr <= (w.kapitel || 1)).map(k => {
+  const kapTeile = META.kapitel.filter(k => k.nr <= (w.kapitel || 1) || (w.erg || {})[k.nr] || Object.keys(w.karten || {}).some(id => META.karten[id] && META.karten[id].kapitel === k.nr)).map(k => {
     const ids = Object.keys(META.karten).filter(id => META.karten[id].kapitel === k.nr), er = (w.erg || {})[k.nr];
-    return el("div", {}, el("h3", {}, `Kapitel ${k.nr} · ${k.titel}`),
+    return el("div", {}, el("h3", {}, `Kapitel ${k.nr} · ${k.titel}${er && er.ha ? " (als Hausaufgabe)" : ""}`),
       er && er.fertig ? el("p", {}, `Abschluss: Reihenfolge ${er.r ? er.r.join("/") : "–"} · Ursache und Folge ${er.u ? er.u.join("/") : "–"} · Quiz ${er.q ? er.q.join("/") : "–"} (jeweils erster Versuch)${er.v ? ". Runden, bis alles richtig war: " + er.v.join(" / ") : ""}${er.b ? ". Karma-Punkte: " + er.b[0] + " (Karma " + er.b[1] + ")" : ""}`) : el("p", { class: "grau" }, "Kapitel noch nicht abgeschlossen."),
       er && er.ik ? el("ul", {}, (k.ichKann || []).map((t, i) => el("li", {}, `${IK[er.ik[i]] || ""} ${t} – ${er.ik[i] || "–"}`))) : null,
       er && er.rf ? el("p", {}, el("b", {}, "Eigene Antwort: "), el("i", {}, (k.reflexion || "") + " "), "«" + er.rf + "»") : null,
@@ -225,26 +246,32 @@ function detail(e) {
       el("div", { class: "kartenraster" }, ids.map(id => { const f = (w.karten || {})[id];
         return el("div", {}, el("b", {}, META.karten[id].titel), el("div", { style: "margin-top:4px" }, f ? f.map((x, i) => el("span", { class: "marke m" + (x === 1 ? 1 : x === 2 ? 2 : x === 0 ? 0 : "x"), title: "Stufe " + META.karten[id].stufen[i] }, x === 1 ? "✓" : x === 2 ? "2." : x === 0 ? "✗" : "–")) : el("span", { class: "grau" }, "noch nicht gefunden"))); })));
   });
-  const code = el("textarea", { rows: "3", readonly: "" }); code.value = e.stand || "";
+  /* Entscheidungen, Code und Löschen gehören zum einzelnen Spielstand */
+  const standBlock = (s, i) => { const v = s.w, code = el("textarea", { rows: "2", readonly: "" }); code.value = s.stand || "";
+    return el("div", { class: "standblock", style: "border-top:1px solid #d8cfbd;padding-top:8px;margin-top:14px" },
+      el("h3", { style: "margin:0" }, v.ha ? `Hausaufgabe Kapitel ${v.ha}` : e.staende.length > 1 ? `Eigene Geschichte${i ? " (weiterer Spielstand)" : ""}` : "Eigene Geschichte"),
+      el("div", { class: "grau" }, `${FIG[v.figur] || "?"} · Kapitel ${v.kapitel || "?"} · Karma ${karmaText(v)} · zuletzt ${relativ(s.zeit)}`),
+      el("p", { style: "margin:8px 0 2px;font-weight:600" }, "Entscheidungen im Spiel"), (v.entscheidungen || []).length ? el("ol", { style: "font-size:15px;margin-top:0" }, v.entscheidungen.map(t => el("li", {}, t))) : el("p", { class: "grau", style: "margin:0" }, "Noch keine."),
+      el("p", { style: "margin:8px 0 2px;font-weight:600" }, "Spielstand-Code"), code,
+      el("div", { style: "display:flex;gap:10px;margin-top:6px;flex-wrap:wrap" },
+        el("button", { onclick: async () => { code.select(); try { await navigator.clipboard.writeText(code.value); } catch (x) { } } }, "Code kopieren"),
+        el("button", { class: "loeschen", onclick: async () => { if (!confirmLoeschen(e, s)) return; const a = await fetch(url("eingaben/" + s.id), { method: "DELETE" }); if (a.ok) { delete daten[s.id]; $("#panel").classList.add("verborgen"); zeichnen(); } } }, "Diesen Spielstand löschen"))); };
   innen.replaceChildren(
     el("div", { style: "display:flex;gap:10px;align-items:start" }, el("div", { style: "flex:1" }, el("h2", {}, e.kuerzel), el("div", { class: "grau" }, `${e.klasse ? "Klasse " + e.klasse + " · " : ""}spielt ${FIG[w.figur] || "?"} · Kapitel ${w.kapitel || "?"} · ${w.szene || ""} ${w.datum ? "(" + w.datum + ")" : ""}`),
-      el("div", { class: "grau" }, `${w.weg === "taeter" ? "Täterweg · " : ""}${w.ha ? "Hausaufgabe Kapitel " + w.ha + " · " : ""}Karma ${w.karma === undefined ? "–" : (w.karma > 0 ? "+" : "") + w.karma} · Spielzeit ${w.spielzeit || 0} Min. · zuletzt ${relativ(e.zeit)}`)),
+      el("div", { class: "grau" }, `Karma ${karmaText(w)} · ${haText(e) ? "Hausaufgaben: " + haText(e) + " · " : ""}Spielzeit ${w.spielzeit || 0} Min. · zuletzt ${relativ(e.zeit)}`)),
       el("button", { onclick: () => $("#panel").classList.add("verborgen") }, "Schliessen ✕")),
     el("p", {}, el("span", { class: "marke m1" }, "✓"), "richtig beim 1. Versuch ", el("span", { class: "marke m2" }, "2."), "beim 2. Versuch ", el("span", { class: "marke m0" }, "✗"), "falsch ", el("span", { class: "marke mx" }, "–"), "offen"),
     ...kapTeile,
-    el("h3", {}, "Entscheidungen im Spiel"), (w.entscheidungen || []).length ? el("ol", { style: "font-size:15px" }, w.entscheidungen.map(t => el("li", {}, t))) : el("p", { class: "grau" }, "–"),
-    el("h3", {}, "Spielstand-Code"), el("p", { class: "grau", style: "margin-top:0" }, "Bei einem Gerätewechsel: Code kopieren und der Schülerin oder dem Schüler geben (Titelbild › Code eingeben)."), code,
-    el("div", { style: "display:flex;gap:10px;margin-top:10px;flex-wrap:wrap" },
-      el("button", { onclick: async () => { code.select(); try { await navigator.clipboard.writeText(code.value); } catch (x) { } } }, "Code kopieren"),
-      el("button", { onclick: async () => { if (!confirmLoeschen(e)) return; const a = await fetch(url("eingaben/" + e.id), { method: "DELETE" }); if (a.ok) { delete daten[e.id]; $("#panel").classList.add("verborgen"); zeichnen(); } } }, "Eintrag löschen")));
+    el("h2", { style: "margin-bottom:0" }, "Spielstände"), el("p", { class: "grau", style: "margin:2px 0 0" }, "Bei einem Gerätewechsel: Code kopieren und der Schülerin oder dem Schüler geben (Titelbild › Code eingeben)."),
+    ...e.staende.map(standBlock));
   $("#panel").classList.remove("verborgen");
 }
-function confirmLoeschen(e) { return window.confirm(`Den Eintrag von ${e.kuerzel} endgültig löschen? Der Spielstand auf dem Gerät bleibt erhalten.`); }
+function confirmLoeschen(e, s) { return window.confirm(`${s.w.ha ? "Die Hausaufgabe Kapitel " + s.w.ha : "Den Spielstand"} von ${e.kuerzel} endgültig löschen? Der Spielstand auf dem Gerät bleibt erhalten.`); }
 
 function csv() {
-  const zeilen = [["Kürzel", "Klasse", "Figur", "Kapitel", "Ort", "Karten gefunden", "Stufe 1 %", "Stufe 2 %", "Stufe 3 %", "Spielzeit Min.", "Zuletzt"].concat(META.kapitel.map(k => `K${k.nr} Quiz`), META.kapitel.map(k => `K${k.nr} Ich kann`), META.kapitel.map(k => `K${k.nr} Eigene Antwort`), META.kapitel.flatMap(k => (k.minispiele || []).map(m => `K${k.nr} ${m.titel}`)))];
-  eintraege().forEach(e => { const k = kartenStat(e.w);
-    zeilen.push([e.kuerzel, e.klasse, FIG[e.w.figur] || "", e.w.kapitel || "", e.w.szene || "", `${k.gefunden}/${k.total}`, prozent(...k.s[1]) ?? "", prozent(...k.s[2]) ?? "", prozent(...k.s[3]) ?? "", e.w.spielzeit || 0, new Date(e.zeit).toLocaleString("de-CH")]
+  const zeilen = [["Kürzel", "Klasse", "Figur", "Kapitel", "Ort", "Karten gefunden", "Stufe 1 %", "Stufe 2 %", "Stufe 3 %", "Spielzeit Min.", "Zuletzt", "Hausaufgaben", "Karma", "Täterweg", "Entscheidungen"].concat(META.kapitel.map(k => `K${k.nr} Quiz`), META.kapitel.map(k => `K${k.nr} Ich kann`), META.kapitel.map(k => `K${k.nr} Eigene Antwort`), META.kapitel.flatMap(k => (k.minispiele || []).map(m => `K${k.nr} ${m.titel}`)))];
+  personen().forEach(e => { const k = kartenStat(e.w);
+    zeilen.push([e.kuerzel, e.klasse, FIG[e.w.figur] || "", e.w.kapitel || "", e.w.szene || "", `${k.gefunden}/${k.total}`, prozent(...k.s[1]) ?? "", prozent(...k.s[2]) ?? "", prozent(...k.s[3]) ?? "", e.w.spielzeit || 0, new Date(e.zeit).toLocaleString("de-CH"), haText(e), e.w.karma ?? "", e.staende.some(s => s.w.weg === "taeter") ? "ja" : "nein", e.staende.map(s => (s.w.ha ? `[Hausaufgabe K${s.w.ha}] ` : "") + (s.w.entscheidungen || []).join(" | ")).join(" || ")]
       .concat(META.kapitel.map(kk => { const r = (e.w.erg || {})[kk.nr]; return r && r.q ? r.q.join("/") : ""; }), META.kapitel.map(kk => { const r = (e.w.erg || {})[kk.nr]; return r && r.ik ? r.ik.join(" | ") : ""; }), META.kapitel.map(kk => { const r = (e.w.erg || {})[kk.nr]; return r && r.rf ? r.rf : ""; }), META.kapitel.flatMap(kk => (kk.minispiele || []).map(m => { const x = (e.w.mini || {})[m.id]; return x ? (x[1] ? x[0] + "/" + x[1] : "gespielt") : ""; })))); });
   const text = "\ufeff" + zeilen.map(z => z.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
   const a = el("a", { href: URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })), download: "zwischen-den-kriegen_klasse_" + new Date().toISOString().slice(0, 10) + ".csv" }); document.body.append(a); a.click(); a.remove();
