@@ -2,7 +2,7 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Zwischen den Kriegen – Kapitel 1</title>
 <style>
@@ -16,6 +16,7 @@
 html,body{margin:0;height:100%;background:#050506;color:var(--papier);overflow:hidden;
   font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;touch-action:manipulation;
   -webkit-user-select:none;user-select:none}
+body{position:fixed;inset:0}
 #huelle{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#000}
 #leinwand{position:absolute;left:0;top:0;width:1280px;height:720px;display:block;cursor:pointer}
 .verborgen{display:none !important}
@@ -199,6 +200,7 @@ button[disabled]{opacity:.45;cursor:default}
 
 @media print{
   html,body{overflow:visible;background:#fff;height:auto}
+  body{position:static}
   #huelle{position:static;transform:none !important;width:auto;height:auto;background:#fff}
   #leinwand,#hud,#auftrag,#steuer,#dialog,#blende,.nicht-drucken,button{display:none !important}
   .ueber{position:static;background:#fff;padding:0}
@@ -13737,10 +13739,12 @@ function karmaNeuesKapitel(k, dabei) { const h = Math.trunc((k || 0) / 2); retur
 /* Wird das Bild auf einem langsamen Gerät ruckelig, sinkt zuerst die Körnung, dann die Auflösung */
 const Takt = { n: 0, sum: 0, stufe: 0 };
 const huelle = $("#huelle"), cv = $("#leinwand"); let G = cv.getContext("2d"); let QC = 1;
+// Breite/Höhe der Seite, nicht innerWidth: auf Tablets blähte die 1280 px breite Bühne innerWidth auf und das Bild wurde rechts abgeschnitten
+const bildB = () => document.documentElement.clientWidth || window.innerWidth, bildH = () => document.documentElement.clientHeight || window.innerHeight;
 function anpassen() {
-  const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+  const s = Math.min(bildB() / W, bildH() / H);
   huelle.classList.toggle("klein", s < 0.92 && s >= 0.68); huelle.classList.toggle("winzig", s < 0.68);
-  huelle.style.transform = `translate(${(window.innerWidth - W * s) / 2}px, ${(window.innerHeight - H * s) / 2}px) scale(${s})`;
+  huelle.style.transform = `translate(${(bildB() - W * s) / 2}px, ${(bildH() - H * s) / 2}px) scale(${s})`;
   const q = klemme(s * (window.devicePixelRatio || 1), 1, [2, 2, 1.5, 1][Takt.stufe]);
   if (Math.abs(q - QC) > 0.05 || cv.width !== Math.round(W * q)) { QC = q; cv.width = Math.round(W * q); cv.height = Math.round(H * q); G = cv.getContext("2d"); }
 }
@@ -13749,7 +13753,7 @@ window.addEventListener("resize", anpassen);
    Vorher nur Pixeldichte, höchstens 1.5: Auf grossen Bildschirmen wurden die Kulissen hochgezogen und wirkten unscharf.
    Tablets/Handys höchstens 1.75 (Canvas-Speicher in Safari). */
 function zielQualitaet() {
-  const s = Math.min(window.innerWidth / W, window.innerHeight / H), dpr = window.devicePixelRatio || 1;
+  const s = Math.min(bildB() / W, bildH() / H), dpr = window.devicePixelRatio || 1;
   const mobil = /iPad|iPhone|iPod|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
   return klemme(Math.ceil(s * dpr * 4) / 4, 1, mobil ? 1.75 : 2);
 }
