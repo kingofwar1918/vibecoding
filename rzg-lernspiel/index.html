@@ -148,15 +148,15 @@ button[disabled]{opacity:.45;cursor:default}
 .titelknoepfe{display:flex;flex-direction:column;gap:12px;margin-top:38px;min-width:360px}
 .titelknoepfe button{font-size:22px;padding:14px 22px}
 .klein{font-size:15px;color:#9e9581}
-.wahlreihe{display:flex;gap:34px;margin-top:22px}
+.wahlreihe{display:flex;gap:34px;margin-top:14px}
 .figkarte{width:330px;background:rgba(20,18,16,.9);border:2px solid #4a4339;border-radius:14px;padding:16px;cursor:pointer}
 .figkarte.an{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,164,92,.35)}
-.figkarte canvas{width:296px;height:300px;border-radius:10px;background:#15130f}
-.figkarte h3{font:700 28px Georgia,serif;margin:10px 0 4px}
+.figkarte canvas{display:block;margin:0 auto;width:247px;height:250px;border-radius:10px;background:#15130f}
+.figkarte h3{font:700 26px Georgia,serif;margin:8px 0 2px}
 .figkarte p{font-size:17px;line-height:1.4;color:#cfc5ae;margin:0}
 .wahlreihe.knapp canvas{height:200px!important;width:auto!important;margin:0 auto;display:block}.wahlreihe.knapp + .eingabe{margin-top:12px}
 .kuerzelblock{margin-top:10px;font-size:19px}.kuerzelzeile{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.kuerzelzeile input{font:inherit;font-size:20px;padding:9px 14px;border-radius:10px;border:1px solid #6b5d4b;background:#f3ead6;color:#16130f}.kuerzelfeld{width:220px;text-transform:uppercase;letter-spacing:.04em}.kuerzelfeld::placeholder,.klassenfeld::placeholder{text-transform:none;letter-spacing:0}.klassenfeld{width:120px}.kuerzelmeldung{min-height:24px;margin-top:6px;font-size:18px;font-weight:600;color:#a32a1c}.schirm .kuerzelmeldung{color:#ffb9a6;text-align:center}
-.eingabe{margin-top:22px;display:flex;gap:12px;align-items:center;font-size:19px}
+.eingabe{margin-top:14px;display:flex;gap:12px;align-items:center;font-size:19px}
 .eingabe input{font:inherit;font-size:20px;padding:10px 14px;border-radius:10px;border:1px solid #6b5d4b;background:#f3ead6;color:#16130f;width:300px}
 
 /* Listen (Tasche, Album, Menue) */
@@ -5386,7 +5386,7 @@ Object.assign(DATEN.szenen, {
       { id:"ruth", x:860, y:654, dir:1, skripte:[ {wenn:"!k6_ruth_hof_fertig", skript:"k6_ruth_hof"}, {skript:"k6_ruth_hof2"} ] },
       { id:"vater", x:1478, y:640, dir:-1, pose:"sitzen", skripte:[ {wenn:"!k6_vater_hof", skript:"k6_vater_hof"}, {skript:"k6_vater_hof2"} ] }
     ],
-    dinge: [ { id:"aushang", x:404, y:429, w:110, h:90, name:"Aushang", skript:"k6_aushang" } ],
+    dinge: [ { id:"aushang", x:416, y:483, w:110, h:90, name:"Aushang", skript:"k6_aushang" } ],
     ausgaenge: [
       { id:"zurwohnung", x:150, y:420, w:120, h:280, name:"Zur Wohnung", ziel:"k6_wohnung", zielX:1320, zielDir:-1,
         sperre:{ wenn:"!k6_vater_hof|!k6_ruth_hof_fertig", skript:"k6_hof_noch" } }
@@ -10171,6 +10171,7 @@ function fassade(g, x, w, oben, unten, o) {
     for (let i = 0; i < anz; i++) {
       const fx = start + i * abst, fy = y0 + 18;
       if (fy < oben - fh) continue;
+      if (s === 0 && o.ohne && o.ohne.includes(i)) continue;   // Wandfläche statt Fenster (Erdgeschoss)
       const licht = r() < (o.licht || 0);
       fenster(g, fx, fy, fw, fh, { licht, schmuck: o.schmuck && s < n - 1, giebel: o.schmuck && s === n - 2 && i % 2 === 0, rahmen: o.rahmen || tonHex(farbe, 0.16), figur: licht && r() < 0.3, glas: o.glas, vorhang: r() < 0.85 });
       if (licht && o.lichter) o.lichter.push({ x: fx + fw / 2, y: fy + fh / 2, r: 70, c: "#ffb85c", a: 0.55, f: 0.05 });
@@ -10545,36 +10546,37 @@ KULISSEN.wohnung = function (B, zeit, variante) {
 };
 
 /* ---------- Hinterhof ---------- */
-KULISSEN.hof = function (B, zeit) {
+KULISSEN.hof = function (B, zeit, opt) {
   const lichter = [], rauch = [], r = zufall(23);
   const [f, gf] = leinwand(B * 0.5 + W, H);
   himmel(gf, 0, B * 0.5 + W, H, "#5f666e", "#90959a", { wolken: 0.45 });
   const [c, g] = leinwand(B, H);
   // Hinterhaus
-  fassade(g, -10, B + 20, -120, 600, { r, farbe: "#7a7265", stockwerke: 5, stockHoehe: 118, fensterB: 40, fensterH: 70, fensterAbstand: 104, licht: 0.22, lichter, rauch, flecken: 10, glas: "#30353c", rahmen: "#8e877a" });
+  fassade(g, -10, B + 20, -120, 600, { r, farbe: "#7a7265", stockwerke: 4, stockHoehe: 168, fensterB: 66, fensterH: 112, fensterAbstand: 138, ohne: (opt && opt.ohne) || [], licht: 0.24, lichter, rauch, flecken: 10, glas: "#30353c", rahmen: "#8e877a" });
   // Fallrohre mit Rostspuren
-  const hw = B + 20, hanz = Math.max(1, Math.floor((hw - 30) / 104)), hstart = -10 + (hw - hanz * 104) / 2 + 32;
-  const luecke = soll => { const k = Math.round((soll - hstart - 72) / 104); return hstart + 72 + k * 104; };   // Rohr zwischen zwei Fensterachsen
+  // Masse: Stockwerk 168, Fenster 66 x 112, Tür 88 x 156 (Fenster k steht bei x = hstart + k * 138, unterste Reihe y = 450)
+  const hw = B + 20, hanz = Math.max(1, Math.floor((hw - 30) / 138)), hstart = -10 + (hw - hanz * 138) / 2 + 36;
+  const luecke = soll => { const k = Math.round((soll - hstart - 102) / 138); return hstart + 102 + k * 138; };   // Rohr zwischen zwei Fensterachsen
   for (const px of [luecke(470), luecke(1240)]) { const pg = g.createLinearGradient(px - 7, 0, px + 7, 0); pg.addColorStop(0, "#2c2f31"); pg.addColorStop(0.4, "#6d7275"); pg.addColorStop(1, "#25282a"); g.fillStyle = pg; g.fillRect(px - 6, -10, 12, 600);
-    for (let yy = 40; yy < 600; yy += 118) { g.fillStyle = "#1f2224"; g.fillRect(px - 9, yy, 18, 5); }
+    for (let yy = 90; yy < 600; yy += 168) { g.fillStyle = "#1f2224"; g.fillRect(px - 9, yy, 18, 5); }
     flaeche(g, TEX.streifen, px - 26, 0, 52, 600, { a: 0.6, modus: "multiply", sy: 2 });
     g.save(); g.globalCompositeOperation = "multiply"; const rg = g.createLinearGradient(0, 0, 0, 600); rg.addColorStop(0, "rgba(140,90,60,0)"); rg.addColorStop(1, "rgba(140,90,60,.5)"); g.fillStyle = rg; g.fillRect(px - 14, 0, 28, 600); g.restore();
     g.fillStyle = pg; g.beginPath(); g.moveTo(px - 6, 586); g.quadraticCurveTo(px - 6, 598, px + 10, 600); g.lineTo(px + 10, 592); g.quadraticCurveTo(px + 6, 592, px + 6, 586); g.fill(); }
   // Kellerfenster mit Gitter
-  for (const kx of [300, 700, 1000, 1500]) { g.fillStyle = "#121314"; g.fillRect(kx, 566, 60, 26); kante(g, kx - 4, 562, 68, 34, 0.12, 0.4, 3);
-    g.strokeStyle = "rgba(60,60,58,.9)"; g.lineWidth = 2; g.beginPath(); for (let k = 8; k < 60; k += 10) { g.moveTo(kx + k, 566); g.lineTo(kx + k, 592); } g.stroke(); }
+  for (const kx of [252, 666, 942, 1494]) { g.fillStyle = "#121314"; g.fillRect(kx, 578, 54, 18); kante(g, kx - 4, 574, 62, 26, 0.12, 0.4, 3);
+    g.strokeStyle = "rgba(60,60,58,.9)"; g.lineWidth = 2; g.beginPath(); for (let k = 7; k < 54; k += 9) { g.moveTo(kx + k, 578); g.lineTo(kx + k, 596); } g.stroke(); }
   // Hintertuer mit Treppe
-  g.fillStyle = "#8a8172"; g.fillRect(84, 376, 142, 224); flaeche(g, TEX.putz, 84, 376, 142, 224, { a: 0.35, modus: "overlay" }); kante(g, 84, 376, 142, 224, 0.18, 0.3, 2);
-  g.fillStyle = "#2d2219"; g.fillRect(96, 388, 118, 212); flaeche(g, TEX.holz, 96, 388, 118, 212, { a: 0.5, modus: "multiply", sy: 3 });
-  for (const [py, ph] of [[400, 84], [498, 90]]) for (const pxx of [106, 158]) { g.fillStyle = "#3a2c21"; g.fillRect(pxx, py, 46, ph); kante(g, pxx, py, 46, ph, 0.08, 0.45, 2); }
-  g.fillStyle = "#c9a45c"; g.beginPath(); g.arc(196, 492, 3, 0, TAU); g.fill();
-  verlauf(g, 96, 388, 118, 20, "unten", 0.5);
-  for (let k = 0; k < 2; k++) { g.fillStyle = k ? "#6a655c" : "#5c5850"; g.fillRect(86 - k * 8, 596 + k * 8, 138 + k * 16, 8); g.fillStyle = "rgba(255,250,235,.15)"; g.fillRect(86 - k * 8, 596 + k * 8, 138 + k * 16, 1); }
+  g.fillStyle = "#8a8172"; g.fillRect(98, 434, 114, 166); flaeche(g, TEX.putz, 98, 434, 114, 166, { a: 0.35, modus: "overlay" }); kante(g, 98, 434, 114, 166, 0.18, 0.3, 2);
+  g.fillStyle = "#2d2219"; g.fillRect(111, 444, 88, 156); flaeche(g, TEX.holz, 111, 444, 88, 156, { a: 0.5, modus: "multiply", sy: 3 });
+  for (const [py, ph] of [[453, 60], [524, 66]]) for (const pxx of [118, 158]) { g.fillStyle = "#3a2c21"; g.fillRect(pxx, py, 34, ph); kante(g, pxx, py, 34, ph, 0.08, 0.45, 2); }
+  g.fillStyle = "#c9a45c"; g.beginPath(); g.arc(188, 519, 2.6, 0, TAU); g.fill();
+  verlauf(g, 111, 444, 88, 16, "unten", 0.5);
+  for (let k = 0; k < 2; k++) { g.fillStyle = k ? "#6a655c" : "#5c5850"; g.fillRect(100 - k * 7, 596 + k * 8, 110 + k * 14, 8); g.fillStyle = "rgba(255,250,235,.15)"; g.fillRect(100 - k * 7, 596 + k * 8, 110 + k * 14, 1); }
   // Durchfahrt zur Strasse
-  g.fillStyle = "#8a8172"; g.beginPath(); g.moveTo(1568, 600); g.lineTo(1568, 426); g.quadraticCurveTo(1660, 340, 1752, 426); g.lineTo(1752, 600); g.closePath(); g.fill();
-  g.fillStyle = "#0f0e10"; g.beginPath(); g.moveTo(1585, 600); g.lineTo(1585, 432); g.quadraticCurveTo(1660, 360, 1735, 432); g.lineTo(1735, 600); g.closePath(); g.fill();
-  const dg = g.createLinearGradient(0, 440, 0, 600); dg.addColorStop(0, "rgba(150,155,160,.0)"); dg.addColorStop(1, "rgba(170,175,180,.55)"); g.fillStyle = dg; g.fillRect(1600, 450, 120, 150);
-  g.fillStyle = "rgba(190,195,200,.35)"; g.fillRect(1626, 470, 68, 130);
+  g.fillStyle = "#8a8172"; g.beginPath(); g.moveTo(1568, 600); g.lineTo(1568, 472); g.quadraticCurveTo(1660, 392, 1752, 472); g.lineTo(1752, 600); g.closePath(); g.fill();
+  g.fillStyle = "#0f0e10"; g.beginPath(); g.moveTo(1583, 600); g.lineTo(1583, 478); g.quadraticCurveTo(1660, 410, 1737, 478); g.lineTo(1737, 600); g.closePath(); g.fill();
+  const dg = g.createLinearGradient(0, 470, 0, 600); dg.addColorStop(0, "rgba(150,155,160,.0)"); dg.addColorStop(1, "rgba(170,175,180,.55)"); g.fillStyle = dg; g.fillRect(1600, 474, 120, 126);
+  g.fillStyle = "rgba(190,195,200,.35)"; g.fillRect(1626, 488, 68, 112);
   lichter.push({ x: 1660, y: 520, r: 160, c: "#c9ccd0", a: 0.6, f: 0 });
   // Pflaster
   g.fillStyle = "#181716"; g.fillRect(0, 600, B, 120);
@@ -10614,7 +10616,7 @@ KULISSEN.hof = function (B, zeit) {
   g.fillStyle = "#5a4630"; g.fillRect(1450, 556, 60, 46); flaeche(g, TEX.holz, 1450, 556, 60, 46, { a: 0.6, modus: "multiply", sy: 0.6 });
   for (let k = 0; k < 3; k++) { g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(1450, 570 + k * 15, 60, 1.2); } kante(g, 1450, 556, 60, 46, 0.18, 0.45, 2);
   g.strokeStyle = "rgba(40,30,20,.7)"; g.lineWidth = 3; g.beginPath(); g.moveTo(1452, 560); g.lineTo(1508, 598); g.stroke();
-  return { haupt: c, fern: f, lichter, rauch, tint: "#b3b8bc", dunkel: 0.36, waesche: true };
+  return { haupt: c, fern: f, lichter, rauch, tint: "#b3b8bc", dunkel: 0.36, waesche: true, fensterX: Array.from({ length: hanz }, (_, k) => hstart + k * 138), fensterY: [-54, 114, 282, 450] };
 };
 
 /* ---------- Ackerstrasse ---------- */
@@ -10983,8 +10985,8 @@ KULISSEN.k2_hof = function (B, zeit, variante) {
   } else {
     // Novemberabend: Durchfahrt dunkel, dahinter eine Gaslaterne der Strasse
     k.lichter = k.lichter.filter(l => !(l.x === 1660 && l.y === 520));
-    g.fillStyle = "#0b0a0d"; g.beginPath(); g.moveTo(1585, 600); g.lineTo(1585, 432); g.quadraticCurveTo(1660, 360, 1735, 432); g.lineTo(1735, 600); g.closePath(); g.fill();
-    const dg = g.createRadialGradient(1690, 520, 4, 1690, 520, 70); dg.addColorStop(0, "rgba(255,200,120,.55)"); dg.addColorStop(1, "rgba(255,200,120,0)"); g.fillStyle = dg; g.fillRect(1600, 440, 130, 160);
+    g.fillStyle = "#0b0a0d"; g.beginPath(); g.moveTo(1583, 600); g.lineTo(1583, 478); g.quadraticCurveTo(1660, 410, 1737, 478); g.lineTo(1737, 600); g.closePath(); g.fill();
+    const dg = g.createRadialGradient(1690, 520, 4, 1690, 520, 70); dg.addColorStop(0, "rgba(255,200,120,.55)"); dg.addColorStop(1, "rgba(255,200,120,0)"); g.fillStyle = dg; g.fillRect(1600, 474, 130, 126);
     k.lichter.push({ x: 1690, y: 520, r: 120, c: "#ffb85c", a: 0.4, f: 0.04 });
     // Wandlampe ueber der Teppichstange: hier stehen die Nachbarn
     g.fillStyle = "#1d1f22"; g.fillRect(940, 392, 26, 4); g.fillRect(950, 380, 6, 14);
@@ -12118,18 +12120,13 @@ KULISSEN.k4_tanz = function (B, zeit) {
 KULISSEN.k4_hof = function (B, zeit) {
   const k = KULISSEN.hof(B, zeit);
   const g = k.haupt.getContext("2d"), r = zufall(434);
-  // einige erleuchtete Fenster (Fensterraster der Fassade: Abstand 104, Höhe 70)
-  const fensterX = [];
-  for (let x = 40; x < B - 40; x += 104) fensterX.push(x);
-  for (let i = 0; i < 9; i++) {
-    const fx = fensterX[Math.floor(r() * fensterX.length)] + 22, fy = 60 + Math.floor(r() * 4) * 118;
-    k.lichter.push({ x: fx + 20, y: fy + 35, r: 90, c: "#ffc46a", a: 0.7, f: 0.02 });
-  }
+  // einige erleuchtete Fenster
+  for (let i = 0; i < 8; i++) { const fx = k.fensterX[Math.floor(r() * k.fensterX.length)], fy = k.fensterY[1 + Math.floor(r() * 2)]; k.lichter.push({ x: fx + 33, y: fy + 56, r: 110, c: "#ffc46a", a: 0.7, f: 0.02 }); }
   // Mond über dem Dach (in der fernen Ebene)
   if (k.fern) { const gf = k.fern.getContext("2d"); gf.fillStyle = "#e8e4d4"; gf.beginPath(); gf.arc(380, 70, 18, 0, TAU); gf.fill(); }
   // Hoflampe über der Tür
-  g.fillStyle = "#2a2b2c"; g.fillRect(150, 350, 20, 6); g.fillStyle = "#fff1c0"; g.beginPath(); g.arc(160, 362, 7, 0, TAU); g.fill();
-  k.lichter.push({ x: 160, y: 362, r: 220, c: "#ffd08a", a: 0.9, f: 0.02 });
+  g.fillStyle = "#2a2b2c"; g.fillRect(146, 406, 18, 6); g.fillStyle = "#fff1c0"; g.beginPath(); g.arc(155, 417, 6, 0, TAU); g.fill();
+  k.lichter.push({ x: 155, y: 417, r: 200, c: "#ffd08a", a: 0.9, f: 0.02 });
   k.lichter.forEach(l => { if (l.c === "#c9ccd0") l.a = 0.15; });
   k.lichter.push({ x: 880, y: 300, r: 380, c: "#ffc46a", a: 0.75, f: 0.02 });
   k.waesche = false; k.tint = "#959bb2"; k.dunkel = 0.56; k.rauch = [];
@@ -12452,11 +12449,11 @@ KULISSEN.k5_hof = function (B, zeit, variante) {
   const k = KULISSEN.hof(B, zeit);
   const g = k.haupt.getContext("2d"), r = zufall(63);
   // überklebte Plakate an der Mauer neben dem Tor
-  k5_plakat(g, 1430, 470, 64, 80, { r, papier: "#b6352a", zeilen: [{ t: "KPD", y: 0.3, b: 1, s: 18, c: "#f4e9d2" }], riss: true, grund: "#5b564d", dreh: 0.03 });
-  k5_plakat(g, 1500, 476, 58, 74, { r, papier: "#d9ccae", kopfFarbe: "#3b2a20", kopfH: 26, zeilen: [{ t: "NSDAP", y: 0.18, b: 1, s: 12, c: "#e9d9b8" }, { t: "Wählt!", y: 0.62, b: 1, s: 12, c: "#5a1d16" }], dreh: -0.04 });
-  k5_plakat(g, 150, 480, 60, 76, { r, kopfFarbe: "#a32a22", kopfH: 24, zeilen: [{ t: "SPD", y: 0.17, b: 1, s: 14, c: "#f2ead8" }], pfeile: "#a32a22", dreh: 0.02 });
+  k5_plakat(g, 1420, 470, 64, 80, { r, papier: "#b6352a", zeilen: [{ t: "KPD", y: 0.3, b: 1, s: 18, c: "#f4e9d2" }], riss: true, grund: "#5b564d", dreh: 0.03 });
+  k5_plakat(g, 1285, 434, 58, 74, { r, papier: "#d9ccae", kopfFarbe: "#3b2a20", kopfH: 26, zeilen: [{ t: "NSDAP", y: 0.18, b: 1, s: 12, c: "#e9d9b8" }, { t: "Wählt!", y: 0.62, b: 1, s: 12, c: "#5a1d16" }], dreh: -0.04 });
+  k5_plakat(g, 318, 470, 60, 76, { r, kopfFarbe: "#a32a22", kopfH: 24, zeilen: [{ t: "SPD", y: 0.17, b: 1, s: 14, c: "#f2ead8" }], pfeile: "#a32a22", dreh: 0.02 });
   // Abendlicht: mehr Fenster hell
-  for (let i = 0; i < 12; i++) { const wx = 120 + r() * (B - 240), wy = 80 + Math.floor(r() * 4) * 118; k.lichter.push({ x: wx, y: wy, r: 40, c: "#ffb85c", a: 0.18, f: 0.03 }); }
+  for (let i = 0; i < 12; i++) { const wx = k.fensterX[Math.floor(r() * k.fensterX.length)] + 33, wy = k.fensterY[Math.floor(r() * 4)] + 56; k.lichter.push({ x: wx, y: wy, r: 62, c: "#ffb85c", a: 0.18, f: 0.03 }); }
   k.tint = "#a9a6b4"; k.dunkel = 0.5;
   return k;
 };
@@ -12788,10 +12785,10 @@ KULISSEN.k6_strasse = function (B, zeit) {
 
 /* ---------- Hinterhof im Mai 1933: Aushang des Blockwarts ---------- */
 KULISSEN.k6_hof = function (B, zeit) {
-  const k = KULISSEN.hof(B, zeit);
+  const k = KULISSEN.hof(B, zeit, { ohne: [2] });   // an dieser Stelle hängt der Aushang
   const g = k.haupt.getContext("2d"); g.setTransform(Q, 0, 0, Q, 0, 0);
-  g.fillStyle = "#3a2b1f"; g.fillRect(352, 386, 104, 86); flaeche(g, TEX.holz, 352, 386, 104, 86, { a: 0.5, modus: "multiply" }); kante(g, 352, 386, 104, 86, 0.15, 0.45, 2);
-  k6_blatt(g, 358, 392, 92, 74, [{ t: "Bekanntmachung", s: 9 }, { t: "Blockwart", s: 8, b: false }, { t: "dieses Hauses:", s: 8, b: false }, { t: "H. Bauer, 3. Stock", s: 8 }, { t: "Meldungen an ihn!", s: 7, b: false }]);
+  g.fillStyle = "#3a2b1f"; g.fillRect(364, 440, 104, 86); flaeche(g, TEX.holz, 364, 440, 104, 86, { a: 0.5, modus: "multiply" }); kante(g, 364, 440, 104, 86, 0.15, 0.45, 2);
+  k6_blatt(g, 370, 446, 92, 74, [{ t: "Bekanntmachung", s: 9 }, { t: "Blockwart", s: 8, b: false }, { t: "dieses Hauses:", s: 8, b: false }, { t: "H. Bauer, 3. Stock", s: 8 }, { t: "Meldungen an ihn!", s: 7, b: false }]);
   k.dunkel = 0.26; k.tint = "#c6c3ba";
   return k;
 };
@@ -13299,8 +13296,8 @@ KULISSEN.k8_hof = function (B, zeit, variante) {
   const basis = KULISSEN.hof(B, zeit);
   const g = basis.haupt.getContext("2d");
   // Pfeil zum Luftschutzraum über dem Kellerfenster
-  g.fillStyle = "rgba(236,232,220,.85)"; g.font = "bold 20px Arial"; g.fillText("LSR", 296, 540); g.fillRect(346, 534, 30, 5);
-  g.beginPath(); g.moveTo(376, 528); g.lineTo(390, 536); g.lineTo(376, 545); g.closePath(); g.fill();
+  g.fillStyle = "rgba(236,232,220,.85)"; g.font = "bold 20px Arial"; g.fillText("LSR", 322, 530); g.fillRect(322, 545, 24, 5);
+  g.beginPath(); g.moveTo(322, 539); g.lineTo(308, 547); g.lineTo(322, 556); g.closePath(); g.fill();
   // Sandkiste, Löscheimer und Feuerpatsche
   g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(1080, 606, 70, 6, 0, 0, TAU); g.fill();
   g.fillStyle = "#5a4630"; g.fillRect(1020, 560, 90, 42); flaeche(g, TEX.holz, 1020, 560, 90, 42, { a: 0.6, modus: "multiply", sy: 0.6 }); kante(g, 1020, 560, 90, 42, 0.2, 0.45, 2);
@@ -13490,6 +13487,37 @@ function el(tag, at = {}, ...kinder) {
   return k;
 }
 function mischen(l) { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+/* Reihenfolge der Antworten: zufällig, aber ohne erkennbares Muster.
+   Nie zweimal hintereinander dieselbe Verteilung, kein richtig-falsch-richtig-falsch, keine lange Folge gleicher Plätze. */
+const Reihen = { plaetze: [], muster: "" };
+function antwortReihe(liste, istRichtig) {
+  let b = mischen(liste);
+  for (let v = 0; v < 60; v++, b = mischen(liste)) {
+    const m = b.map(o => istRichtig(o) ? "1" : "0").join(""), n = (m.match(/1/g) || []).length;
+    if (n > 1) { if (m === Reihen.muster || (m.length > 3 && !/00|11/.test(m))) continue; Reihen.muster = m; return b; }
+    const p = m.indexOf("1"), l = Reihen.plaetze, a1 = l[l.length - 1], a2 = l[l.length - 2], a3 = l[l.length - 3];
+    if (p === a1 && Math.random() < 0.5) continue;
+    if (p === a1 && p === a2) continue;
+    if (p === a2 && a1 === a3 && a1 !== undefined) continue;                                   // hin und her
+    if (a2 !== undefined && a3 !== undefined && p - a1 === a1 - a2 && a1 - a2 === a2 - a3) continue;   // Treppe
+    l.push(p); if (l.length > 8) l.shift(); return b;
+  }
+  return b;
+}
+/* Aussagen zum Einordnen: nicht im Wechsel und nicht in Blöcken */
+function aussagenReihe(liste, gruppe) {
+  let b = mischen(liste);
+  for (let v = 0; v < 80; v++, b = mischen(liste)) { const g = b.map(gruppe), arten = new Set(g).size, gleich = g.filter((x, i) => i && x === g[i - 1]).length;
+    if (liste.length < 4 || arten === 1) return b;
+    if (arten === 2 ? gleich >= 1 && gleich < liste.length - 2 : g.some((x, i) => i && x < g[i - 1])) return b; }
+  return b;
+}
+/* Gesprächsantworten: für jede Spielerin und jeden Spieler anders gemischt, im selben Spiel aber immer gleich */
+function gespraechsReihe(optionen) {
+  let h = 2166136261; for (const c of optionen.map(o => o.t).join("|") + (S.start || "") + S.figur) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  const zahl = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return (h >>> 0) / 4294967296; }; zahl(); zahl();
+  const a = optionen.map((o, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(zahl() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a;
+}
 const klemme = (v, a, b) => Math.max(a, Math.min(b, v));
 const warte = ms => new Promise(r => setTimeout(r, ms));
 function csvHerunterladen(name, zeilen) {
@@ -14034,12 +14062,13 @@ function waehle(optionen) {
     $("#portrait").style.display = "block"; portraet("ich");
     $("#sprecher").textContent = fig().name + " (du)"; $("#zeile").className = "erzaehler"; $("#zeile").textContent = "Was sagst du?";
     $("#weiterhinweis").style.visibility = "hidden";
-    $("#vorlesenBtn").onclick = (e) => { e.stopPropagation(); Stimme.sprich("Was sagst du? " + optionen.map((o, i) => o.sperre ? "" : (i + 1) + ": " + o.t).filter(Boolean).join(". "), stimmArt("ich")); };
+    $("#vorlesenBtn").onclick = (e) => { e.stopPropagation(); Stimme.sprich("Was sagst du? " + gespraechsReihe(optionen).map((j, i) => optionen[j].sperre ? "" : (i + 1) + ": " + optionen[j].t).filter(Boolean).join(". "), stimmArt("ich")); };
     const w = $("#wahl"); w.replaceChildren();
     w.classList.toggle("eng", optionen.length > 3);
-    optionen.forEach((o, i) => w.append(o.sperre ? el("button", { class: "gesperrt", disabled: "", title: o.sperre }, "🔒  " + o.t, el("small", {}, o.sperre))
-      : el("button", { onclick: (e) => { e.stopPropagation(); tippen = null; w.replaceChildren(); Stimme.stopp(); res(i); } }, (i + 1) + "  " + o.t)));
-    tippen = null; R.wahlOffen = (i) => { if (i < optionen.length && !optionen[i].sperre) w.children[i].click(); };
+    const reihe = gespraechsReihe(optionen);
+    reihe.forEach((i, platz) => { const o = optionen[i]; w.append(o.sperre ? el("button", { class: "gesperrt", disabled: "", title: o.sperre }, "🔒  " + o.t, el("small", {}, o.sperre))
+      : el("button", { onclick: (e) => { e.stopPropagation(); tippen = null; w.replaceChildren(); Stimme.stopp(); res(i); } }, (platz + 1) + "  " + o.t)); });
+    tippen = null; R.wahlOffen = (i) => { if (i < optionen.length && !optionen[reihe[i]].sperre) w.children[i].click(); };
   });
 }
 window.__tippen = () => tippen;
@@ -14108,7 +14137,7 @@ function karteZeigen(id, wertung) {
         u.remove(); Stimme.stopp(); hud(); speichern(); res();
       };
       let versuche = 0;
-      const kn = mischen(q.a.map((t, i) => ({ t, i }))).map(o => el("button", { "data-i": o.i }, o.t));
+      const kn = antwortReihe(q.a.map((t, i) => ({ t, i })), o => o.i === q.r).map(o => el("button", { "data-i": o.i }, o.t));
       const loesen = (richtigErster, letzteWahl) => {
         kn.forEach(b => { b.disabled = true; if (+b.dataset.i === q.r) b.classList.add("richtig"); });
         if (!nurAnsehen && !erg.fragen[fi]) erg.fragen[fi] = { ok: richtigErster, versuche: versuche, antwort: q.a[letzteWahl] };
@@ -18157,7 +18186,7 @@ function figurwahl() {
     const c = el("canvas", { width: 592, height: 600 });
     const g = c.getContext("2d"); const L = DATEN.aussehen[id];
     const bg = g.createRadialGradient(296, 220, 30, 296, 300, 420); bg.addColorStop(0, "#3b342c"); bg.addColorStop(1, "#110f0d"); g.fillStyle = bg; g.fillRect(0, 0, 592, 600);
-    zeichneFigur(g, L, 296, 570, { sk: 3.3, dir: 1, ohneSchatten: false, t: 0 });
+    zeichneFigur(g, L, 296, 566, { sk: 2.72, dir: 1, ohneSchatten: false, t: 0 });
     texturFlaeche(g, TEX.rauschen, 0, 0, 592, 600, 0.08, "overlay");
     const k = el("div", { class: "figkarte" + (id === wahl ? " an" : ""), onclick: () => { wahl = id; document.querySelectorAll(".figkarte").forEach(x => x.classList.toggle("an", x.dataset.id === id)); } },
       c, el("h3", {}, DATEN.figuren[id].name), el("p", {}, DATEN.figuren[id].text));
@@ -18512,7 +18541,7 @@ function quizZeigen(res) {
     const n = offen[i], q = A.quiz[n]; const rueck = el("div", { class: "rueck verborgen" });
     const letzte = i === offen.length - 1;
     const weiter = el("button", { class: "haupt verborgen" }, "Weiter ▸");
-    const kn = mischen(q.a.map((t, k) => ({ t, k }))).map(o => el("button", { "data-k": o.k, onclick: () => {
+    const kn = antwortReihe(q.a.map((t, k) => ({ t, k })), o => o.k === q.r).map(o => el("button", { "data-k": o.k, onclick: () => {
       kn.forEach(x => { x.disabled = true; const k = +x.dataset.k; if (k === q.r) x.classList.add("richtig"); else if (k === o.k) x.classList.add("falsch"); });
       const ok = o.k === q.r; if (runde === 1) { if (ok) punkte++; antworten.push({ f: q.f, a: q.a[o.k], ok }); }
       if (!ok) nochmals.push(n);
