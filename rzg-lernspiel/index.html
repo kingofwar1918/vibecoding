@@ -5510,7 +5510,7 @@ Object.assign(DATEN.skripte, {
     { s:"lotte", t:"{name}, komm! Ich will den Zug bis zum Ende sehen." },
     { t:"Ihr bleibt bis spät in die Nacht. Lotte ist begeistert. Du bist still." },
     { auftrag:null },
-    { zeitsprung:{ titel:"Dienstag, 28. Februar 1933", text:"Vier Wochen später. In der Nacht hat der Reichstag gebrannt. Am Morgen fährst du mit der Strassenbahn hin." } },
+    { zeitsprung:{ titel:"Dienstag, 28. Februar 1933", text:"Vier Wochen später. In der Nacht hat der Reichstag gebrannt. Am Abend fährst du mit der Strassenbahn hin." } },
     { szene:"k6_reichstag", x:220, dir:1, zeit:"k6_28feb" }
   ],
   k6_bauer_tor: [
@@ -5559,7 +5559,7 @@ Object.assign(DATEN.skripte, {
     { s:"k6_polizist", t:"Weitergehen! Hier gibt es nichts zu sehen!" },
     { id:"k6_polizist", wahl:[
       { t:"Wer hat das Feuer gelegt?", dann:[ { s:"k6_polizist", t:"Die Kommunisten. Steht doch in der Zeitung." } ] },
-      { t:"Werden Leute verhaftet?", dann:[ { s:"k6_polizist", t:"Heute Nacht mehrere Tausend. Und es werden mehr." } ] }
+      { t:"Werden Leute verhaftet?", dann:[ { s:"k6_polizist", t:"Seit gestern Nacht mehrere Tausend. Und es werden mehr." } ] }
     ]}
   ],
   k6_ruth_warte: [
@@ -5652,7 +5652,7 @@ Object.assign(DATEN.skripte, {
     { s:"bauer", t:"Als Blockwart muss ich wissen, was in meinem Block passiert." },
     { id:"k6_bauer_str", wahl:[
       { t:"Was ist ein Blockwart?", dann:[
-        { s:"bauer", t:"Ich bin für die Partei da. Für 40 Haushalte. Ich kenne jeden." } ] },
+        { s:"bauer", t:"Ich passe für die Partei auf diesen Block auf. Ich kenne jeden." } ] },
       { t:"Dort einzukaufen ist doch nicht verboten.", dann:[
         { s:"bauer", t:"Verboten nicht. Aber man merkt es sich." } ] }
     ]}
@@ -5749,6 +5749,7 @@ Object.assign(DATEN.skripte, {
     { setze:"k6_ruth_hof_fertig" },
     { s:"ruth", t:"Hallo, {name}." },
     { s:"ruth", t:"Dr. Levy darf nicht mehr als Anwalt arbeiten. Weil er Jude ist." },
+    { s:"ruth", t:"Nur wer an der Front war oder schon sehr lange Anwalt ist, darf noch bleiben." },
     { s:"ruth", t:"Ich habe keine Stelle mehr." },
     { wenn:"k6_boykott_gekauft", dann:[ { s:"ruth", t:"Papa redet immer noch davon: Du bist am 1. April in den Laden gekommen." } ],
       sonst:[ { s:"ruth", t:"Am 1. April sind fast alle vorbeigegangen. Auch du." } ] },
@@ -5774,7 +5775,7 @@ Object.assign(DATEN.skripte, {
   /* ---- 10. Mai: Abend in der Wohnung ---- */
   k6_abend_intro: [
     { setze:"k6_mai_abend" },
-    { t:"Am Abend. Das Fenster steht offen." },
+    { t:"Es ist kurz nach Mitternacht. Das Fenster steht offen." },
     { t:"Plötzlich geht die Tür auf. Lotte kommt herein. Ihre Wangen glühen." },
     { auftrag:"Sprich mit Lotte." }
   ],
@@ -5806,7 +5807,7 @@ Object.assign(DATEN.skripte, {
     { s:"vater", t:"Hier müssen wir jetzt aufpassen. Sogar in der eigenen Küche." },
     { t:"Draussen marschiert eine Gruppe SA vorbei. Sie singen laut." },
     { t:"Du ziehst den Vorhang zu." },
-    { t:"Dein Blick fällt auf den Abreisskalender. Heute ist der 10. Mai." },
+    { t:"Dein Blick fällt auf den Abreisskalender. Er zeigt noch den 10. Mai." },
     { s:"vater", t:"Hundert Blätter seit dem 30. Januar. Weisst du noch, was alles passiert ist?" },
     { mini:"k6_domino" }, { setze:"k6_domino" },
     { t:"Vor hundert Tagen war Deutschland noch eine Demokratie. Jetzt ist es eine Diktatur." },
@@ -6000,7 +6001,7 @@ Object.assign(DATEN.karten, {
     nachweis:"Berlin, 10. Mai 1933: Bücherverbrennung auf dem Opernplatz. Foto: Georg Pahl. Bundesarchiv, Bild 102-14597 / CC-BY-SA 3.0. Leicht bearbeitet (Kontrast, Tonung).",
     punkte:[
       "Am Abend des 10. Mai 1933 verbrennen Studenten auf dem Opernplatz in Berlin Bücher.",
-      "Es sind wohl mehr als 20’000 Bücher von über hundert Autorinnen und Autoren.",
+      "Es sind rund 20’000 Bücher von über hundert Autorinnen und Autoren.",
       "Es trifft jüdische, sozialistische und demokratische Schriftsteller. Zum Beispiel Erich Kästner, Bertolt Brecht und Anna Seghers.",
       "Propagandaminister Joseph Goebbels hält eine Rede. Das Radio überträgt das Feuer.",
       "Auch in vielen anderen Universitätsstädten brennen Bücher."
@@ -8176,7 +8177,7 @@ Object.assign(DATEN.zahlbilder, {
     { s: "lotte", t: "{name}, komm. Mir ist kalt." },
     { t: "Ihr bleibt trotzdem bis spät in die Nacht. Du jubelst mit. Lotte wird immer stiller." },
     { auftrag: null },
-    { zeitsprung: { titel: "Dienstag, 28. Februar 1933", text: "Vier Wochen später. In der Nacht hat der Reichstag gebrannt. Am Morgen fährst du mit der Strassenbahn hin." } },
+    { zeitsprung: { titel: "Dienstag, 28. Februar 1933", text: "Vier Wochen später. In der Nacht hat der Reichstag gebrannt. Am Abend fährst du mit der Strassenbahn hin." } },
     { szene: "k6_reichstag", x: 220, dir: 1, zeit: "k6_28feb" }
   ]);
   ganz("k6_bauer_tor", [
@@ -8326,7 +8327,7 @@ Object.assign(DATEN.zahlbilder, {
   ]);
   ganz("k6_abend_intro", [
     { setze: "k6_mai_abend" },
-    { t: "Am Abend. Das Fenster steht offen." },
+    { t: "Es ist kurz nach Mitternacht. Das Fenster steht offen." },
     { t: "Die Tür geht auf. Lotte kommt herein. Sie riecht nach Rauch. Sie setzt sich nicht." },
     { auftrag: "Sprich mit Lotte." }
   ]);
@@ -13688,7 +13689,12 @@ const R = { szene: null, kul: null, cam: 0, t: 0, laeuft: false, busy: false, sc
   spieler: { x: 450, y: FUSS, dir: 1, ph: 0, geht: false, ziel: null, beiAnkunft: null, rennt: false, renntZiel: false },
   shift: false, letzterTipp: 0, tippZeit: 0, tippX: 0, tippY: 0,
   gen: 0, npcs: [], deko: [], tasten: { l: false, r: false }, regen: [], rauchP: [], hover: null, effekt: null, schrankeCD: 0, titel: null };
-function speichern() { S.zuletzt = Date.now(); S.x = Math.round(R.spieler.x); S.dir = R.spieler.dir; Speicher.schreib(DATEN.speicherSchluessel, S); }
+/* Neuladen mitten im Gespräch: Solange ein Skript läuft, merkt sich der Spielstand die Lage davor («vorher»).
+   Beim Weiterspielen beginnt das Gespräch von vorne, statt halb erledigt stehen zu bleiben. Karten und Ergebnisse bleiben. */
+let VORHER = null;
+function lageMerken() { VORHER = JSON.parse(JSON.stringify({ flags: S.flags, inventar: S.inventar, karma: S.karma, muenzen: S.muenzen, auftrag: S.auftrag, entscheidungen: S.entscheidungen, szene: S.szene, zeit: S.zeit, x: Math.round(R.spieler.x), dir: R.spieler.dir })); }
+function standDaten() { delete S.vorher; return VORHER ? Object.assign({}, S, { vorher: VORHER }) : S; }
+function speichern() { S.zuletzt = Date.now(); S.x = Math.round(R.spieler.x); S.dir = R.spieler.dir; Speicher.schreib(DATEN.speicherSchluessel, standDaten()); }
 function fig() { return DATEN.figuren[S.figur]; }
 /* Kapitel */
 function KAP(nr) { const n = nr || (S && S.kapitel) || 1; return DATEN.kapitel.find(k => k.nr === n) || DATEN.kapitel[0]; }
@@ -13844,12 +13850,12 @@ function betreten() {
 async function starte(schritte) {
   if (R.busy || !schritte) return;
   const gen = R.gen;
-  R.busy = true; steuerZeigen(false); R.spieler.ziel = null; R.tasten.l = R.tasten.r = false;
+  lageMerken(); R.busy = true; steuerZeigen(false); R.spieler.ziel = null; R.tasten.l = R.tasten.r = false;
   try { await fuehreAus(schritte); }
   catch (e) { console.error(e); }
   finally {
     if (gen !== R.gen) return;          // Skript wurde abgebrochen (Kapitelstart, Sprung, Titel)
-    R.busy = false; dialogZu(); bildtafel(null); await aufblenden(); if (R.szene && R.laeuft) npcsBauen(); hud(); speichern();
+    R.busy = false; VORHER = null; dialogZu(); bildtafel(null); await aufblenden(); if (R.szene && R.laeuft) npcsBauen(); hud(); speichern();
     if (R.laeuft) steuerZeigen(true);
     if (R.betretenFaellig) betreten();
   }
@@ -13859,7 +13865,7 @@ async function fuehreAus(schritte) {
   for (const s of schritte) { if (gen !== R.gen) return "stopp"; const r = await schritt(s); if (r === "stopp" || gen !== R.gen) return "stopp"; }
 }
 /* Laufendes Skript abbrechen: alte Dialoge laufen ins Leere, nichts davon wirkt weiter */
-function skriptAbbrechen() { R.gen++; R.busy = false; R.betretenFaellig = false; dialogZu(); if (typeof bildtafel === "function") bildtafel(null); }
+function skriptAbbrechen() { R.gen++; R.busy = false; VORHER = null; R.betretenFaellig = false; dialogZu(); if (typeof bildtafel === "function") bildtafel(null); }
 async function schritt(s) {
   if (s.t !== undefined) { await aufblenden(); await sage(s.s || null, tx(s.t), s.m); return; }
   if (s.wahl) {
@@ -17566,7 +17572,7 @@ const Sync = (() => {
 function b64url(bytes) { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
 function vonB64url(t) { const s = atob(t.replace(/-/g, "+").replace(/_/g, "/")); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
 async function standCode(mitName) {
-  const kopie = Object.assign({}, S); if (!mitName) kopie.spieler = "";
+  const kopie = Object.assign({}, standDaten()); if (!mitName) kopie.spieler = "";
   const roh = new TextEncoder().encode(JSON.stringify(kopie));
   if (typeof CompressionStream === "function") {
     try { const st = new Blob([roh]).stream().pipeThrough(new CompressionStream("deflate-raw")); const z = new Uint8Array(await new Response(st).arrayBuffer()); return "ZDK1." + b64url(z); } catch (e) { }
@@ -18214,7 +18220,10 @@ async function weiterspielen(alt) {
   Musik.start(); Musik.setzeAn(S.einst.ton);
   ebene.replaceChildren(); R.titel = null;
   await kuerzelFragen();
+  const vorher = S.vorher; delete S.vorher;
   if (KERG().fertig) { R.laeuft = false; ergebnisZeigen(); return; }
+  if (KERG().teil) { R.laeuft = false; spielUiZeigen(false); Musik.stimmung("thema", {}); [endeZeigen, ursacheFolgeZeigen, quizZeigen, ichKannZeigen, reflexionZeigen][KERG().teil - 1](() => {}); return; }   // mitten im Abschluss: beim gleichen Teil weiter
+  if (vorher) Object.assign(S, vorher);
   R.laeuft = true; spielUiZeigen(true); $("#blende").style.opacity = 1;
   await wechsel(S.szene, S.x, S.dir);
 }
@@ -18394,6 +18403,7 @@ async function springe(sp) {
   const alteFlags = {}; for (const f in S.flags) if (kapVon(f) < S.kapitel && !f.startsWith("weg_")) alteFlags[f] = S.flags[f];
   S = Object.assign(neuerStand(), behalten); Object.assign(S.flags, alteFlags);
   sp.flags.forEach(f => S.flags[f] = true); S.inventar = sp.inv.slice(); S.zeit = sp.zeit; S.muenzen = sp.muenzen || 0;
+  if (KERG().teil && !KERG().fertig) delete KERG().teil;
   ebene.replaceChildren(); R.titel = null; R.laeuft = true; spielUiZeigen(true);
   await wechsel(sp.szene, sp.x, 1, sp.zeit);
 }
@@ -18433,7 +18443,7 @@ function zieleZeigen() {
 /* --- Abschluss eines Kapitels --- */
 function endeZeigen() {
   return new Promise(res => {
-    R.laeuft = false; spielUiZeigen(false); S.auftrag = ""; Musik.stimmung("thema", {});
+    R.laeuft = false; spielUiZeigen(false); S.auftrag = ""; Musik.stimmung("thema", {}); KERG().teil = 1; speichern();
     const A = KAP().abschluss; let reihe = mischen(A.reihenfolge.ereignisse.map((e, i) => ({ ...e, i })));
     for (let v = 0; v < 30 && reihe.filter((e, k) => e.i === k).length > 1; v++) reihe = mischen(reihe);
     let u;
@@ -18466,7 +18476,7 @@ function endeZeigen() {
   });
 }
 function ursacheFolgeZeigen(res) {
-  const A = KAP().abschluss.ursacheFolge; let u;
+  const A = KAP().abschluss.ursacheFolge; let u; KERG().teil = 2; speichern();
   const folgen = mischen(A.paare.map(p => p.f));
   const auswahl = A.paare.map(() => el("select", { class: "wahlfeld" }, el("option", { value: "" }, "– Folge wählen –"), folgen.map(f => el("option", { value: f }, f))));
   const zeilen = A.paare.map((p, i) => el("div", { class: "sortzeile uf" }, el("span", { class: "tx" }, p.u), el("span", { class: "pfeil" }, "➜"), auswahl[i]));
@@ -18496,7 +18506,7 @@ function ursacheFolgeZeigen(res) {
 function kartenKnopf() { return el("button", { onclick: () => albumZeigen() }, "🗂 Wissenskarten nachlesen"); }
 /* Falsch beantwortete Fragen kommen am Schluss nochmals, bis alle richtig sind. Gezählt wird der erste Versuch. */
 function quizZeigen(res) {
-  const A = KAP().abschluss; let runde = 1, punkte = 0, offen = A.quiz.map((q, n) => n), i = 0, nochmals = []; const antworten = []; let u;
+  KERG().teil = 3; speichern(); const A = KAP().abschluss; let runde = 1, punkte = 0, offen = A.quiz.map((q, n) => n), i = 0, nochmals = []; const antworten = []; let u;
   const inhalt = el("div"); const b = el("div", { class: "blatt ende" }, el("div", { class: "jahr", style: "font:700 15px system-ui;letter-spacing:.18em;color:#7a2a22" }, `ABSCHLUSS · TEIL 3 VON ${abschlussTeile()}`), el("h2", {}, "Abschlussquiz"), inhalt); u = ueberlagerung(b);
   const zeige = () => {
     const n = offen[i], q = A.quiz[n]; const rueck = el("div", { class: "rueck verborgen" });
@@ -18521,7 +18531,7 @@ function quizZeigen(res) {
   zeige();
 }
 function ichKannZeigen(res) {
-  const A = KAP().abschluss; let u; const wahl = A.ichKann.map(() => null);
+  KERG().teil = 4; speichern(); const A = KAP().abschluss; let u; const wahl = A.ichKann.map(() => null);
   const STUFE = ["Noch nicht", "Teilweise", "Ja, sicher"], ICON = ["😟", "😐", "🙂"];
   const fertig = el("button", { class: "haupt", disabled: "" }, A.reflexion ? "Weiter ▸" : "Zum Ergebnis ▸");
   const zeilen = A.ichKann.map((t, i) => {
@@ -18543,13 +18553,13 @@ async function abschlussFertig(res) {
 }
 /* Teil 5: eigene Antwort. Die Lehrperson sieht sie im Ergebnis, im CSV und im Dashboard. */
 function reflexionZeigen(res) {
-  const A = KAP().abschluss, R5 = A.reflexion; let u; const alt = (KERG().reflexion || {}).text || "";
+  KERG().teil = 5; speichern(); const A = KAP().abschluss, R5 = A.reflexion; let u; const alt = (KERG().reflexion || {}).text || KERG().entwurf || "";
   const feld = el("textarea", { class: "reflexion-feld", maxlength: "800", placeholder: "Schreib hier. Zwei bis vier Sätze genügen." }); feld.value = alt;
   const zaehler = el("span", { class: "grau", style: "font-size:16px" });
   const fertig = el("button", { class: "haupt" }, "Zum Ergebnis ▸");
   const minimum = R5.min || 40;
   const pruefe = () => { const n = feld.value.trim().length; zaehler.textContent = n < minimum ? `Noch ${minimum - n} Zeichen` : "✓ Gut. Du kannst noch mehr schreiben."; fertig.disabled = n < minimum; };
-  feld.addEventListener("input", pruefe); pruefe();
+  feld.addEventListener("input", () => { pruefe(); KERG().entwurf = feld.value.slice(0, 800); clearTimeout(pruefe.t); pruefe.t = setTimeout(speichern, 300); }); pruefe();   // Entwurf übersteht ein Neuladen
   const chips = (R5.satzanfaenge || []).map(t => el("button", { class: "chip", onclick: () => { const v = feld.value; feld.value = (v && !/\s$/.test(v) ? v + " " : v) + t + " "; feld.focus(); pruefe(); } }, t + " …"));
   fertig.onclick = () => { S.kapitelErg[S.kapitel] = Object.assign(KERG(), { reflexion: { frage: R5.frage, text: feld.value.trim().slice(0, 800) } }); speichern(); u.remove(); abschlussFertig(res); };
   const b = el("div", { class: "blatt ende reflexion" }, el("div", { class: "jahr", style: "font:700 15px system-ui;letter-spacing:.18em;color:#7a2a22" }, `ABSCHLUSS · TEIL 5 VON 5`),
