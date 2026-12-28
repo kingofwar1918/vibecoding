@@ -382,7 +382,7 @@ const DATEN = {
   speicherSchluessel: "zdk_spielstand_v1",
   /* Online: Ergebnisse an die Lehrperson senden (Firebase Realtime Database, Stufe 2 mit Lehrerkonto).
      Leer = nur auf dem Gerät. Werte aus der Firebase-Konsole eintragen, siehe EINRICHTUNG_Firebase.md */
-  online: { datenbank: "", apiKey: "", projekt: "zdk", dashboard: "lehrer.html" },
+  online: { datenbank: "https://zwischen-den-kriegen-default-rtdb.europe-west1.firebasedatabase.app", apiKey: "AIzaSyCR7GboysrVikJVWd2Rr0tTBlwTnr43hdc", projekt: "regular", dashboard: "lehrer.html" },
   /* Datumszeile im Spiel */
   zeiten: { "7nov": "Donnerstag, 7. November 1918", "9nov": "Samstag, 9. November 1918", "11nov": "Montag, 11. November 1918", "10dez": "Dienstag, 10. Dezember 1918", "weihnachten": "Weihnachten 1918" },
   kapitel: [],
@@ -14445,6 +14445,7 @@ DATEN.rueckblick = [
 /* ==========================================================================
    Extended · allgemeine Angaben (nach allen Kapiteln)
    ========================================================================== */
+DATEN.online.projekt = "extended";   // gleicher Zugang, eigener Bereich in der Datenbank
 Object.assign(DATEN, { speicherSchluessel: "zdk_spielstand_sek_v2", ausgabe: "Extended", reiheTitel: "Extended · Acht Kapitel" });
 /* Zusatzantworten aus dem Karma-Teil an die Extended anpassen */
 { const suche = (l, f) => { for (const x of l || []) { if (x.wahl) for (const w of x.wahl) { if (f(w)) return w; const r = suche(w.dann, f); if (r) return r; } for (const k of ["dann", "sonst"]) { const r = suche(x[k], f); if (r) return r; } } return null; };
@@ -23041,7 +23042,7 @@ MINI.k6_domino = {
 /* ==========================================================================
    12. ONLINE: Ergebnisse an die Lehrperson senden (Firebase Realtime Database)
    Stufe 2 (Skill firebase-github-pages): Lernende schreiben nur ihren eigenen
-   Eintrag unter zdk/eingaben/<Kennung des Spielstands>, lesen kann nur die Lehrperson
+   Eintrag unter <Fassung>/eingaben/<Kennung des Spielstands>, lesen kann nur die Lehrperson
    mit ihrem Konto (Dashboard lehrer.html). In die Datenbank kommen kein Name,
    nur ein Kürzel, das die Lehrperson vergibt.
    ========================================================================== */
@@ -23055,7 +23056,7 @@ const CONFIG = {
 /* --- Synchronisierungsschicht (REST, ohne SDK) – aus dem Skill firebase-github-pages --- */
 const Sync = (() => {
   let letzterFehler = null;
-  const WARTESCHLANGE = "zdk_syncWarteschlange";
+  const WARTESCHLANGE = "zdk_syncWarteschlange_" + CONFIG.projekt;   // je Fassung getrennt: Beide laufen unter derselben Webadresse
   const ablage = {
     lies(k, std) { return Speicher.lies(k, std); },
     schreib(k, w) { return Speicher.schreib(k, w); }
@@ -23123,7 +23124,8 @@ function zusammenfassung() {
   for (const n in (S.kapitelErg || {})) { const e = S.kapitelErg[n]; if (!e) continue;
     erg[n] = { fertig: !!e.fertig, r: e.reihenfolge ? [e.reihenfolge.punkte, e.reihenfolge.max] : null, u: e.ursache ? [e.ursache.punkte, e.ursache.max] : null,
       q: e.quiz ? [e.quiz.punkte, e.quiz.max] : null, v: e.versuche ? [e.versuche.r || 1, e.versuche.u || 1, e.versuche.q || 1] : null, b: e.bonus ? [e.bonus.punkte, e.bonus.karma] : null, ik: e.ichKann || null, rf: e.reflexion ? e.reflexion.text.slice(0, 1500) : null, am: e.am || null }; }
-  return { v: 1, figur: S.figur, kapitel: S.kapitel, szene: R.szene ? R.szene.name : "", datum: (DATEN.zeiten || {})[S.zeit] || "", karma: S.karma || 0, ha: S.hausaufgabe || 0, weg: S.flags.taeter ? "taeter" : "",
+  const eig = {}; for (const id in S.karten) (S.karten[id].fragen || []).forEach((f, i) => { if (f && f.text) eig[id] = [i, f.text.slice(0, 500)]; });   // eigene Antworten auf den Karten (nur Extended)
+  return { v: 1, eig, figur: S.figur, kapitel: S.kapitel, szene: R.szene ? R.szene.name : "", datum: (DATEN.zeiten || {})[S.zeit] || "", karma: S.karma || 0, ha: S.hausaufgabe || 0, weg: S.flags.taeter ? "taeter" : "",
     karten, erg, mini: Object.fromEntries(Object.entries(S.mini || {}).map(([id, m]) => [id, [m.best, m.max]])), entscheidungen: (S.entscheidungen || []).slice(-80).map(e => e.t), spielzeit: Math.round((S.spielzeit || 0) / 60), gestartet: S.start, aktualisiert: Date.now() };
 }
 
@@ -23161,7 +23163,7 @@ function klasseNorm(t) { return (t || "").toUpperCase().replace(/[^A-Z0-9ÄÖÜ.
 function kuerzelFelder(alt, freiwillig) {
   let gewarnt = false;
   const k = el("input", { type: "text", class: "kuerzelfeld", maxlength: "18", value: (alt && alt.kuerzel) || "", placeholder: "Wort-Zahl", autocomplete: "off", autocapitalize: "characters", spellcheck: "false" });
-  const kl = el("input", { type: "text", class: "klassenfeld", maxlength: "10", value: (alt && alt.klasse) || Speicher.lies("zdk_klasse", "") || "", placeholder: "z.B. KK9", autocomplete: "off" });
+  const kl = el("input", { type: "text", class: "klassenfeld", maxlength: "10", value: (alt && alt.klasse) || Speicher.lies("zdk_klasse", "") || "", placeholder: "z.B. 9a", autocomplete: "off" });
   const meldung = el("div", { class: "kuerzelmeldung", role: "alert" });
   const sag = t => { meldung.textContent = t; };
   k.oninput = () => { gewarnt = false; sag(""); };

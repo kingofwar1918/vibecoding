@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Zwischen den Kriegen – Dashboard für die Lehrperson</title>
+<style>
+:root{--bg:#f3efe6;--papier:#fffdf8;--tinte:#1f1b16;--grau:#6b6256;--linie:#d9d0bf;--rot:#7a2a22;--gruen:#2e6b43;--gelb:#b8862b;--blau:#2c4a6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tinte);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{background:#1d1a17;color:#f2ead8;padding:14px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header h1{font:700 22px Georgia,serif;margin:0}
+header .unter{color:#bfb39b;font-size:14px}
+header .rechts{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+main{max-width:1400px;margin:0 auto;padding:18px 22px 60px}
+button,select,input{font:inherit}
+button{min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid #b8ab92;background:#fff;color:var(--tinte);cursor:pointer}
+button.haupt{background:var(--rot);border-color:var(--rot);color:#fff;font-weight:700}
+button.klein{min-height:30px;padding:2px 10px;font-size:14px}
+input,select{min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid #b8ab92;background:#fff}
+.karte{background:var(--papier);border:1px solid var(--linie);border-radius:14px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.anmeldung{max-width:460px;margin:60px auto}
+.anmeldung label{display:block;margin:12px 0 4px;font-weight:600}
+.anmeldung input{width:100%}
+.meldung{min-height:22px;color:var(--rot);margin-top:10px}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kachel{background:var(--papier);border:1px solid var(--linie);border-radius:14px;padding:12px 14px}
+.kachel b{display:block;font-size:28px;font-family:Georgia,serif}
+.kachel span{color:var(--grau);font-size:14px}
+.werkzeug{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;background:var(--papier)}
+th,td{border-bottom:1px solid var(--linie);padding:8px 8px;text-align:left;vertical-align:middle}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--grau);background:#f7f2e7;position:sticky;top:0;cursor:pointer}
+tr.zeile{cursor:pointer}
+tr.zeile td:first-child{white-space:nowrap}
+tr.zeile:hover{background:#f6efe1}
+.balken{display:inline-block;width:120px;height:10px;border-radius:6px;background:#e7dfcf;overflow:hidden;vertical-align:middle}
+.balken i{display:block;height:100%;background:var(--gruen)}
+.stufen{display:inline-flex;gap:4px}
+.stufen span{min-width:46px;text-align:center;border-radius:8px;padding:1px 6px;font-size:13px;font-weight:700;color:#fff}
+.s1{background:#3d6b4a}.s2{background:#8a6a1f}.s3{background:#7a2a22}
+.grau{color:var(--grau)}
+.alt{color:#9a3a2a;font-weight:600}
+.panel{position:fixed;inset:0;background:rgba(20,16,12,.45);display:flex;justify-content:flex-end;z-index:20}
+.panel .innen{width:min(900px,100%);height:100%;overflow:auto;background:var(--papier);padding:20px 24px;box-shadow:-6px 0 20px rgba(0,0,0,.2)}
+.panel h2{font:700 26px Georgia,serif;margin:0 0 4px}
+.panel h3{margin:18px 0 6px;font:700 19px Georgia,serif}
+.kartenraster{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.kartenraster>div{border:1px solid var(--linie);border-radius:10px;padding:8px 10px;font-size:14px}
+.marke{display:inline-block;min-width:26px;text-align:center;border-radius:6px;padding:0 5px;margin-right:3px;font-weight:700}
+.m1{background:#d8ecdc;color:#22553a}.m2{background:#f2e4c2;color:#7a5a12}.m0{background:#f3d6d1;color:#7a2a22}.mx{background:#ece7dd;color:#8a8070}
+.heat td{text-align:center;font-weight:700;font-size:14px}
+.heat td:first-child{text-align:left;font-weight:400}
+.hinweis{background:#fff6df;border:1px solid #e5cf94;border-radius:12px;padding:12px 14px}
+textarea{width:100%;font:12px monospace;border-radius:8px;border:1px solid #b8ab92;padding:8px}
+.verborgen{display:none!important}
+@media print{header .rechts,.werkzeug,button{display:none!important}.panel{position:static;background:none}.panel .innen{box-shadow:none;width:100%}}
+.rf{white-space:pre-line;padding:8px 12px;margin:0 0 6px;border-left:4px solid #c9a45c;background:#fbf7ee;border-radius:6px;font-size:16px;line-height:1.45}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Zwischen den Kriegen</h1><div class="unter"><b id="fassung"></b> · Dashboard für die Lehrperson</div></div>
+  <div class="rechts">
+    <a id="andere" class="unter" style="color:#f2ead8"></a>
+    <span id="stand" class="unter"></span>
+    <button id="neu" class="verborgen">Aktualisieren</button>
+    <button id="abmelden" class="verborgen">Abmelden</button>
+  </div>
+</header>
+<main>
+  <section id="einrichtung" class="karte hinweis verborgen"></section>
+  <section id="anmeldung" class="karte anmeldung verborgen">
+    <h2 style="font:700 24px Georgia,serif;margin:0 0 6px">Anmelden</h2>
+    <p class="grau" style="margin:0">Mit dem Lehrerkonto aus der Firebase-Konsole. Das Passwort wird nicht gespeichert.</p>
+    <label for="mail">E-Mail</label><input id="mail" type="email" autocomplete="username">
+    <label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password">
+    <div style="margin-top:16px"><button id="login" class="haupt">Anmelden</button></div>
+    <div id="loginMeldung" class="meldung"></div>
+  </section>
+  <section id="uebersicht" class="verborgen">
+    <div id="kacheln" class="kacheln"></div>
+    <div class="werkzeug">
+      <select id="filterKlasse"><option value="">Alle Klassen</option></select>
+      <input id="suche" placeholder="Kürzel suchen" style="width:180px">
+      <button id="csv">CSV exportieren</button>
+      <button id="drucken">Drucken</button>
+      <button id="reset">Zurücksetzen …</button>
+      <span class="grau" style="font-size:14px">Tippe auf eine Zeile für die Einzelheiten.</span>
+    </div>
+    <div class="karte" style="padding:0;overflow:auto"><table id="tabelle"></table></div>
+    <div class="karte"><h3 style="margin-top:0;font:700 19px Georgia,serif">Welche Fragen waren schwierig?</h3>
+      <p class="grau" style="margin-top:0;font-size:14px">Anteil richtig beim ersten Versuch, über alle Lernenden, die die Karte gefunden haben.</p>
+      <div style="overflow:auto"><table id="heat" class="heat"></table></div></div>
+    <div class="karte"><h3 style="margin-top:0;font:700 19px Georgia,serif">Eigene Antworten am Kapitelende</h3>
+      <p class="grau" style="margin-top:0;font-size:14px">Die Reflexion (Abschluss Teil 5) aller Lernenden, nach Kapitel. Gut für die Besprechung in der Klasse.</p>
+      <select id="rfKapitel"></select>
+      <div id="reflexionen" style="margin-top:10px"></div></div>
+    <div class="karte"><h3 style="margin-top:0;font:700 19px Georgia,serif">Minispiele</h3>
+      <div style="overflow:auto"><table id="miniTab" class="heat"></table></div></div>
+  </section>
+</main>
+<div id="panel" class="panel verborgen"><div class="innen" id="panelInnen"></div></div>
+<script>
+"use strict";
+/* Werte aus der Firebase-Konsole (werden beim Bauen aus DATEN.online gesetzt) */
+const CONFIG = {"datenbank": "https://zwischen-den-kriegen-default-rtdb.europe-west1.firebasedatabase.app", "apiKey": "AIzaSyCR7GboysrVikJVWd2Rr0tTBlwTnr43hdc", "projekt": "extended"};
+/* Kapitel, Karten und Texte aus dem Spiel (beim Bauen erzeugt) */
+const META = {"fassung": "Extended", "kapitel": [{"nr": 1, "titel": "November 1918", "ichKann": ["Ich kann erklären, warum das Kaiserreich im November 1918 zusammenbrach.", "Ich kann zwei Fassungen derselben Rede vergleichen und sagen, was sicher ist.", "Ich kann zeigen, wie aus einem halben Zitat eine gefährliche Lüge werden kann.", "Ich kann den November 1918 in Berlin und in der Schweiz vergleichen."], "minispiele": [{"id": "k1_marken", "titel": "Eine Woche mit Marken"}, {"id": "k1_front", "titel": "Wo steht die Front?"}], "reflexion": "Was brachte das Kaiserreich im November 1918 vor allem zu Fall?"}, {"nr": 2, "titel": "1919: Der Vertrag", "ichKann": ["Ich kann erklären, was sich 1919 für die Frauen änderte und was nicht.", "Ich kann den Versailler Vertrag einordnen und Artikel 231 genau lesen.", "Ich kann die Dolchstosslegende mit Hindenburgs eigenen Worten widerlegen.", "Ich kann beurteilen, wie stark die junge Republik war."], "minispiele": [{"id": "k2_karte", "titel": "Die neue Landkarte"}, {"id": "k2_messen", "titel": "Messen mit dem Massstab"}], "reflexion": "Wie gut waren die Chancen der Republik Ende 1919?"}, {"nr": 3, "titel": "1923: Das Geld ist nichts mehr wert", "ichKann": ["Ich kann erklären, wie Krieg, Ruhrkampf und Notenpresse zur Hyperinflation führten.", "Ich kann zeigen, wie die Inflation den Alltag auf den Kopf stellte.", "Ich kann beurteilen, wer verlor, wer gewann und warum.", "Ich kann erklären, wie Hetzer und Putschisten die Not ausnutzten."], "minispiele": [{"id": "k3_lohn", "titel": "Lohn am Mittag"}], "reflexion": "Wer oder was trägt am meisten Verantwortung für die Katastrophe von 1923?"}, {"nr": 4, "titel": "1928: Goldene Zwanziger?", "ichKann": ["Ich kann zeigen, was in den «Goldenen Zwanzigern» neu und aufregend war.", "Ich kann erklären, warum der Aufschwung von amerikanischen Krediten abhing.", "Ich kann beurteilen, für wen die Zwanziger golden waren und für wen nicht.", "Ich kann aus Zahlen und Quellen Schlüsse ziehen, ohne mehr hineinzulesen, als darin steht."], "minispiele": [{"id": "k4_takt", "titel": "Im Takt"}], "reflexion": "Haben die «Goldenen Zwanziger» ihren Namen verdient?"}, {"nr": 5, "titel": "1929–1932: Die Krise", "ichKann": ["Ich kann erklären, wie die Krise von New York in eine Berliner Küche kam.", "Ich kann zeigen, wie der Reichstag ab 1930 an Macht verlor.", "Ich kann Gründe für den Aufstieg der NSDAP nennen und gewichten.", "Ich kann bei Fotos und Texten prüfen, was sie zeigen und was nicht."], "minispiele": [{"id": "k5_kurve", "titel": "Die Kurve"}], "reflexion": "Was erklärt am besten, warum die NSDAP bis 1932 so stark wurde?"}, {"nr": 6, "titel": "1933: Die Macht", "ichKann": ["Ich kann erklären, wer Hitler 1933 die Macht übertrug und warum.", "Ich kann zeigen, wie die NSDAP mit Gesetzen, Gewalt und Täuschung die Demokratie beseitigte.", "Ich kann bei einer Quelle fragen, wer zu wem spricht und mit welcher Absicht.", "Ich kann beurteilen, welche Rolle Anpassen und Wegschauen spielten."], "minispiele": [{"id": "k6_domino", "titel": "Domino 1933"}], "reflexion": "Was war 1933 entscheidend dafür, dass die Demokratie in hundert Tagen zerstört werden konnte?"}, {"nr": 7, "titel": "1935–1938: Ausgrenzung und Novemberpogrom", "ichKann": ["Ich kann zeigen, wie aus kleinen Schritten der Ausgrenzung offene Gewalt wurde.", "Ich kann mit einer Quelle belegen, dass das Novemberpogrom gesteuert war.", "Ich kann die Rolle der Schweiz und anderer Staaten beurteilen.", "Ich kann abwägen, welche Spielräume einzelne Menschen hatten."], "minispiele": [{"id": "k7_papiere", "titel": "Papiere für die Ausreise"}], "reflexion": "Wer hätte zwischen 1935 und 1938 am ehesten etwas bewirken können?"}, {"nr": 8, "titel": "1939: Wieder Krieg", "ichKann": ["Ich kann erklären, wie Hitler den Überfall auf Polen vorbereitete und als Notwehr ausgab.", "Ich kann an Originalquellen zeigen, wie Sprache etwas verdecken kann.", "Ich kann beurteilen, wie die Schweiz 1939 zwischen Schutz und Abweisung handelte.", "Ich kann Ursachen und Entscheidungen von 1918 bis 1939 verknüpfen und gewichten."], "minispiele": [{"id": "k8_verdunkeln", "titel": "Verdunkeln!"}], "reflexion": "1918 hofften viele auf Frieden, 1939 begann der nächste Weltkrieg. Was hat dazu am meisten beigetragen?"}], "karten": {"w_hunger": {"titel": "Hunger im Krieg", "kapitel": 1, "stufen": [1, 3], "fragen": ["", ""]}, "w_juden": {"titel": "Die «Judenzählung»", "kapitel": 1, "stufen": [2, 3], "fragen": ["", ""]}, "w_versehrte": {"titel": "Verwundet für immer", "kapitel": 1, "stufen": [2, 3], "fragen": ["", ""]}, "w_revolution": {"titel": "Der Funke aus Kiel", "kapitel": 1, "stufen": [2, 3], "fragen": ["", ""]}, "w_9nov": {"titel": "Der Kaiser erfährt, dass er abdankt", "kapitel": 1, "stufen": [1, 3], "fragen": ["", ""]}, "w_republik": {"titel": "Zwei Republiken und ein Rätsel", "kapitel": 1, "stufen": [2, 2, 3], "fragen": ["", "", ""]}, "w_waffenstillstand": {"titel": "Waffenstillstand", "kapitel": 1, "stufen": [1, 3], "fragen": ["", ""]}, "w_heimkehr": {"titel": "Der halbe Satz", "kapitel": 1, "stufen": [2, 3], "fragen": ["", "Jemand zitiert nur Eberts ersten Satz. Was geht dabei verloren? Ein bis zwei Sätze genügen."]}, "w_landesstreik": {"titel": "Landesstreik in der Schweiz", "kapitel": 1, "stufen": [1, 3], "fragen": ["", ""]}, "w2_spartakus": {"titel": "Kampf um Berlin", "kapitel": 2, "stufen": [1, 3], "fragen": ["", ""]}, "w2_frauenwahl": {"titel": "Frauen wählen", "kapitel": 2, "stufen": [1, 3], "fragen": ["", ""]}, "w2_wahltag": {"titel": "So wählte man 1919", "kapitel": 2, "stufen": [2, 3], "fragen": ["", ""]}, "w2_frauen_politik": {"titel": "«Meine Herren und Damen»", "kapitel": 2, "stufen": [2, 3], "fragen": ["", ""]}, "w2_versailles": {"titel": "Der Vertrag von Versailles", "kapitel": 2, "stufen": [1, 2, 3], "fragen": ["", "", ""]}, "w2_kriegsschuld": {"titel": "Ein Artikel und sein Echo", "kapitel": 2, "stufen": [2, 3], "fragen": ["", ""]}, "w2_dolchstoss": {"titel": "Die Dolchstosslegende", "kapitel": 2, "stufen": [2, 2, 3], "fragen": ["", "", "Herr Bauer sagt: «Hindenburg muss es wissen, er war dabei.» Was antwortest du? Ein bis zwei Sätze genügen."]}, "w2_verfassung": {"titel": "Die Weimarer Verfassung", "kapitel": 2, "stufen": [2, 3], "fragen": ["", ""]}, "w2_schweiz_frauen": {"titel": "Sechsmal Nein in der Schweiz", "kapitel": 2, "stufen": [2, 3], "fragen": ["", ""]}, "w3_ruhr": {"titel": "Kampf ohne Waffen an der Ruhr", "kapitel": 3, "stufen": [1, 2], "fragen": ["", ""]}, "w3_notenpresse": {"titel": "Die Notenpresse läuft", "kapitel": 3, "stufen": [2, 3], "fragen": ["", ""]}, "w3_zahlen": {"titel": "Ein Brot für 201 Milliarden", "kapitel": 3, "stufen": [2, 3], "fragen": ["", ""]}, "w3_lohn": {"titel": "Verkehrte Welt am Lohntag", "kapitel": 3, "stufen": [2, 2], "fragen": ["", ""]}, "w3_verlierer": {"titel": "Wer verliert, wer gewinnt?", "kapitel": 3, "stufen": [1, 3], "fragen": ["", ""]}, "w3_putsch": {"titel": "Hitlerputsch in München", "kapitel": 3, "stufen": [2, 2, 3], "fragen": ["", "", "Ein bewaffneter Umsturzversuch, zwanzig Tote, nach gut einem Jahr wieder frei. Welches Zeichen sendet das?"]}, "w3_scheunenviertel": {"titel": "Pogrom im Scheunenviertel", "kapitel": 3, "stufen": [2, 3], "fragen": ["", ""]}, "w3_rentenmark": {"titel": "Neues Geld, neues Vertrauen?", "kapitel": 3, "stufen": [1, 2], "fragen": ["", ""]}, "w3_schweiz": {"titel": "St. Gallen: fester Franken, leere Fabriken", "kapitel": 3, "stufen": [2, 3], "fragen": ["", ""]}, "w4_dawes": {"titel": "Geliehener Aufschwung", "kapitel": 4, "stufen": [1, 2, 3], "fragen": ["", "", ""]}, "w4_neuefrau": {"titel": "Die Neue Frau", "kapitel": 4, "stufen": [2, 3], "fragen": ["", ""]}, "w4_radio": {"titel": "Eine Stimme für Millionen", "kapitel": 4, "stufen": [2, 3], "fragen": ["", ""]}, "w4_kino": {"titel": "Ins Kino!", "kapitel": 4, "stufen": [2, 3], "fragen": ["", ""]}, "w4_charleston": {"titel": "Jazz: geliebt und gehasst", "kapitel": 4, "stufen": [2, 3], "fragen": ["", ""]}, "w4_wohnungsnot": {"titel": "Eng, dunkel, teuer", "kapitel": 4, "stufen": [2, 3], "fragen": ["", ""]}, "w4_wahl1928": {"titel": "2,6 Prozent", "kapitel": 4, "stufen": [2, 3], "fragen": ["", "Mai 1928. Vater sagt: «2,6 Prozent, die kann man vergessen.» Was antwortest du, ohne die Zukunft zu kennen?"]}, "w4_saffa": {"titel": "Die Schnecke von Bern", "kapitel": 4, "stufen": [2, 3], "fragen": ["", ""]}, "w5_blutmai": {"titel": "Der Blutmai", "kapitel": 5, "stufen": [2, 3], "fragen": ["", ""]}, "w5_boersenkrach": {"titel": "Der Börsenkrach", "kapitel": 5, "stufen": [1, 2], "fragen": ["", ""]}, "w5_arbeitslos": {"titel": "Millionen ohne Arbeit", "kapitel": 5, "stufen": [2, 3], "fragen": ["", ""]}, "w5_bruening": {"titel": "Regieren am Parlament vorbei", "kapitel": 5, "stufen": [2, 3], "fragen": ["", "Vaters Partei duldet Brüning, obwohl er den Arbeitslosen das Geld kürzt. Klug oder falsch? Ein bis zwei Sätze genügen."]}, "w5_waermehalle": {"titel": "Suppe und Wärme", "kapitel": 5, "stufen": [1, 3], "fragen": ["", ""]}, "w5_bankenkrach": {"titel": "Die Banken schliessen", "kapitel": 5, "stufen": [2, 3], "fragen": ["", ""]}, "w5_sa": {"titel": "Die SA", "kapitel": 5, "stufen": [2, 3], "fragen": ["", ""]}, "w5_wahlen": {"titel": "Der Aufstieg der NSDAP", "kapitel": 5, "stufen": [2, 3], "fragen": ["", ""]}, "w5_schweiz": {"titel": "Die Krise in der Schweiz", "kapitel": 5, "stufen": [2, 3], "fragen": ["", ""]}, "w6_kanzler": {"titel": "Hitler wird Reichskanzler", "kapitel": 6, "stufen": [1, 3], "fragen": ["", ""]}, "w6_reichstagsbrand": {"titel": "Der Reichstag brennt", "kapitel": 6, "stufen": [1, 3], "fragen": ["", ""]}, "w6_grundrechte": {"titel": "Die Grundrechte verschwinden", "kapitel": 6, "stufen": [1, 2], "fragen": ["", ""]}, "w6_ermaechtigung": {"titel": "Das Ermächtigungsgesetz", "kapitel": 6, "stufen": [1, 2, 3], "fragen": ["", "", ""]}, "w6_boykott": {"titel": "Der Boykott", "kapitel": 6, "stufen": [2, 3], "fragen": ["", "Das Volk habe «schweigend zugesehen», schreibt Hertha Nathorff. Ist Zuschauen neutral? Ein bis zwei Sätze genügen."]}, "w6_gleichschaltung": {"titel": "Gleichschaltung", "kapitel": 6, "stufen": [2, 3], "fragen": ["", ""]}, "w6_buecher": {"titel": "Bücher im Feuer", "kapitel": 6, "stufen": [2, 3], "fragen": ["", ""]}, "w6_schweiz": {"titel": "Und die Schweiz?", "kapitel": 6, "stufen": [1, 3], "fragen": ["", ""]}, "w7_nuernberg": {"titel": "Die Nürnberger Gesetze", "kapitel": 7, "stufen": [2, 3], "fragen": ["", ""]}, "w7_alltag": {"titel": "Ausgrenzung im Alltag", "kapitel": 7, "stufen": [1, 3], "fragen": ["", ""]}, "w7_olympia": {"titel": "Olympia: die schöne Fassade", "kapitel": 7, "stufen": [2, 3], "fragen": ["", "Hinfahren oder boykottieren? Du stimmst im Dezember 1935 in den USA mit ab. Ein bis zwei Sätze genügen."]}, "w7_grueninger": {"titel": "Paul Grüninger", "kapitel": 7, "stufen": [2, 3], "fragen": ["", ""]}, "w7_jstempel": {"titel": "Ein «J» im Pass", "kapitel": 7, "stufen": [2, 3], "fragen": ["", ""]}, "w7_evian": {"titel": "Évian: viel Mitgefühl, kaum Plätze", "kapitel": 7, "stufen": [2, 3], "fragen": ["", ""]}, "w7_pogrom": {"titel": "Das Novemberpogrom", "kapitel": 7, "stufen": [2, 2, 3], "fragen": ["", "", ""]}, "w7_nachher": {"titel": "Verhaftet, beraubt, vertrieben", "kapitel": 7, "stufen": [2, 3], "fragen": ["", ""]}, "w7_flucht": {"titel": "Flucht nach England", "kapitel": 7, "stufen": [1, 3], "fragen": ["", ""]}, "w8_pakt": {"titel": "Der Hitler-Stalin-Pakt", "kapitel": 8, "stufen": [1, 2, 3], "fragen": ["", "", ""]}, "w8_karten": {"titel": "Wieder Lebensmittelkarten", "kapitel": 8, "stufen": [2, 3], "fragen": ["", ""]}, "w8_england": {"titel": "Flucht als Hausangestellte", "kapitel": 8, "stufen": [2, 2], "fragen": ["", ""]}, "w8_polen": {"titel": "Überfall auf Polen", "kapitel": 8, "stufen": [2, 3, 3], "fragen": ["", "", ""]}, "w8_radio": {"titel": "Das Radio im Krieg", "kapitel": 8, "stufen": [3, 2], "fragen": ["", ""]}, "w8_stimmung": {"titel": "Kein Jubel wie 1914", "kapitel": 8, "stufen": [2, 3], "fragen": ["", "Fast niemand jubelt, aber fast alle machen mit. Wie erklärst du dir das? Zwei Sätze genügen."]}, "w8_schweiz": {"titel": "Die Schweiz macht mobil", "kapitel": 8, "stufen": [1, 3], "fragen": ["", ""]}, "w8_rueckblick": {"titel": "Von 1918 bis 1939", "kapitel": 8, "stufen": [2, 3], "fragen": ["", ""]}, "w8_danach": {"titel": "Was danach geschah", "kapitel": 8, "stufen": [2, 3], "fragen": ["", ""]}}};
+
+const $ = s => document.querySelector(s);
+const el = (tag, at, ...kinder) => { const e = document.createElement(tag); for (const k in (at || {})) { const v = at[k]; if (v == null) continue; if (k.startsWith("on")) e[k] = v; else if (k === "class") e.className = v; else e.setAttribute(k, v); }
+  for (const c of kinder.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : String(c)); return e; };
+let token = null, ablauf = 0, daten = {}, sortierung = { feld: "zeit", ab: true }, taktId = null;
+
+/* --- Anmeldung (Firebase Authentication, REST) --- */
+async function anmelden(mail, pw) {
+  const a = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${CONFIG.apiKey}`,
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: mail, password: pw, returnSecureToken: true }) });
+  if (!a.ok) throw new Error("Anmeldung fehlgeschlagen. E-Mail oder Passwort stimmt nicht.");
+  const d = await a.json(); token = d.idToken; ablauf = Date.now() + 55 * 60 * 1000;
+}
+function url(pfad) { return `${CONFIG.datenbank.replace(/\/$/, "")}/${CONFIG.projekt}/${pfad}.json?auth=${encodeURIComponent(token)}`; }
+async function laden() {
+  if (!token || Date.now() > ablauf) { abmelden("Die Anmeldung ist abgelaufen. Bitte neu anmelden."); return; }
+  try {
+    const a = await fetch(url("eingaben"));
+    if (a.status === 401 || a.status === 403) { abmelden("Kein Zugriff. Ist das das Lehrerkonto aus Firebase?"); return; }
+    if (!a.ok) throw new Error("HTTP " + a.status);
+    daten = (await a.json()) || {};
+    $("#stand").textContent = "Stand " + new Date().toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    zeichnen();
+  } catch (e) { $("#stand").textContent = "Keine Verbindung – letzter Stand wird gezeigt"; }
+}
+function abmelden(grund) {
+  token = null; if (taktId) clearInterval(taktId); taktId = null;
+  $("#uebersicht").classList.add("verborgen"); $("#neu").classList.add("verborgen"); $("#abmelden").classList.add("verborgen");
+  $("#anmeldung").classList.remove("verborgen"); $("#loginMeldung").textContent = grund || ""; $("#pw").value = "";
+}
+
+/* --- Aufbereitung --- */
+function eintraege() {
+  return Object.entries(daten).map(([id, e]) => { let w = {}; try { w = JSON.parse(e.wert || "{}"); } catch (x) { }
+    return { id, kuerzel: e.kuerzel || "?", klasse: e.klasse || "", zeit: e.zeit || 0, stand: e.stand || "", w }; });
+}
+/* Eine Person kann mehrere Spielstände haben: die eigene Geschichte, Hausaufgaben, ein zweites Gerät. Das Dashboard fasst alle mit demselben Kürzel zusammen. */
+const gewicht = e => (e.w.ha ? 0 : 1000) + Object.keys(e.w.karten || {}).length + 10 * Object.values(e.w.erg || {}).filter(x => x && x.fertig).length;
+function personen() {
+  const nach = new Map(); eintraege().forEach(e => { const k = e.kuerzel.toUpperCase(); nach.set(k, (nach.get(k) || []).concat(e)); });
+  return [...nach.values()].map(l => {
+    l.sort((a, b) => gewicht(b) - gewicht(a) || b.zeit - a.zeit);
+    const h = l[0], w = Object.assign({}, h.w, { karten: {}, erg: {}, mini: {}, eig: {}, spielzeit: 0 }), hausaufgaben = {};
+    for (const e of l) {
+      for (const id in (e.w.karten || {})) { const f = e.w.karten[id]; w.karten[id] = w.karten[id] ? w.karten[id].map((x, i) => x === -1 ? f[i] : x) : f.slice(); }
+      for (const n in (e.w.erg || {})) { const x = e.w.erg[n]; if (x && (!w.erg[n] || (!w.erg[n].fertig && x.fertig))) w.erg[n] = Object.assign({ ha: !!e.w.ha }, x); }
+      for (const id in (e.w.mini || {})) { const m = e.w.mini[id]; if (!w.mini[id] || m[0] > w.mini[id][0]) w.mini[id] = m; }
+      for (const id in (e.w.eig || {})) if (!w.eig[id]) w.eig[id] = e.w.eig[id];
+      w.spielzeit += e.w.spielzeit || 0;
+      if (e.w.ha) hausaufgaben[e.w.ha] = hausaufgaben[e.w.ha] || !!((e.w.erg || {})[e.w.ha] || {}).fertig;
+    }
+    const neu = l.slice().sort((a, b) => b.zeit - a.zeit);
+    return { id: h.id, kuerzel: h.kuerzel, klasse: (neu.find(e => e.klasse) || h).klasse, zeit: neu[0].zeit, w, hausaufgaben, staende: l };
+  });
+}
+const haText = e => Object.keys(e.hausaufgaben).map(n => `K${n} ${e.hausaufgaben[n] ? "✓" : "angefangen"}`).join(", ");
+const karmaText = w => (w.karma === undefined ? "–" : (w.karma > 0 ? "+" : "") + w.karma) + (w.weg === "taeter" ? " · Täterweg" : "");
+function kartenStat(w, nr) {
+  const ids = Object.keys(META.karten).filter(k => !nr || META.karten[k].kapitel === nr);
+  const r = { gefunden: 0, total: ids.length, s: { 1: [0, 0], 2: [0, 0], 3: [0, 0] } };
+  for (const id of ids) { const f = (w.karten || {})[id]; if (!f) continue; r.gefunden++;
+    META.karten[id].stufen.forEach((st, i) => { if (f[i] === -1 || f[i] === undefined) return; r.s[st][1]++; if (f[i] === 1) r.s[st][0]++; }); }
+  return r;
+}
+const prozent = (a, b) => b ? Math.round(100 * a / b) : null;
+function relativ(t) { if (!t) return "–"; const m = Math.round((Date.now() - t) / 60000); if (m < 1) return "gerade eben"; if (m < 60) return `vor ${m} Min.`; const h = Math.round(m / 60); if (h < 24) return `vor ${h} Std.`; return new Date(t).toLocaleDateString("de-CH"); }
+const FIG = { grete: "Grete", karl: "Karl" }, IK = { "Noch nicht": "😟", "Teilweise": "😐", "Ja, sicher": "🙂" };
+
+function zeichnen() {
+  const alle = personen();
+  const klassen = [...new Set(alle.map(e => e.klasse).filter(Boolean))].sort();
+  const fk = $("#filterKlasse"), wahl = fk.value;
+  fk.replaceChildren(el("option", { value: "" }, "Alle Klassen"), ...klassen.map(k => el("option", { value: k }, k))); fk.value = klassen.includes(wahl) ? wahl : "";
+  const suche = $("#suche").value.trim().toLowerCase();
+  const liste = alle.filter(e => (!fk.value || e.klasse === fk.value) && (!suche || e.kuerzel.toLowerCase().includes(suche)));
+  // Kacheln
+  const aktivHeute = liste.filter(e => Date.now() - e.zeit < 24 * 3600 * 1000).length;
+  const fertig = n => liste.filter(e => e.w.erg && e.w.erg[n] && e.w.erg[n].fertig).length;
+  const sum = liste.reduce((a, e) => { const k = kartenStat(e.w); [1, 2, 3].forEach(s => { a[s][0] += k.s[s][0]; a[s][1] += k.s[s][1]; }); return a; }, { 1: [0, 0], 2: [0, 0], 3: [0, 0] });
+  $("#kacheln").replaceChildren(
+    el("div", { class: "kachel" }, el("b", {}, liste.length), el("span", {}, "Lernende mit Spielstand")),
+    el("div", { class: "kachel" }, el("b", {}, aktivHeute), el("span", {}, "in den letzten 24 Stunden aktiv")),
+    ...META.kapitel.slice(0, 8).map(k => el("div", { class: "kachel" }, el("b", {}, `${fertig(k.nr)}/${liste.length}`), el("span", {}, `Kapitel ${k.nr} abgeschlossen · ${k.titel}`))),
+    el("div", { class: "kachel" }, el("b", {}, [1, 2, 3].map(s => (prozent(...sum[s]) ?? "–") + "%").join(" · ")), el("span", {}, "richtig beim 1. Versuch: Stufe 1 · 2 · 3")));
+  // Tabelle
+  const zeilen = liste.map(e => { const k = kartenStat(e.w), fk2 = Object.keys(e.w.erg || {}).filter(n => e.w.erg[n].fertig).length;
+    const letzt = Object.keys(e.w.erg || {}).map(Number).filter(n => e.w.erg[n].fertig).sort((a, b) => b - a)[0];
+    return { e, k, fk: fk2, letzt }; });
+  const S = sortierung;
+  const schluessel = { kuerzel: z => z.e.kuerzel.toLowerCase(), klasse: z => z.e.klasse, kapitel: z => (z.e.w.kapitel || 0) * 1000 + z.fk, karten: z => z.k.gefunden, stufe: z => prozent(z.k.s[3][0], z.k.s[3][1]) ?? -1, zeit: z => z.e.zeit, spielzeit: z => z.e.w.spielzeit || 0, karma: z => z.e.w.karma || 0 };
+  zeilen.sort((a, b) => { const x = schluessel[S.feld](a), y = schluessel[S.feld](b); return (x > y ? 1 : x < y ? -1 : 0) * (S.ab ? -1 : 1); });
+  const kopf = (t, f) => el("th", { onclick: () => { sortierung = { feld: f, ab: S.feld === f ? !S.ab : true }; zeichnen(); } }, t + (S.feld === f ? (S.ab ? " ▼" : " ▲") : ""));
+  $("#tabelle").replaceChildren(
+    el("thead", {}, el("tr", {}, kopf("Kürzel", "kuerzel"), kopf("Klasse", "klasse"), el("th", {}, "Figur"), kopf("Kapitel · Ort", "kapitel"), kopf("Karten", "karten"), kopf("1. Versuch (Stufe 1 · 2 · 3)", "stufe"), el("th", {}, "Letzter Abschluss"), el("th", {}, "Ich kann"), el("th", {}, "Hausaufgaben"), kopf("Karma", "karma"), kopf("Spielzeit", "spielzeit"), kopf("Zuletzt", "zeit"))),
+    el("tbody", {}, zeilen.length ? zeilen.map(z => { const w = z.e.w, er = z.letzt ? w.erg[z.letzt] : null, alt = Date.now() - z.e.zeit > 7 * 24 * 3600 * 1000;
+      return el("tr", { class: "zeile", onclick: () => detail(z.e) },
+        el("td", {}, el("b", {}, z.e.kuerzel)), el("td", {}, z.e.klasse || el("span", { class: "grau" }, "–")), el("td", {}, FIG[w.figur] || "?"),
+        el("td", {}, `Kapitel ${w.kapitel || "?"}`, el("div", { class: "grau", style: "font-size:13px" }, [w.szene, w.datum].filter(Boolean).join(" · "))),
+        el("td", {}, `${z.k.gefunden}/${z.k.total} `, el("span", { class: "balken" }, el("i", { style: `width:${prozent(z.k.gefunden, z.k.total) || 0}%` }))),
+        el("td", {}, el("span", { class: "stufen" }, [1, 2, 3].map(s => el("span", { class: "s" + s, title: `Stufe ${s}: ${z.k.s[s][0]} von ${z.k.s[s][1]}` }, z.k.s[s][1] ? prozent(...z.k.s[s]) + "%" : "–")))),
+        el("td", {}, er ? `K${z.letzt}: Quiz ${er.q ? er.q[0] + "/" + er.q[1] : "–"}, Folge ${er.u ? er.u[0] + "/" + er.u[1] : "–"}` : el("span", { class: "grau" }, "–")),
+        el("td", { style: "font-size:20px" }, er && er.ik ? er.ik.map(t => IK[t] || "·").join(" ") : el("span", { class: "grau" }, "–")),
+        el("td", {}, haText(z.e) || el("span", { class: "grau" }, "–")), el("td", {}, karmaText(w)),
+        el("td", {}, (w.spielzeit || 0) + " Min."),
+        el("td", { class: alt ? "alt" : "" }, relativ(z.e.zeit)));
+    }) : el("tr", {}, el("td", { colspan: "12", class: "grau" }, "Noch keine Spielstände. Sobald die Lernenden mit Kürzel spielen, erscheinen sie hier."))));
+  // Eigene Antworten (Reflexion) nach Kapitel
+  const rfSel = $("#rfKapitel");
+  if (!rfSel.options.length) { META.kapitel.forEach(k => rfSel.append(el("option", { value: k.nr }, `Kapitel ${k.nr}: ${k.titel}`))); rfSel.onchange = () => zeichnen(); }
+  const rk = META.kapitel.find(k => String(k.nr) === rfSel.value) || META.kapitel[0];
+  const antworten = liste.map(e => ({ e, t: ((e.w.erg || {})[rk.nr] || {}).rf })).filter(a => a.t);
+  $("#reflexionen").replaceChildren(...[rk.reflexion ? el("p", { style: "font-weight:600;margin:0 0 8px" }, "Frage: " + rk.reflexion) : null,
+    antworten.length ? el("div", {}, antworten.map(a => el("div", { class: "rf" }, el("b", {}, a.e.kuerzel + (a.e.klasse ? " (" + a.e.klasse + ")" : "") + ": "), a.t)))
+      : el("p", { class: "grau" }, "Noch keine Antworten zu diesem Kapitel.")].filter(Boolean));
+  // Minispiele: bestes Ergebnis pro Lernende
+  const minis = META.kapitel.flatMap(k => (k.minispiele || []).map(m => ({ ...m, nr: k.nr })));
+  $("#miniTab").replaceChildren(el("thead", {}, el("tr", {}, el("th", {}, "Minispiel"), el("th", {}, "Kapitel"), el("th", {}, "gespielt"), el("th", {}, "Ø Ergebnis"))),
+    el("tbody", {}, minis.map(m => { const r = liste.map(e => (e.w.mini || {})[m.id]).filter(Boolean);
+      const mit = r.filter(x => x[1] > 0), avg = mit.length ? Math.round(mit.reduce((a, x) => a + x[0] / x[1], 0) / mit.length * 100) : null;
+      return el("tr", {}, el("td", {}, m.titel), el("td", {}, m.nr), el("td", {}, r.length + " von " + liste.length), el("td", {}, avg == null ? "–" : avg + " %")); })));
+  // Heatmap
+  const kartenIds = Object.keys(META.karten);
+  $("#heat").replaceChildren(el("thead", {}, el("tr", {}, el("th", {}, "Wissenskarte"), el("th", {}, "Kapitel"), el("th", {}, "Stufe 1"), el("th", {}, "Stufe 2"), el("th", {}, "Stufe 3"), el("th", {}, "gefunden"))),
+    el("tbody", {}, kartenIds.map(id => { const m = META.karten[id]; const werte = m.stufen.map((st, i) => { let ok = 0, n = 0; liste.forEach(e => { const f = (e.w.karten || {})[id]; if (f && f[i] !== -1) { n++; if (f[i] === 1) ok++; } }); return [ok, n]; });
+      const gef = liste.filter(e => (e.w.karten || {})[id]).length; if (!gef) return null;
+      return el("tr", {}, el("td", {}, m.titel), el("td", {}, m.kapitel), ...werte.map(([ok, n]) => { const p = prozent(ok, n); const farbe = p == null ? "#ece7dd" : p >= 75 ? "#d8ecdc" : p >= 50 ? "#f2e4c2" : "#f3d6d1"; return el("td", { style: `background:${farbe}` }, p == null ? "–" : p + "%"); }), el("td", {}, gef));
+    }).filter(Boolean)));
+}
+
+function detail(e) {
+  const w = e.w, innen = $("#panelInnen");
+  const kapTeile = META.kapitel.filter(k => k.nr <= (w.kapitel || 1) || (w.erg || {})[k.nr] || Object.keys(w.karten || {}).some(id => META.karten[id] && META.karten[id].kapitel === k.nr)).map(k => {
+    const ids = Object.keys(META.karten).filter(id => META.karten[id].kapitel === k.nr), er = (w.erg || {})[k.nr];
+    return el("div", {}, el("h3", {}, `Kapitel ${k.nr} · ${k.titel}${er && er.ha ? " (als Hausaufgabe)" : ""}`),
+      er && er.fertig ? el("p", {}, `Abschluss: Reihenfolge ${er.r ? er.r.join("/") : "–"} · Ursache und Folge ${er.u ? er.u.join("/") : "–"} · Quiz ${er.q ? er.q.join("/") : "–"} (jeweils erster Versuch)${er.v ? ". Runden, bis alles richtig war: " + er.v.join(" / ") : ""}${er.b ? ". Karma-Punkte: " + er.b[0] + " (Karma " + er.b[1] + ")" : ""}`) : el("p", { class: "grau" }, "Kapitel noch nicht abgeschlossen."),
+      er && er.ik ? el("ul", {}, (k.ichKann || []).map((t, i) => el("li", {}, `${IK[er.ik[i]] || ""} ${t} – ${er.ik[i] || "–"}`))) : null,
+      er && er.rf ? el("p", {}, el("b", {}, "Eigene Antwort: "), el("i", {}, (k.reflexion || "") + " "), el("span", { style: "white-space:pre-line" }, "«" + er.rf + "»")) : null,
+      (k.minispiele || []).length ? el("p", {}, "Minispiele: ", (k.minispiele || []).map(m => { const r = (w.mini || {})[m.id]; return `${m.titel} ${r ? (r[1] ? r[0] + "/" + r[1] : "gespielt") : "–"}`; }).join(" · ")) : null,
+      ids.filter(id => (w.eig || {})[id]).map(id => el("p", { class: "rf" }, el("b", {}, META.karten[id].titel + ": "), el("i", {}, ((META.karten[id].fragen || [])[w.eig[id][0]] || "") + " "), "«" + w.eig[id][1] + "»")),
+      el("div", { class: "kartenraster" }, ids.map(id => { const f = (w.karten || {})[id];
+        return el("div", {}, el("b", {}, META.karten[id].titel), el("div", { style: "margin-top:4px" }, f ? f.slice(0, META.karten[id].stufen.length).map((x, i) => el("span", { class: "marke m" + (x === 1 ? 1 : x === 2 ? 2 : x === 0 ? 0 : "x"), title: "Stufe " + META.karten[id].stufen[i] }, x === 1 ? "✓" : x === 2 ? "2." : x === 0 ? "✗" : "–")) : el("span", { class: "grau" }, "noch nicht gefunden"))); })));
+  });
+  /* Entscheidungen, Code und Löschen gehören zum einzelnen Spielstand */
+  const standBlock = (s, i) => { const v = s.w, code = el("textarea", { rows: "2", readonly: "" }); code.value = s.stand || "";
+    return el("div", { class: "standblock", style: "border-top:1px solid #d8cfbd;padding-top:8px;margin-top:14px" },
+      el("h3", { style: "margin:0" }, v.ha ? `Hausaufgabe Kapitel ${v.ha}` : e.staende.length > 1 ? `Eigene Geschichte${i ? " (weiterer Spielstand)" : ""}` : "Eigene Geschichte"),
+      el("div", { class: "grau" }, `${FIG[v.figur] || "?"} · Kapitel ${v.kapitel || "?"} · Karma ${karmaText(v)} · zuletzt ${relativ(s.zeit)}`),
+      el("p", { style: "margin:8px 0 2px;font-weight:600" }, "Entscheidungen im Spiel"), (v.entscheidungen || []).length ? el("ol", { style: "font-size:15px;margin-top:0" }, v.entscheidungen.map(t => el("li", {}, t))) : el("p", { class: "grau", style: "margin:0" }, "Noch keine."),
+      el("p", { style: "margin:8px 0 2px;font-weight:600" }, "Spielstand-Code"), code,
+      el("div", { style: "display:flex;gap:10px;margin-top:6px;flex-wrap:wrap" },
+        el("button", { onclick: async () => { code.select(); try { await navigator.clipboard.writeText(code.value); } catch (x) { } } }, "Code kopieren"),
+        el("button", { class: "loeschen", onclick: async () => { if (!confirmLoeschen(e, s)) return; const a = await fetch(url("eingaben/" + s.id), { method: "DELETE" }); if (a.ok) { delete daten[s.id]; $("#panel").classList.add("verborgen"); zeichnen(); } } }, "Diesen Spielstand löschen"))); };
+  innen.replaceChildren(
+    el("div", { style: "display:flex;gap:10px;align-items:start" }, el("div", { style: "flex:1" }, el("h2", {}, e.kuerzel), el("div", { class: "grau" }, `${e.klasse ? "Klasse " + e.klasse + " · " : ""}spielt ${FIG[w.figur] || "?"} · Kapitel ${w.kapitel || "?"} · ${w.szene || ""} ${w.datum ? "(" + w.datum + ")" : ""}`),
+      el("div", { class: "grau" }, `Karma ${karmaText(w)} · ${haText(e) ? "Hausaufgaben: " + haText(e) + " · " : ""}Spielzeit ${w.spielzeit || 0} Min. · zuletzt ${relativ(e.zeit)}`)),
+      el("button", { onclick: () => $("#panel").classList.add("verborgen") }, "Schliessen ✕")),
+    el("p", {}, el("span", { class: "marke m1" }, "✓"), "richtig beim 1. Versuch ", el("span", { class: "marke m2" }, "2."), "beim 2. Versuch ", el("span", { class: "marke m0" }, "✗"), "falsch ", el("span", { class: "marke mx" }, "–"), "offen"),
+    ...kapTeile,
+    el("h2", { style: "margin-bottom:0" }, "Spielstände"), el("p", { class: "grau", style: "margin:2px 0 0" }, "Bei einem Gerätewechsel: Code kopieren und der Schülerin oder dem Schüler geben (Titelbild › Code eingeben)."),
+    ...e.staende.map(standBlock), el("p", { style: "margin-top:20px" }, el("button", { onclick: () => resetZeigen("p:" + e.kuerzel.toUpperCase()) }, "Alles zu diesem Kürzel löschen …")));
+  $("#panel").classList.remove("verborgen");
+}
+function confirmLoeschen(e, s) { return window.confirm(`${s.w.ha ? "Die Hausaufgabe Kapitel " + s.w.ha : "Den Spielstand"} von ${e.kuerzel} endgültig löschen? Der Spielstand auf dem Gerät bleibt erhalten.`); }
+
+function csv() {
+  const zeilen = [["Kürzel", "Klasse", "Figur", "Kapitel", "Ort", "Karten gefunden", "Stufe 1 %", "Stufe 2 %", "Stufe 3 %", "Spielzeit Min.", "Zuletzt", "Hausaufgaben", "Karma", "Täterweg", "Entscheidungen"].concat(META.kapitel.map(k => `K${k.nr} Quiz`), META.kapitel.map(k => `K${k.nr} Ich kann`), META.kapitel.map(k => `K${k.nr} Eigene Antwort`), META.fassung === "Extended" ? ["Kurze Antworten auf Karten"] : [], META.kapitel.flatMap(k => (k.minispiele || []).map(m => `K${k.nr} ${m.titel}`)))];
+  personen().forEach(e => { const k = kartenStat(e.w);
+    zeilen.push([e.kuerzel, e.klasse, FIG[e.w.figur] || "", e.w.kapitel || "", e.w.szene || "", `${k.gefunden}/${k.total}`, prozent(...k.s[1]) ?? "", prozent(...k.s[2]) ?? "", prozent(...k.s[3]) ?? "", e.w.spielzeit || 0, new Date(e.zeit).toLocaleString("de-CH"), haText(e), e.w.karma ?? "", e.staende.some(s => s.w.weg === "taeter") ? "ja" : "nein", e.staende.map(s => (s.w.ha ? `[Hausaufgabe K${s.w.ha}] ` : "") + (s.w.entscheidungen || []).join(" | ")).join(" || ")]
+      .concat(META.kapitel.map(kk => { const r = (e.w.erg || {})[kk.nr]; return r && r.q ? r.q.join("/") : ""; }), META.kapitel.map(kk => { const r = (e.w.erg || {})[kk.nr]; return r && r.ik ? r.ik.join(" | ") : ""; }), META.kapitel.map(kk => { const r = (e.w.erg || {})[kk.nr]; return r && r.rf ? r.rf : ""; }), META.fassung === "Extended" ? [Object.entries(e.w.eig || {}).map(([id, x]) => (META.karten[id] || {}).titel + ": " + x[1]).join(" | ")] : [], META.kapitel.flatMap(kk => (kk.minispiele || []).map(m => { const x = (e.w.mini || {})[m.id]; return x ? (x[1] ? x[0] + "/" + x[1] : "gespielt") : ""; })))); });
+  const text = "\ufeff" + zeilen.map(z => z.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const a = el("a", { href: URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })), download: "zwischen-den-kriegen_" + (META.fassung || "") + "_" + new Date().toISOString().slice(0, 10) + ".csv" }); document.body.append(a); a.click(); a.remove();
+}
+
+/* --- Zurücksetzen: eine Person, eine Klasse oder alles. Löscht nur in der Datenbank, nicht auf den Geräten --- */
+async function loeschen(ids, melde) {
+  let weg = 0, fehler = 0;
+  for (const id of ids) {
+    try { const a = await fetch(url("eingaben/" + id), { method: "DELETE" }); if (a.ok) { delete daten[id]; weg++; } else fehler++; } catch (x) { fehler++; }
+    melde(`${weg} von ${ids.length} gelöscht …`);
+  }
+  zeichnen(); return { weg, fehler };
+}
+function resetZeigen(vorwahl) {
+  const innen = $("#panelInnen"), alle = eintraege(), leute = [...new Set(alle.map(e => e.kuerzel.toUpperCase()))].sort(), klassen = [...new Set(alle.map(e => e.klasse).filter(Boolean))].sort();
+  const wahl = el("select", { id: "resetWahl" }, el("option", { value: "" }, "Bitte wählen"),
+    el("optgroup", { label: "Ein Kürzel" }, leute.map(k => el("option", { value: "p:" + k }, k))),
+    el("optgroup", { label: "Eine Klasse" }, klassen.map(k => el("option", { value: "k:" + k }, "Klasse " + k))),
+    el("optgroup", { label: "Alles" }, el("option", { value: "alle" }, "Alle Spielstände dieser Fassung")));
+  const ids = () => { const w = wahl.value; return !w ? [] : alle.filter(e => w === "alle" || (w[0] === "p" ? e.kuerzel.toUpperCase() === w.slice(2) : e.klasse === w.slice(2))).map(e => e.id); };
+  const zahl = el("p", { id: "resetZahl", style: "font-weight:600" }), wort = el("input", { id: "resetWort", autocomplete: "off", placeholder: "LÖSCHEN" }), los = el("button", { id: "resetLos", class: "haupt", disabled: "" }, "Endgültig löschen"), melde = el("p", { id: "resetMeldung", class: "meldung" });
+  const pruefe = () => { const n = ids().length; zahl.textContent = wahl.value ? `${n} ${n === 1 ? "Spielstand wird" : "Spielstände werden"} gelöscht.` : ""; los.disabled = !n || wort.value.trim().toUpperCase() !== "LÖSCHEN"; };
+  wahl.onchange = pruefe; wort.oninput = pruefe;
+  los.onclick = async () => { const l = ids(); los.disabled = true; wahl.disabled = true; const r = await loeschen(l, t => melde.textContent = t); melde.textContent = r.fehler ? `${r.weg} gelöscht, ${r.fehler} nicht. Aktualisiere und versuche es nochmals.` : `Fertig: ${r.weg} gelöscht.`; };
+  innen.replaceChildren(el("div", { style: "display:flex;gap:10px;align-items:start" }, el("h2", { style: "flex:1" }, `Zurücksetzen: ${META.fassung || ""}`), el("button", { onclick: () => $("#panel").classList.add("verborgen") }, "Schliessen ✕")),
+    el("p", {}, "Das löscht Spielstände in der Datenbank. Es lässt sich nicht rückgängig machen."),
+    el("h3", {}, "1. Sichern"), el("p", {}, el("button", { onclick: csv }, "Zuerst CSV exportieren")),
+    el("h3", {}, "2. Auswählen"), wahl, zahl,
+    el("h3", {}, "3. Bestätigen"), el("p", { style: "margin-top:0" }, "Schreib LÖSCHEN in das Feld."), el("div", { style: "display:flex;gap:10px;flex-wrap:wrap" }, wort, los), melde,
+    el("div", { class: "hinweis" }, el("b", {}, "Der Spielstand auf dem Gerät bleibt. "), "Spielt jemand dort weiter, erscheint der Eintrag hier wieder. Für einen echten Neustart auf dem Titelbild «Neues Spiel» wählen."));
+  if (vorwahl) { wahl.value = vorwahl; } pruefe(); $("#panel").classList.remove("verborgen");
+}
+
+/* --- Start --- */
+function start() {
+  $("#fassung").textContent = META.fassung || ""; document.title = `Dashboard ${META.fassung || ""} · Zwischen den Kriegen`;
+  { const x = META.fassung === "Extended"; $("#andere").textContent = `Zu ${x ? "Regular" : "Extended"} wechseln ▸`; $("#andere").href = x ? "../rzg-lernspiel/lehrer.html" : "../rzg-lernspiel-extended/lehrer.html"; }
+  if (!CONFIG.datenbank || !CONFIG.apiKey) {
+    const e = $("#einrichtung"); e.classList.remove("verborgen");
+    e.replaceChildren(el("h2", { style: "margin-top:0;font:700 22px Georgia,serif" }, "Noch nicht eingerichtet"),
+      el("p", {}, "Für das Dashboard braucht es ein Firebase-Projekt mit Realtime Database und einem Lehrerkonto. Die Schritte stehen in EINRICHTUNG_Firebase.md. Danach werden Datenbank-Adresse und Web-API-Schlüssel in DATEN.online eingetragen."));
+    return;
+  }
+  $("#anmeldung").classList.remove("verborgen");
+  $("#login").onclick = async () => { $("#loginMeldung").textContent = "Melde an …";
+    try { await anmelden($("#mail").value.trim(), $("#pw").value); $("#pw").value = ""; $("#anmeldung").classList.add("verborgen"); $("#uebersicht").classList.remove("verborgen");
+      $("#neu").classList.remove("verborgen"); $("#abmelden").classList.remove("verborgen"); await laden(); taktId = setInterval(() => { if (!document.hidden) laden(); }, 30000); }
+    catch (x) { $("#loginMeldung").textContent = x.message; } };
+  $("#pw").addEventListener("keydown", ev => { if (ev.key === "Enter") $("#login").click(); });
+  $("#neu").onclick = laden; $("#abmelden").onclick = () => abmelden("");
+  $("#filterKlasse").onchange = zeichnen; $("#suche").oninput = zeichnen; $("#csv").onclick = csv; $("#drucken").onclick = () => window.print(); $("#reset").onclick = () => resetZeigen();
+  $("#panel").addEventListener("click", ev => { if (ev.target.id === "panel") $("#panel").classList.add("verborgen"); });
+}
+start();
+</script>
+</body>
+</html>
