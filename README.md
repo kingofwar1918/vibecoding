@@ -8,8 +8,8 @@ Lernspiele für die Oberstufe, entstanden mit Vibe Coding.
 
 | Spiel | Fach | Link |
 |---|---|---|
-| Zwischen den Kriegen, Kleinklasse und Real: Rollenspiel Berlin 1918–1939 | RZG Geschichte | https://kingofwar1918.github.io/vibecoding/rzg-lernspiel/ |
-| Zwischen den Kriegen, Sekundarstufe | RZG Geschichte | https://kingofwar1918.github.io/vibecoding/rzg-lernspiel-sek/ |
+| Zwischen den Kriegen, Regular: Rollenspiel Berlin 1918–1939 | RZG Geschichte | https://kingofwar1918.github.io/vibecoding/rzg-lernspiel/ |
+| Zwischen den Kriegen, Extended | RZG Geschichte | https://kingofwar1918.github.io/vibecoding/rzg-lernspiel-extended/ |
 
 - Dashboard für die Lehrperson: https://kingofwar1918.github.io/vibecoding/rzg-lernspiel/lehrer.html (Anmeldung mit dem Lehrerkonto in Firebase).
 - Ergebnisse senden: Firebase Realtime Database, Stufe 2 (nur das Lehrerkonto liest). Einrichtung in `rzg-lernspiel/EINRICHTUNG_Firebase.md`, Regeln in `rzg-lernspiel/firebase-regeln.json` (`LEHRER_UID` ersetzen).

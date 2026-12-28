@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Zwischen den Kriegen – Kapitel 1</title>
+<title>Zwischen den Kriegen</title>
 <style>
 :root{
   --s:1; --tap:48px;
@@ -271,7 +271,7 @@ button[disabled]{opacity:.45;cursor:default}
 .codezeile{margin:12px 0;font-size:18px}.codezeile .code{margin-top:6px;border:1px solid #b39e74}
 #abspann .zaehler{position:absolute;left:24px;bottom:26px;color:#a89c84;font-size:16px}
 
-/* ===== Sek-Version ===== */
+/* ===== Extended-Version ===== */
 #hud .wert > b,#hud .wert > .balken,#hud .wert > #karmaZahl{display:none}
 .karte.sek{width:1200px;height:672px;gap:26px;padding:20px 28px 16px;box-sizing:border-box;overflow:hidden}
 /* Innenrand mit Gegenrand: Das Bild ist leicht gedreht, Rahmen und Schatten brauchen Platz, sonst schneidet overflow sie ab */
@@ -376,7 +376,7 @@ button[disabled]{opacity:.45;cursor:default}
 const DATEN = {
   titel: "Zwischen den Kriegen",
   untertitel: "Berlin 1918–1939 · Ein Rollenspiel",
-  reiheTitel: "Acht Kapitel · Berlin 1918–1939",
+  ausgabe: "Regular", reiheTitel: "Regular · Acht Kapitel",
   kapitelTitel: "Kapitel 1: November 1918",
   lehrerPin: "2718",            // für «Für die Lehrperson» im Menü; vor dem Einsatz ändern
   speicherSchluessel: "zdk_spielstand_v1",
@@ -8064,7 +8064,7 @@ Object.assign(DATEN.zahlbilder, {
     merksatz: "Fast 60 Millionen Menschen sterben im Krieg. Das sind fast siebenmal so viele, wie heute in der Schweiz leben. Rund 6 Millionen Jüdinnen und Juden werden ermordet." }
 });
 /* ==========================================================================
-   SEK · KAPITEL 1 · Gespräche und Briefe
+   Extended · KAPITEL 1 · Gespräche und Briefe
    Gleicher Ablauf, gleiche Merker und Wahl-Namen wie in der gemeinsamen Fassung (Karma und Rückblick hängen daran).
    Scheidemanns Sätze folgen der frühen Überlieferung (Rote Fahne, 10.11.1918; Friedegg 1919), nicht den Memoiren von 1928.
    Familie Brandt, Rosenthals, Nachbarn und Briefe sind erfunden. Die Ereignisse sind echt. Belege: sek/quellen_k1.md
@@ -8390,7 +8390,7 @@ Object.assign(DATEN.skripte, {
   lotte_weihnacht: [ { s:"lotte", t:"Papa schnarcht. Das ist mein schönstes Geschenk." } ]
 });
 
-/* Briefe für die Sek (erfunden, Ereignisse echt) */
+/* Briefe für die Extended (erfunden, Ereignisse echt) */
 Object.assign(DATEN.briefe.b_vater, { zeilen: [
   "Liebe Anna, liebe Kinder!",
   "Mir geht es den Umständen entsprechend. Die Umstände könnten besser sein.",
@@ -8409,7 +8409,7 @@ Object.assign(DATEN.briefe.b_vreni, { zeilen: [
   "Ist Onkel Wilhelm wieder da? Schreib schnell!" ],
   gruss: "Deine Cousine Vreni" });
 /* ==========================================================================
-   SEK · KAPITEL 1 · Wissenskarten, Ziele, Abschluss
+   Extended · KAPITEL 1 · Wissenskarten, Ziele, Abschluss
    absaetze = Lesetext · begriffe · original = Originalquelle · fragen: Stufe 1 bis 3
    Belege mit Seiten: sek/quellen_k1.md
    ========================================================================== */
@@ -8672,7 +8672,7 @@ neu("w_landesstreik", {
   k.hoffnungSaetze = ["", "", ""];
 }
 /* ==========================================================================
-   SEK · KAPITEL 2 · Gespräche und Brief
+   Extended · KAPITEL 2 · Gespräche und Brief
    Gleicher Ablauf, gleiche Merker und Wahl-Namen wie in der gemeinsamen Fassung (Karma und Rückblick hängen daran).
    Familie Brandt, Rosenthals, Nachbarn und Brief sind erfunden. Die Ereignisse sind echt. Belege: sek/quellen_k2.md
    ========================================================================== */
@@ -9079,7 +9079,7 @@ Object.assign(DATEN.skripte, {
   k2_lotte_nov: [ { wenn:"k2_knopf_da", dann:[ { s:"lotte", t:"Der schönste ist immer noch der goldene. Der von dir!" } ], sonst:[ { s:"lotte", t:"Schau, mein grösster Knopf! Von Frau Rosenthal." } ] } ]
 });
 
-/* Vrenis Brief für die Sek (erfunden, Ereignisse echt) */
+/* Vrenis Brief für die Extended (erfunden, Ereignisse echt) */
 Object.assign(DATEN.briefe.k2_vreni, { zeilen: [
   "{lieb} {name}",
   "Mama redet immer noch davon, dass Tante Anna gewählt hat. Danach wäscht sie jedes Mal sehr laut ab.",
@@ -9090,7 +9090,7 @@ Object.assign(DATEN.briefe.k2_vreni, { zeilen: [
   "Gib Lotte einen Kuss." ],
   gruss: "Deine Cousine Vreni" });
 /* ==========================================================================
-   SEK · KAPITEL 2 · Wissenskarten, Ziele, Abschluss
+   Extended · KAPITEL 2 · Wissenskarten, Ziele, Abschluss
    absaetze = Lesetext · begriffe · original = Originalquelle · fragen: Stufe 1 bis 3
    Belege mit Seiten: sek/quellen_k2.md
    ========================================================================== */
@@ -9366,7 +9366,7 @@ neu("w2_schweiz_frauen", {
 Object.assign(DATEN.zahlbilder.z2_reparationen, { titel: "132 Milliarden Goldmark", einheit: "Mrd. Goldmark",
   merksatz: "Verlangt sind 132 Milliarden Goldmark. Bis 1932 zahlt Deutschland rund 25 Milliarden. Das ist etwa ein Fünftel." });
 /* ==========================================================================
-   SEK · KAPITEL 3 · Gespräche (Inflation 1923)
+   Extended · KAPITEL 3 · Gespräche (Inflation 1923)
    Gleicher Ablauf, gleiche Merker und Wahl-Namen wie in der gemeinsamen Fassung (Karma und Täterweg hängen daran).
    Familie Brandt, Rosenthals, Willi, Frau Lange und ihre Preise am 2. November sind erfunden. Die Ereignisse sind echt.
    ========================================================================== */
@@ -9780,7 +9780,7 @@ Object.assign(DATEN.skripte, {
   ]
 });
 
-/* Vrenis Brief für die Sek */
+/* Vrenis Brief für die Extended */
 Object.assign(DATEN.briefe.k3_vreni, { zeilen: [
   "{lieb} {name}",
   "Ein Brot für Milliarden! Ich habe es im Laden erzählt. Die Chefin meinte, ich hätte mich um ein paar Nullen vertan.",
@@ -9790,7 +9790,7 @@ Object.assign(DATEN.briefe.k3_vreni, { zeilen: [
   "Die Schokolade ist für Lotte. Sag ihr, sie sei mehr wert als jede Milliarde." ],
   gruss: "Haltet durch! Deine Cousine Vreni" });
 /* ==========================================================================
-   SEK · KAPITEL 3 · Wissenskarten (Inflation 1923)
+   Extended · KAPITEL 3 · Wissenskarten (Inflation 1923)
    absaetze = Lesetext · begriffe · original = Originalquelle · fragen: Stufe 1 bis 3
    Belege: sek/quellen_k3.md und kapitel/k3_bericht.md
    ========================================================================== */
@@ -10064,7 +10064,7 @@ neu("w3_schweiz", {
   k.hoffnungSaetze = ["", "", ""];
 }
 /* ==========================================================================
-   SEK · KAPITEL 4 · Gespräche (Goldene Zwanziger 1928)
+   Extended · KAPITEL 4 · Gespräche (Goldene Zwanziger 1928)
    Gleicher Ablauf, gleiche Merker und Wahl-Namen wie in der gemeinsamen Fassung (Karma und Täterweg hängen daran).
    Karl (Werkhalle) und Grete (Büro) haben eigene Sätze: über figur=… und über k.woerter am Schluss dieser Datei.
    Familie Brandt, Hilde, Herr Krull, der Film, das Kino und die «Libelle» sind erfunden. Die Ereignisse sind echt.
@@ -10483,7 +10483,7 @@ Object.assign(DATEN.skripte, {
   Object.assign(w.karl, { arbeit_satz: "Du baust Elektromotoren zusammen. Seit das Band läuft, machst du immer weniger Handgriffe, aber immer schneller.",
     traum: "Mechaniker, wie du es immer wolltest. Vom Fliessband hatte niemand etwas gesagt.", hilde_satz: "Dreihundert Spulen heute. Ich wickle schon im Schlaf." }); }
 
-/* Vrenis Brief für die Sek */
+/* Vrenis Brief für die Extended */
 Object.assign(DATEN.briefe.k4_vreni, { zeilen: [
   "{lieb} {name}",
   "Ich bin jetzt Telefonistin in Zürich! Den ganzen Tag verbinde ich Herren, die einander nichts zu sagen haben.",
@@ -10493,7 +10493,7 @@ Object.assign(DATEN.briefe.k4_vreni, { zeilen: [
   "In St. Gallen steht wieder eine Fabrik leer. Papa schreibt nur noch kurze Briefe." ],
   gruss: "Grüss Lotte und tanz für mich mit! Deine Vreni" });
 /* ==========================================================================
-   SEK · KAPITEL 4 · Wissenskarten (Goldene Zwanziger 1928)
+   Extended · KAPITEL 4 · Wissenskarten (Goldene Zwanziger 1928)
    absaetze = Lesetext · begriffe · original = Originalquelle · fragen: Stufe 1 bis 3
    Belege: sek/quellen_k4.md und kapitel/k4_bericht.md
    ========================================================================== */
@@ -10742,7 +10742,7 @@ neu("w4_saffa", {
   k.hoffnungSaetze = ["", "", ""];
 }
 /* ==========================================================================
-   SEK · KAPITEL 5 · Gespräche (1929 bis 1932)
+   Extended · KAPITEL 5 · Gespräche (1929 bis 1932)
    Gleicher Ablauf, gleiche Merker und Wahl-Namen wie in der gemeinsamen Fassung (Karma und Täterweg hängen daran).
    k5_simon32: Aufbau der ersten drei Einträge nicht ändern (k9_zkarma ersetzt Platz 1 und 2).
    k5_versammlung: Wahl k5_beitritt bleibt auf der obersten Ebene, Antwort beginnt mit «Nein.».
@@ -11113,7 +11113,7 @@ Object.assign(DATEN.skripte, {
     sonst:[ { s:"lotte", t:"Vielleicht wird ja jetzt alles besser." } ] } ]
 });
 
-/* Vrenis Brief für die Sek */
+/* Vrenis Brief für die Extended */
 Object.assign(DATEN.briefe.k5_vreni, { zeilen: [
   "{lieb} {name}",
   "Mutter schreibt, Onkel Wilhelm sei noch immer ohne Arbeit. Sag ihm, er ist nicht der einzige tüchtige Mann, der stempeln muss.",
@@ -11123,7 +11123,7 @@ Object.assign(DATEN.briefe.k5_vreni, { zeilen: [
   gruss: "Schreib bald, und umarme Ruth von mir. Deine Cousine Vreni",
   fussnote: "Erfundener Brief. Die Ereignisse sind echt: Krise in der Schweiz ab Sommer 1930, Verschrottung von Stickmaschinen, «Neue Front» in Zürich (gegründet 1930)." });
 /* ==========================================================================
-   SEK · KAPITEL 5 · Wissenskarten (1929 bis 1932)
+   Extended · KAPITEL 5 · Wissenskarten (1929 bis 1932)
    absaetze = Lesetext · begriffe · original = Originalquelle · fragen: Stufe 1 bis 3
    Fragetypen: (ohne typ) eine Antwort richtig, r = Index · mehr: auswahl + richtig · zuordnen: spalten + aussagen · kurz: muster + kriterien
    Belege mit Seiten: sek/quellen_k5.md
@@ -11389,9 +11389,9 @@ neu("w5_schweiz", {
 }
 
 /* ==========================================================================
-   SEK · KAPITEL 6 · Gespräche
+   Extended · KAPITEL 6 · Gespräche
    Gleicher Ablauf, gleiche Merker und Wahl-Namen wie in der gemeinsamen Fassung (Karma und Täterweg hängen daran).
-   Neu für die Sek: längere Sätze, mehr Gründe, Entscheidungen mit Folgen (Hausdurchsuchung im Mai).
+   Neu für die Extended: längere Sätze, mehr Gründe, Entscheidungen mit Folgen (Hausdurchsuchung im Mai).
    Familie Brandt, Rosenthals, Paul, Herr Bauer und alles, was ihnen geschieht, ist erfunden. Die Ereignisse sind echt.
    ========================================================================== */
 Object.assign(DATEN.skripte, {
@@ -11742,7 +11742,7 @@ Object.assign(DATEN.skripte, {
   ]
 });
 
-/* Vrenis Brief für die Sek */
+/* Vrenis Brief für die Extended */
 Object.assign(DATEN.briefe.k6_vreni, { zeilen: [
   "{lieb} {name}",
   "Ich arbeite jetzt beim Telefonamt in St. Gallen. Glaub mir, da hört man einiges. Ist Onkel Wilhelm in Sicherheit?",
@@ -11752,7 +11752,7 @@ Object.assign(DATEN.briefe.k6_vreni, { zeilen: [
   gruss: "Pass auf dich auf. Deine Cousine Vreni" });
 
 /* ==========================================================================
-   SEK · KAPITEL 6 · Wissenskarten
+   Extended · KAPITEL 6 · Wissenskarten
    absaetze = Lesetext · begriffe · original = Originalquelle · fragen: Stufe 1 bis 3
    Fragetypen: (ohne typ) eine Antwort richtig, r = Index · mehr: auswahl + richtig · zuordnen: spalten + aussagen · kurz: muster + kriterien
    Belege mit Seiten: sek/quellen_k6.md
@@ -12003,7 +12003,7 @@ neu("w6_schweiz", {
   k.hoffnungSaetze = ["", "", ""];
 }
 /* ==========================================================================
-   SEK · KAPITEL 7 · Gespräche (1935 bis Januar 1939)
+   Extended · KAPITEL 7 · Gespräche (1935 bis Januar 1939)
    Gleicher Ablauf, gleiche Merker und Wahl-Namen wie in der gemeinsamen Fassung (Karma und Täterweg hängen daran).
    Vom Täterweg mitbenutzt (müssen für beide Wege stimmen): k7_intro, k7_radio, k7_lotte35_2, k7_kalender, k7_foto, k7_fenster, k7_tuer, k7_strasse36_intro, k7_litfass36, k7_auftrag36, k7_bauer36_2,
    k7_laden36, k7_heim36, k7_okt_intro, k7_brief_lesen, k7_mutter38, k7_vater38, k7_laden38, k7_paul38_2, k7_bauer38_2, k7_schild38, k7_noch_nicht, k7_hof_intro,
@@ -12434,7 +12434,7 @@ Object.assign(DATEN.skripte, {
   k7_ruth_bhf_2: [ { s:"ruth", t:"Noch ein paar Minuten." } ]
 });
 
-/* Vrenis Brief für die Sek */
+/* Vrenis Brief für die Extended */
 Object.assign(DATEN.briefe.k7_vreni, { zeilen: [
   "{lieb} {name}",
   "Diesen Brief bringt dir ein Bekannter. Du wirst gleich verstehen, warum.",
@@ -12444,7 +12444,7 @@ Object.assign(DATEN.briefe.k7_vreni, { zeilen: [
   "Wie geht es Ruth?" ],
   gruss: "Deine Cousine Vreni" });
 /* ==========================================================================
-   SEK · KAPITEL 7 · Wissenskarten (1935 bis Januar 1939)
+   Extended · KAPITEL 7 · Wissenskarten (1935 bis Januar 1939)
    absaetze = Lesetext · begriffe · original = Originalquelle · fragen: Stufe 1 bis 3
    Fragetypen: (ohne typ) eine Antwort richtig, r = Index · mehr: auswahl + richtig · zuordnen: spalten + aussagen · kurz: muster + kriterien
    Belege mit Seiten: sek/quellen_k7.md
@@ -12713,7 +12713,7 @@ neu("w7_flucht", {
   k.hoffnungSaetze = ["", "", ""];
 }
 /* ==========================================================================
-   SEK · KAPITEL 8 · Gespräche
+   Extended · KAPITEL 8 · Gespräche
    Gleicher Ablauf, gleiche Merker und Wahl-Namen wie in der gemeinsamen Fassung (Karma und Täterweg hängen daran).
    k8_paul_hof: Täterweg fügt nach der dritten Stelle ein. k8_vater_schluss: Karma fügt nach Vaters erstem Satz ein.
    Familie Brandt, Rosenthals, Paul, Herr Bauer und alles, was ihnen geschieht, ist erfunden. Die Ereignisse sind echt.
@@ -13017,7 +13017,7 @@ Object.assign(DATEN.skripte, {
   ]
 });
 
-/* Briefe für die Sek */
+/* Briefe für die Extended */
 Object.assign(DATEN.briefe.k8_ruth, { zeilen: [
   "{lieb} {name}",
   "Stell dir vor, ich trage ein Häubchen. Seit sieben Monaten bin ich Hausmädchen, und der Toast brennt mir immer noch an.",
@@ -13038,7 +13038,7 @@ Object.assign(DATEN.briefe.k8_vreni, { zeilen: [
   gruss: "Deine Cousine Vreni",
   fussnote: "Erfundener Brief. Die Ereignisse sind echt: Landesausstellung in Zürich 1939, Wahl von General Guisan am 30. August, Mobilmachung Anfang September, Visumspflicht für alle Ausländer ab 5. September 1939." });
 /* ==========================================================================
-   SEK · KAPITEL 8 · Wissenskarten
+   Extended · KAPITEL 8 · Wissenskarten
    absaetze = Lesetext · begriffe · original = Originalquelle · fragen: Stufe 1 bis 3
    Belege mit Seiten: sek/quellen_k8.md
    ========================================================================== */
@@ -13331,7 +13331,7 @@ neu("w8_danach", {
   k.hoffnungSaetze = ["", "", ""];
 }
 /* ==========================================================================
-   SEK · TÄTERWEG · Kapitel 5 bis 8 (Fassung vom 28.12.2026, ersetzt beim Sek-Bau kapitel/k9_taeterweg_daten.js)
+   Extended · TÄTERWEG · Kapitel 5 bis 8 (Fassung vom 28.12.2026, ersetzt beim Extended-Bau kapitel/k9_taeterweg_daten.js)
    Technik, Reihenfolge, Merker, fx, Bedingungen und Wahl-Kennungen sind gleich wie im Original. Neu sind nur die Texte.
    Version 9: Wer mitmacht, redet auch so. Lotte ist jetzt die, die zweifelt und fragt, nicht umgekehrt.
    Nach dem Novemberpogrom entscheidet die Figur selbst: austreten oder bleiben. Danach pocht Ruth auf die alte Zeit.
@@ -14212,7 +14212,7 @@ neu("w8_danach", {
   ];
 })();
 /* ==========================================================================
-   SEK · KARMA (Fassung vom 28.12.2026, ersetzt beim Sek-Bau kapitel/k9_zkarma_daten.js)
+   Extended · KARMA (Fassung vom 28.12.2026, ersetzt beim Extended-Bau kapitel/k9_zkarma_daten.js)
    Technik, Merker, fx und Kennungen sind gleich wie im Original. Neu sind nur Antwort- und Reaktionstexte.
    Zusätzliche Antworten, Taten, Leute, die nicht mehr reden
    Karma −10 bis +10. option.ab = Karma mindestens, option.bis = Karma höchstens (sonst sichtbar, aber gesperrt).
@@ -14388,7 +14388,7 @@ neu("w8_danach", {
   const m = h.findIndex(t => t.includes("Antworten mit 1, 2, 3")); if (m >= 0) h[m] = h[m].replace("1, 2, 3", "1 bis 5");
 })();
 /* ==========================================================================
-   SEK · RÜCKBLICK nach Kapitel 8 (Fassung vom 28.12.2026, ersetzt beim Sek-Bau kapitel/k9_zrueckblick_daten.js)
+   Extended · RÜCKBLICK nach Kapitel 8 (Fassung vom 28.12.2026, ersetzt beim Extended-Bau kapitel/k9_zrueckblick_daten.js)
    Kennungen, Bedingungen und Reihenfolge sind gleich wie im Original, dazu r_hilf38_t für den Täterweg. Neu sind die Texte. Titel: «Das Haus Ackerstrasse 112»
    Jede wichtige Entscheidung ist ein Fenster. gut: 1 = leuchtet, 0 = schwaches Licht, −1 = bleibt dunkel.
    ich = was du getan hast, folge = was es in der Welt bewirkt hat, anders = was möglich gewesen wäre.
@@ -14443,15 +14443,15 @@ DATEN.rueckblick = [
 ];
 
 /* ==========================================================================
-   SEK · allgemeine Angaben (nach allen Kapiteln)
+   Extended · allgemeine Angaben (nach allen Kapiteln)
    ========================================================================== */
-Object.assign(DATEN, { speicherSchluessel: "zdk_spielstand_sek_v2", reiheTitel: "Sek-Version · Acht Kapitel" });
-/* Zusatzantworten aus dem Karma-Teil an die Sek anpassen */
+Object.assign(DATEN, { speicherSchluessel: "zdk_spielstand_sek_v2", ausgabe: "Extended", reiheTitel: "Extended · Acht Kapitel" });
+/* Zusatzantworten aus dem Karma-Teil an die Extended anpassen */
 { const suche = (l, f) => { for (const x of l || []) { if (x.wahl) for (const w of x.wahl) { if (f(w)) return w; const r = suche(w.dann, f); if (r) return r; } for (const k of ["dann", "sonst"]) { const r = suche(x[k], f); if (r) return r; } } return null; };
-  const d = suche(DATEN.skripte.k6_simon, w => [].concat(w.merk).includes("k6_daneben")), h = suche(DATEN.skripte.k6_lotte_mai, w => w.t.includes("Gedicht von Heine")); if (!d || !h) throw new Error("Sek: Zusatzantwort fehlt");
+  const d = suche(DATEN.skripte.k6_simon, w => [].concat(w.merk).includes("k6_daneben")), h = suche(DATEN.skripte.k6_lotte_mai, w => w.t.includes("Gedicht von Heine")); if (!d || !h) throw new Error("Extended: Zusatzantwort fehlt");
   d.ab = 1; d.grund = "Vor allen Leuten? Dafür müsstest du schon früher etwas gewagt haben."; h.ab = 2; h.merk = "k6_lotte_heine"; }
-DATEN.kapitel.forEach(k => { delete k.hoffnungSaetze; delete k.hoffnungSaetzeTaeter; });   // Karma-Sätze: In der Sek steht die Bilanz im Ergebnis
-{ const h = DATEN.hilfe, weg = t => { const i = h.findIndex(x => x.startsWith(t)); if (i < 0) throw new Error("Sek: Hilfetext fehlt " + t); h.splice(i, 1); };
+DATEN.kapitel.forEach(k => { delete k.hoffnungSaetze; delete k.hoffnungSaetzeTaeter; });   // Karma-Sätze: In der Extended steht die Bilanz im Ergebnis
+{ const h = DATEN.hilfe, weg = t => { const i = h.findIndex(x => x.startsWith(t)); if (i < 0) throw new Error("Extended: Hilfetext fehlt " + t); h.splice(i, 1); };
   weg("Karma (oben links)"); weg("Manche Antworten sind gesperrt"); weg("Achte auf Dinge am Boden"); weg("Am Schluss jedes Kapitels"); weg("Zu jeder Wissenskarte");
   h.push("Das Spiel zeigt dir nicht sofort, was deine Entscheidungen bewirken. Das erfährst du am Schluss. Dort siehst du auch, welche Entscheidungen gezählt haben.",
     "Antworten mit 🔒 sind gesperrt. Dafür traust du dir zu wenig zu, oder andere vertrauen dir zu wenig. Frühere Entscheidungen verändern das.",
@@ -20519,7 +20519,7 @@ const KARTE = (() => {
       function bereit() {
         if (!m.aktiv()) return;
         B.beiTipp = null;
-        if (o.auswahl) {   // einfache Fassung (Kleinklasse): Kilometer stehen bei den Streifen, Antwort antippen statt eintippen
+        if (o.auswahl) {   // einfache Fassung: Kilometer stehen bei den Streifen, Antwort antippen statt eintippen
           const kn = o.auswahl.map((v, i) => { const b = el("button", { class: "kt-gross kt-wahl", "data-km": v, onclick: () => {
             const vorher = fehler; pruefe(v); if (fehler > vorher && !fertigGemessen) b.disabled = true; if (fertigGemessen) kn.forEach(x => x.disabled = true); } }, `${i + 1} · etwa ${v} km`); return b; });
           m.taste(e => { const b = kn[+e.key - 1]; if (b && !b.disabled && !fertigGemessen) { e.preventDefault(); b.click(); } });
@@ -23435,7 +23435,7 @@ function hausaufgabenCode(nr, figur, ta) {
   const merker = ta ? ["k5_versammlung"].concat(nr >= 7 ? ["k6_t_gegangen"] : [], nr === 8 ? ["k7_t_krank", "k7_t_austritt"] : []) : [];
   return kurzCodeBauen({ nr, figur, ha: true, ta, aus: ta && nr === 8, karma: ta && nr < 8 ? -3 : 0, merker });
 }
-const SPIEL_ADRESSE = "https://kingofwar1918.github.io/vibecoding/rzg-lernspiel-sek/";
+const SPIEL_ADRESSE = "https://kingofwar1918.github.io/vibecoding/rzg-lernspiel-extended/";
 function spielAdresse() { return /^https?:$/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname) ? location.href.split("#")[0] : SPIEL_ADRESSE; }
 async function kopieren(text, knopf, fertig = "✓ Kopiert") {
   let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
@@ -24200,14 +24200,14 @@ function ergebnisZeigen() {
 function start() {
   Q = zielQualitaet();
   texturenBauen(); lichtLeinwand(); anpassen(); Stimme.init();
-  document.title = DATEN.titel + " – Rollenspiel zur Zwischenkriegszeit";
+  document.title = `${DATEN.titel} · ${DATEN.ausgabe}`;
   R.titel = {}; titelZeigen(); codeAusAdresse();
   requestAnimationFrame(schleife);
 }
 window.__zdk = { get S() { return S; }, R, starte, wechsel, springe, get SPRUENGE() { return KAP().spruenge; }, kapitelStarten, kapitelSprung, stelleSprung, taeterSprung, KAP, karteZeigen, endeZeigen, geheZuUndTu, naechstes, briefZeigen, datumKarte, MINI, miniStarten, miniProbe, bildtafel, rueckblickZeigen, rueckblickWaehlen, kurzCodeBauen, kurzCodeLesen, meinKurzCode, hausaufgabenCode, optionSperre, abspannZeigen, dunkelZeigen, bed, fuehreAus, zahlbildZeigen, reflexionZeigen, ergebnisZeigen };
 
 /* ==========================================================================
-   SEK-VERSION: Technik (überschreibt einzelne Funktionen der gemeinsamen Engine)
+   Extended-VERSION: Technik (überschreibt einzelne Funktionen der gemeinsamen Engine)
    - Karma bleibt während des Spiels verborgen und erscheint erst am Kapitelende
    - Wissenskarten mit Begriffen und Originalquellen, die Quelle steht neben der Frage
    - Fragetypen: mc (eine richtig), mehr (mehrere richtig), zuordnen (Aussagen einordnen), kurz (eigene Antwort, Selbstvergleich)

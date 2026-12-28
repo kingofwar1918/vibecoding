@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Zwischen den Kriegen – Kapitel 1</title>
+<title>Zwischen den Kriegen</title>
 <style>
 :root{
   --s:1; --tap:48px;
@@ -328,7 +328,7 @@ button[disabled]{opacity:.45;cursor:default}
 const DATEN = {
   titel: "Zwischen den Kriegen",
   untertitel: "Berlin 1918–1939 · Ein Rollenspiel",
-  reiheTitel: "Acht Kapitel · Berlin 1918–1939",
+  ausgabe: "Regular", reiheTitel: "Regular · Acht Kapitel",
   kapitelTitel: "Kapitel 1: November 1918",
   lehrerPin: "2718",            // für «Für die Lehrperson» im Menü; vor dem Einsatz ändern
   speicherSchluessel: "zdk_spielstand_v1",
@@ -15192,7 +15192,7 @@ const KARTE = (() => {
       function bereit() {
         if (!m.aktiv()) return;
         B.beiTipp = null;
-        if (o.auswahl) {   // einfache Fassung (Kleinklasse): Kilometer stehen bei den Streifen, Antwort antippen statt eintippen
+        if (o.auswahl) {   // einfache Fassung: Kilometer stehen bei den Streifen, Antwort antippen statt eintippen
           const kn = o.auswahl.map((v, i) => { const b = el("button", { class: "kt-gross kt-wahl", "data-km": v, onclick: () => {
             const vorher = fehler; pruefe(v); if (fehler > vorher && !fertigGemessen) b.disabled = true; if (fertigGemessen) kn.forEach(x => x.disabled = true); } }, `${i + 1} · etwa ${v} km`); return b; });
           m.taste(e => { const b = kn[+e.key - 1]; if (b && !b.disabled && !fertigGemessen) { e.preventDefault(); b.click(); } });
@@ -18873,7 +18873,7 @@ function ergebnisZeigen() {
 function start() {
   Q = zielQualitaet();
   texturenBauen(); lichtLeinwand(); anpassen(); Stimme.init();
-  document.title = DATEN.titel + " – Rollenspiel zur Zwischenkriegszeit";
+  document.title = `${DATEN.titel} · ${DATEN.ausgabe}`;
   R.titel = {}; titelZeigen(); codeAusAdresse();
   requestAnimationFrame(schleife);
 }
