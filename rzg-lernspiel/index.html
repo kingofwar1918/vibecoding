@@ -1001,7 +1001,7 @@ const DATEN = {
       titel:"Revolution in Berlin", jahr:"9. November 1918", bild:"lastauto_9nov",
       nachweis:"9. November 1918: Ein Lastauto mit Matrosen und Soldaten fährt durch das Brandenburger Tor. Bundesarchiv, Bild 183-B0527-0001-810 / Fotograf unbekannt / CC-BY-SA 3.0. Leicht bearbeitet (Kontrast, Tonung).",
       punkte:[
-        "Angefangen hat es Anfang November in Kiel. Dort meutern die Matrosen.",
+        "Ende Oktober gehorchen Matrosen vor Wilhelmshaven den Offizieren nicht mehr. Anfang November beginnt in Kiel der Aufstand.",
         "Am Morgen des 9. November streiken in Berlin die Arbeiter.",
         "Viele Soldaten machen mit. Sie gehorchen den Offizieren nicht mehr.",
         "Überall gründen sie Arbeiter- und Soldatenräte. Die Räte wollen mitbestimmen."
@@ -1049,13 +1049,13 @@ const DATEN = {
     },
     w_republik: {
       titel:"Zwei Republiken an einem Tag", jahr:"9. November 1918", bild:"scheidemann",
-      nachweis:"Philipp Scheidemann an einem Fenster, 9. November 1918. Bundesarchiv, Bild 175-01448 / CC-BY-SA 3.0. Leicht bearbeitet (Kontrast, Tonung).",
+      nachweis:"Philipp Scheidemann an einem Fenster. Das Archiv nennt den 9. November 1918. Wahrscheinlich ist das Foto nachgestellt. Bundesarchiv, Bild 175-01448 / CC-BY-SA 3.0. Leicht bearbeitet (Kontrast, Tonung).",
       punkte:[
         "Um 14 Uhr ruft Philipp Scheidemann (SPD) am Reichstag die Republik aus.",
         "Etwa zwei Stunden später ruft Karl Liebknecht beim Berliner Schloss die «freie sozialistische Republik» aus.",
         "Scheidemann will Wahlen und ein Parlament. Liebknecht will eine Republik der Arbeiterräte.",
         "Republik heisst: Kein Kaiser und kein König bestimmt mehr. Das Volk wählt.",
-        "Bilddetektiv: Das Archiv nennt zwei Orte für dieses Foto, den Reichstag und die Reichskanzlei. Wo es genau entstand, ist nicht sicher."
+        "Bilddetektiv: Das Archiv nennt zwei Orte: den Reichstag und die Reichskanzlei. Der Ort ist nicht sicher. Wahrscheinlich ist das Foto nachgestellt."
       ],
       quelle:"LeMO: «Ausrufung der Republik durch Scheidemann» und «Revolution 1918/19»; Landeszentrale für politische Bildung Baden-Württemberg: «Novemberrevolution 1918/19».",
       fragen:[
@@ -1130,10 +1130,10 @@ const DATEN = {
       nachweis:"Zürich, November 1918: Streikende stehen auf dem Paradeplatz der Kavallerie gegenüber. Foto: unbekannt. Gemeinfrei, Wikimedia Commons. Leicht bearbeitet (Kontrast, Tonung).",
       zahlbild:"z1_landesstreik",
       punkte:[
-        "Auch in der Schweiz ist die Not gross. Die Preise steigen, viele Familien haben zu wenig zu essen.",
+        "Auch in der Schweiz ist die Not gross. Die Preise steigen, viele Familien haben zu wenig zu essen. Am 7. November marschieren Soldaten in Zürich ein. Das macht viele Arbeiter wütend.",
         "Vom 12. bis 14. November 1918 streiken rund 250’000 Arbeiterinnen und Arbeiter.",
         "Sie fordern zum Beispiel die 48-Stunden-Woche, das Frauenstimmrecht und eine Alters- und Invalidenversicherung.",
-        "Der Bundesrat bietet fast 100’000 Soldaten auf. Nach drei Tagen wird der Streik abgebrochen.",
+        "Fast 100’000 Soldaten stehen bereit. Nach drei Tagen wird der Streik abgebrochen.",
         "In Grenchen erschiessen Soldaten drei Streikende.",
         "Einige Forderungen werden später erfüllt: die AHV 1948, das Frauenstimmrecht erst 1971."
       ],
@@ -1189,7 +1189,7 @@ DATEN.kapitel.push({
     reihenfolge: {
       auftrag: "Bring die Ereignisse in die richtige Reihenfolge. Das früheste kommt nach oben.",
       ereignisse: [  // in der richtigen Reihenfolge
-        { t:"In Kiel meutern die Matrosen.", d:"Anfang November 1918" },
+        { t:"In Kiel beginnt der Aufstand der Matrosen.", d:"Anfang November 1918" },
         { t:"Scheidemann ruft in Berlin die Republik aus.", d:"9. November 1918" },
         { t:"Der Waffenstillstand tritt in Kraft.", d:"11. November 1918" },
         { t:"In der Schweiz beginnt der Landesstreik.", d:"12. November 1918" },
@@ -1702,7 +1702,7 @@ Object.assign(DATEN.skripte, {
   k2_wl_pagel: [
     { setze:"k2_wl_pagel" },
     { s:"pagel", t:"{name}, ich weiss nicht, was ich wählen soll." },
-    { s:"pagel", t:"Mein Mann hat mir gesagt, wo ich das Kreuz machen soll." },
+    { s:"pagel", t:"Mein Mann hat mir den Zettel seiner Partei gegeben." },
     { id:"k2_pagel_wahl", wahl:[
       { t:"Die Wahl ist geheim. Niemand sieht Ihren Zettel. Entscheiden Sie selbst!", fx:{ karma:1 }, merk:"k2_pagel_geheim", dann:[
         { s:"pagel", t:"Geheim? Auch vor meinem Mann?" },
@@ -1745,13 +1745,13 @@ Object.assign(DATEN.skripte, {
   k2_wl_helfer: [
     { s:"k2_wahlhelfer", t:"Guten Tag. Ich bin Lehrer hier. Heute bin ich Wahlhelfer." },
     { s:"k2_wahlhelfer", t:"Bist du schon 20? Nein? Dann musst du leider noch warten." },
-    { s:"k2_wahlhelfer", t:"Wer wählen will, zeigt die Ausweiskarte. Dann bekommt er einen Stimmzettel." },
-    { s:"k2_wahlhelfer", t:"In der Wahlzelle macht man ein Kreuz. Ganz allein. Niemand schaut zu." }
+    { s:"k2_wahlhelfer", t:"Wer wählen will, zeigt die Ausweiskarte. Dann bekommt er einen Umschlag." },
+    { s:"k2_wahlhelfer", t:"In der Wahlzelle steckt man den Zettel in den Umschlag. Ganz allein. Niemand schaut zu." }
   ],
   k2_wl_waehlen: [
     { setze:"k2_wl_fertig" },
     { s:"ich", t:"Meine Mutter ist bereit zum Wählen." },
-    { s:"k2_wahlhelfer", t:"Bitte schön, Frau Brandt. Hier ist Ihr Stimmzettel und ein Umschlag." },
+    { s:"k2_wahlhelfer", t:"Bitte schön, Frau Brandt. Hier ist Ihr Umschlag." },
     { npcPos:[ { id:"mutter", x:1320, dir:1 } ] },
     { t:"Mutter verschwindet hinter der Wahlzelle. Es dauert lange." },
     { npcPos:[ { id:"mutter", x:1200, dir:-1 } ] },
@@ -1891,7 +1891,7 @@ Object.assign(DATEN.skripte, {
   k2_bauer_nov_wieder: [ { s:"bauer", t:"Von hinten erdolcht. So war es. Basta." } ],
   k2_lehmann_nov: [ { s:"lehmann", t:"Lügen sind manchmal stärker als die Wahrheit. Das macht mir Angst." } ],
   k2_simon_nov: [ { s:"simon_rosenthal", t:"Ich habe in diesem Krieg 12’000 jüdische Kameraden verloren. Das vergisst man schnell." },
-                  { s:"simon_rosenthal", t:"Wir jüdischen Frontsoldaten haben jetzt einen Bund gegründet. Wir wehren uns." } ],
+                  { s:"simon_rosenthal", t:"Wir jüdischen Frontsoldaten haben dieses Jahr einen Bund gegründet. Wir wehren uns." } ],
   k2_ruth_nov: [
     { setze:"k2_nov_ruth" },
     { s:"ruth", t:"Hast du Herrn Bauer gehört? Er hetzt jeden Tag." },
@@ -2005,7 +2005,7 @@ Object.assign(DATEN.karten, {
     punkte:[
       "Gewählt wird die Nationalversammlung. Sie soll eine Verfassung für die Republik schreiben.",
       "Vor der Wahl bekommt man eine Ausweiskarte. Darauf steht, wo und wann man wählt.",
-      "Gewählt wird geheim: Man macht sein Kreuz allein in einer Wahlzelle.",
+      "Die Zettel kommen von den Parteien. Man steckt einen davon allein in den Umschlag. Das heisst: Die Wahl ist geheim.",
       "Stärkste Partei wird die SPD von Friedrich Ebert. Sie bekommt 37,9 von 100 Stimmen.",
       "Die Nationalversammlung trifft sich ab 6. Februar 1919 in Weimar. In Berlin ist es zu unruhig."
     ],
@@ -2085,11 +2085,11 @@ Object.assign(DATEN.karten, {
     punkte:[
       "Artikel 231 des Vertrags sagt: Deutschland und seine Verbündeten sind für den Krieg verantwortlich.",
       "Daraus folgt: Deutschland muss für die Kriegsschäden bezahlen. Das nennt man Reparationen.",
-      "Wie viel, steht 1919 noch nicht fest. 1921 wird die Summe festgelegt: 132 Milliarden Mark.",
+      "Wie viel, steht 1919 noch nicht fest. 1921 wird die Summe festgelegt: 132 Milliarden Goldmark. Goldmark heisst: Das Geld behält seinen Wert.",
       "Bis 1932 zahlt Deutschland davon rund 25 Milliarden.",
       "Viele Deutsche fühlen sich gedemütigt. Rechte Gruppen hetzen deshalb gegen die Republik."
     ],
-    quelle:"LeMO: «Reparationen» (Artikel 231, Londoner Zahlungsplan 1921: 132 Milliarden Mark, bis 1932 rund 25 Milliarden Goldmark gezahlt); LeMO: «Der Versailler Vertrag».",
+    quelle:"LeMO: «Reparationen» (Artikel 231, Londoner Zahlungsplan 1921: 132 Milliarden Goldmark, bis 1932 rund 25 Milliarden Goldmark gezahlt); LeMO: «Der Versailler Vertrag».",
     fragen:[
       { stufe:1, f:"Was sind Reparationen?",
         a:["Zahlungen für die Kriegsschäden","Reparaturen an kaputten Panzern","Geschenke an die heimgekehrten Soldaten"], r:0,
@@ -2293,11 +2293,11 @@ Object.assign(DATEN.zahlbilder, {
     reihen: [ { text: "Land, das Deutschland verliert", wert: 70579, farbe: "#7a2a22", notiz: "Etwa ein Siebtel des Deutschen Reichs" },
               { text: "Die ganze Schweiz", wert: 41285, farbe: "#2e6b43", notiz: "Vom Bodensee bis zum Genfersee" } ],
     merksatz: "Deutschland verliert über 70’000 km² Land. Das ist mehr als anderthalbmal die ganze Schweiz." },
-  z2_reparationen: { titel: "132 Milliarden Mark", jahr: "1921 bis 1932", intro: "1 Milliarde sind 1000 Millionen. Wie viel verlangen die Sieger? Und wie viel zahlt Deutschland wirklich?",
-    typ: "balken", einheit: "Milliarden Mark",
+  z2_reparationen: { titel: "132 Milliarden Goldmark", jahr: "1921 bis 1932", intro: "1 Milliarde sind 1000 Millionen. Wie viel verlangen die Sieger? Und wie viel zahlt Deutschland wirklich?",
+    typ: "balken", einheit: "Mrd. Goldmark",
     reihen: [ { text: "Verlangt: Summe von 1921", wert: 132, farbe: "#7a2a22", notiz: "Das ist eine 132 mit 9 Nullen." },
               { text: "Wirklich bezahlt bis 1932", wert: 25, farbe: "#2e6b43", notiz: "1932 werden die Reparationen beendet." } ],
-    merksatz: "Verlangt sind 132 Milliarden Mark. Bis 1932 zahlt Deutschland rund 25 Milliarden. Das ist etwa ein Fünftel." }
+    merksatz: "Verlangt sind 132 Milliarden Goldmark. Bis 1932 zahlt Deutschland rund 25 Milliarden. Das ist etwa ein Fünftel." }
 });
 
 /* ==========================================================================
@@ -2599,11 +2599,12 @@ Object.assign(DATEN.skripte, {
         { s:"pagel", t:"Dass meine Mark nichts mehr wert ist, ist nicht ihre Sorge." } ] }
     ]}
   ],
-  k3_pagel_2: [ { s:"pagel", t:"Lauf. Wer heute wartet, bezahlt morgen das Doppelte." } ],
+  k3_pagel_2: [ { wenn:"hat_k3_brot", dann:[ { s:"pagel", t:"Halt das Brot gut fest. Es ist mehr wert als mein Sparbuch." } ],
+    sonst:[ { s:"pagel", t:"Lauf. Wer heute wartet, bezahlt morgen das Doppelte." } ] } ],
   k3_ruth_1: [
     { setze:"k3_ruth" },
     { s:"ruth", t:"{name}! Warte mal. Hast du kurz Zeit?" },
-    { wenn:"ruth_unterstuetzt", dann:[ { s:"ruth", t:"Weisst du noch, 1918? Du hast mir gegen Herrn Bauer geholfen." } ] },
+    { wenn:"ruth_unterstuetzt&!k2_ruth_ermutigt", dann:[ { s:"ruth", t:"Weisst du noch, 1918? Du hast mir gegen Herrn Bauer geholfen." } ] },
     { wenn:"k2_ruth_ermutigt", dann:[ { s:"ruth", t:"Du hast mir 1919 Mut gemacht. Ich bin aufs Gymnasium gegangen." },
                                       { s:"ruth", t:"Im Frühling mache ich das Abitur. Das ist die Prüfung für die Universität." } ] },
     { s:"ruth", t:"Ich wollte Ärztin werden. Dafür habe ich jahrelang gespart." },
@@ -2629,7 +2630,8 @@ Object.assign(DATEN.skripte, {
     { karte:"w3_notenpresse" },
     { s:"ruth", t:"Lauf jetzt. Um zwölf ist Lohnauszahlung, oder?" }
   ],
-  k3_ruth_2: [ { s:"ruth", t:"Pass auf das Geld auf, {name}. Auf der Strasse wird viel gestohlen." } ],
+  k3_ruth_2: [ { wenn:"hat_k3_brot", dann:[ { s:"ruth", t:"Du hast Brot bekommen! Bring es schnell nach Hause, {name}." } ],
+    sonst:[ { s:"ruth", t:"Pass auf das Geld auf, {name}. Auf der Strasse wird viel gestohlen." } ] } ],
 
   k3_strasse_intro: [ { setze:"k3_strasse" },
     { t:"Die Ackerstrasse. Viele Leute rennen mit Taschen und Körben." },
@@ -2700,7 +2702,8 @@ Object.assign(DATEN.skripte, {
         { s:"k3_lange", t:"Für das Geld! Die Bündel sind schwer wie Kartoffeln." } ] }
     ]}
   ],
-  k3_lange_2: [ { s:"k3_lange", t:"Gleich ist es zwölf. Halte deinen Korb bereit!" } ],
+  k3_lange_2: [ { wenn:"k3_tor_offen", dann:[ { s:"k3_lange", t:"Mein Mann zählt noch. Dabei zählt jede Minute!" } ],
+    sonst:[ { s:"k3_lange", t:"Gleich ist es zwölf. Halte deinen Korb bereit!" } ] } ],
   k3_willi_1: [
     { setze:"k3_willi" },
     { wenn:"figur=karl", dann:[ { s:"k3_willi", t:"Na, {name}! Nach der Nachtschicht schon wieder hier?" } ],
@@ -2784,7 +2787,7 @@ Object.assign(DATEN.skripte, {
     { s:"ich", t:"Um eins kam der neue Dollarkurs. Krause hat den Preis erhöht." },
     { s:"mutter", t:"Fünf Minuten zu spät. So geht das jeden Tag." },
     { wenn:"!k3_lohn_mini", dann:[
-      { s:"mutter", t:"Nächste Woche gehst du an jedem Lohntag einkaufen." },
+      { s:"mutter", t:"Morgen geht das von vorne los." },
       { s:"mutter", t:"Sei schneller als der Dollarkurs, {name}!" },
       { mini:"k3_lohn" }, { setze:"k3_lohn_mini" },
       { t:"Eine ganze Woche lang: jeden Lohntag ein Wettlauf gegen die Preise." } ] },
@@ -3114,7 +3117,7 @@ Object.assign(DATEN.karten, {
       "Ein Putsch ist ein Versuch, die Macht mit Gewalt zu übernehmen.",
       "Adolf Hitler ist der Chef der kleinen Partei NSDAP.",
       "Am 8. November 1923 ruft er in München die «nationale Revolution» aus.",
-      "Am 9. November marschiert er mit Tausenden durch München. Die Polizei schiesst. Vier Polizisten und 16 Putschisten sterben.",
+      "Am 9. November marschiert er mit Tausenden durch München. Ein Teil ist schwer bewaffnet. Die Polizei schiesst. Vier Polizisten, 15 Putschisten und ein Unbeteiligter sterben.",
       "Die NSDAP wird verboten. Hitler bekommt 1924 nur fünf Jahre Festungshaft. Das ist eine milde Strafe."
     ],
     quelle:"LeMO (Deutsches Historisches Museum): «Der Hitler-Putsch 1923» (Burkhard Asmuss) und Jahreschronik 1923 (8./9. November).",
@@ -3324,10 +3327,10 @@ Object.assign(DATEN.zahlbilder, {
     merksatz: "Im Januar 1923 kostet ein Brot 250 Mark. Im November sind es 201 Milliarden. Das Geld ist fast nichts mehr wert." },
   z3_stgallen: { titel: "St. Gallen schrumpft", jahr: "1910 bis 1930", intro: "Die Stickerei steckt in der Krise. Was passiert mit der Stadt St. Gallen?",
     typ: "balken", einheit: "Menschen",
-    reihen: [ { text: "Stadt St. Gallen 1910", wert: 75482, farbe: "#2e6b43", notiz: "Die Stickerei blüht." },
-              { text: "Stadt St. Gallen 1920", wert: 70437, farbe: "#9c7a3c", notiz: "Die Krise beginnt." },
-              { text: "Stadt St. Gallen 1930", wert: 63947, farbe: "#7a2a22", notiz: "Viele sind weggezogen." } ],
-    merksatz: "Von 1910 bis 1930 verliert St. Gallen über 11’000 Einwohnerinnen und Einwohner. Viele finden keine Arbeit mehr und ziehen weg." }
+    reihen: [ { text: "St. Gallen 1910 (heutiges Stadtgebiet)", wert: 75482, farbe: "#2e6b43", notiz: "Die Stickerei blüht." },
+              { text: "St. Gallen 1920 (heutiges Stadtgebiet)", wert: 70437, farbe: "#9c7a3c", notiz: "Die Krise beginnt." },
+              { text: "St. Gallen 1930 (heutiges Stadtgebiet)", wert: 63947, farbe: "#7a2a22", notiz: "Viele sind weggezogen." } ],
+    merksatz: "Auf dem heutigen Stadtgebiet leben 1930 über 11’000 Menschen weniger als 1910. Viele finden keine Arbeit mehr und ziehen weg." }
 });
 
 /* ==========================================================================
@@ -3489,7 +3492,7 @@ Object.assign(DATEN.skripte, {
   /* --- Lohntag bei der AEG --- */
   k4_intro: [
     { setze:"k4_intro" },
-    { zeitsprung:{ titel:"Mai 1928", text:"Fast zehn Jahre später. Das Geld ist wieder stabil. In Berlin gibt es Arbeit, Kinos und Tanzlokale." } },
+    { zeitsprung:{ titel:"Mai 1928", text:"Viereinhalb Jahre später. Das Geld ist wieder stabil. In Berlin gibt es Arbeit, Kinos und Tanzlokale." } },
     { t:"Berlin, Samstag, 19. Mai 1928." },
     { t:"Du bist jetzt 24 Jahre alt. Du arbeitest als {beruf} bei der AEG." },
     { t:"{arbeit_satz}" },
@@ -3735,7 +3738,7 @@ Object.assign(DATEN.skripte, {
     { auftrag:"Sprich mit Fräulein Berger am Klavier." }
   ],
   k4_ruth_nachher: [ { s:"ruth", t:"Geh ruhig zu Fräulein Berger. Ich warte auf dich." } ],
-  k4_bauer_kino: [ { wenn:"!k4_film", dann:[ { s:"bauer", t:"Hm. Die Brandts. Setzt euch, es geht gleich los." } ],
+  k4_bauer_kino: [ { wenn:"!k4_film", dann:[ { s:"bauer", t:"Hm. Schon wieder jemand von den Brandts. Setz dich, es geht gleich los." } ],
                      sonst:[ { s:"bauer", t:"Was gaffst du so?" } ] } ],
   k4_pianistin_vor: [ { s:"k4_pianistin", t:"Gleich beginnt der Film. Setzen Sie sich, bitte!" } ],
   k4_pianistin: [
@@ -3776,8 +3779,13 @@ Object.assign(DATEN.skripte, {
         { s:"hilde", t:"Feigling! Na gut. Dann schau gut hin." },
         { t:"Hilde wirbelt über das Parkett. Die Leute klatschen." } ] }
     ]},
-    { s:"hilde", t:"Moment mal … Ist das da drüben nicht deine kleine Schwester?" },
-    { auftrag:"Schau nach Lotte am Tisch links." }
+    { wenn:"!k4_lotte", dann:[
+        { s:"hilde", t:"Moment mal … Ist das da drüben nicht deine kleine Schwester?" },
+        { auftrag:"Schau nach Lotte am Tisch links." } ],
+      sonst:[
+        { s:"hilde", t:"Den nächsten Schritt zeige ich dir am Montag." },
+        { wenn:"!k4_brenner", dann:[ { auftrag:"Sprich mit dem Kapellmeister vorne bei der Bühne." } ],
+          sonst:[ { auftrag:"Zeit für den Heimweg. Der Ausgang ist ganz links." } ] } ] }
   ],
   k4_hilde_tanz_2: [ { s:"hilde", t:"Was für ein Abend! Morgen ist Wahl. Heute wird getanzt!" } ],
   k4_lotte_tanz: [
@@ -3796,7 +3804,8 @@ Object.assign(DATEN.skripte, {
         { s:"lotte", t:"Prima!" }, { t:"Lotte verschwindet in der Menge." }, { npcPos:[ { id:"lotte", x:2300 } ] } ] }
     ]},
     { wenn:"!k4_brenner", dann:[ { auftrag:"Sprich mit dem Kapellmeister vorne bei der Bühne." } ],
-      sonst:[ { auftrag:"Zeit für den Heimweg. Der Ausgang ist ganz links." } ] }
+      sonst:[ { wenn:"!k4_getanzt_gefragt", dann:[ { auftrag:"Tanz mit Hilde." } ],
+        sonst:[ { auftrag:"Zeit für den Heimweg. Der Ausgang ist ganz links." } ] } ] }
   ],
   k4_lotte_tanz_2: [ { s:"lotte", t:"Um elf. Versprochen!" } ],
   k4_brenner: [
@@ -3809,7 +3818,8 @@ Object.assign(DATEN.skripte, {
     { s:"k4_brenner", t:"Dabei gehört Musik allen!" },
     { karte:"w4_charleston" },
     { wenn:"!k4_lotte", dann:[ { auftrag:"Schau nach Lotte am Tisch links." } ],
-      sonst:[ { auftrag:"Zeit für den Heimweg. Der Ausgang ist ganz links." } ] }
+      sonst:[ { wenn:"!k4_getanzt_gefragt", dann:[ { auftrag:"Tanz mit Hilde." } ],
+        sonst:[ { auftrag:"Zeit für den Heimweg. Der Ausgang ist ganz links." } ] } ] }
   ],
   k4_brenner_2: [ { s:"k4_brenner", t:"Noch einen Charleston, Jungs! Eins, zwei, drei, vier!" } ],
   k4_heimweg: [
@@ -3835,7 +3845,7 @@ Object.assign(DATEN.skripte, {
     { setze:"k4_pagel" },
     { s:"pagel", t:"Na, {name}? So spät noch unterwegs? Ich kann nicht schlafen." },
     { s:"pagel", t:"Bei Krügers, Pauls Familie, schlafen acht Leute in zwei Zimmern." },
-    { s:"pagel", t:"Und nachts kommt noch ein Schlafgänger dazu." },
+    { s:"pagel", t:"Und am Tag kommt noch ein Schlafgänger dazu." },
     { s:"ich", t:"Ein Schlafgänger?" },
     { s:"pagel", t:"Einer, der nur ein Bett mietet. Für ein paar Stunden. Er arbeitet nachts." },
     { s:"pagel", t:"Draussen bauen sie jetzt neue Siedlungen. Mit Bad und Balkon." },
@@ -3937,9 +3947,9 @@ Object.assign(DATEN.briefe, {
     zeilen: [
       "{lieb} {name}",
       "Stell dir vor: Ich arbeite jetzt in Zürich. Ich bin Telefonistin. Den ganzen Tag verbinde ich Gespräche.",
-      "Im September war ich in Bern an der SAFFA. Das ist eine grosse Ausstellung über die Arbeit der Frauen.",
+      "Ende August war ich in Bern an der SAFFA. Das ist eine grosse Ausstellung über die Arbeit der Frauen.",
       "Dort sah man, was Frauen alles können. In der Familie, im Beruf, in der Wissenschaft, in der Kunst.",
-      "Bei einem Umzug zogen Frauen eine riesige Schnecke mit. So langsam geht es mit unserem Stimmrecht!",
+      "Beim ersten Umzug zogen Frauen eine riesige Schnecke mit. So langsam geht es mit unserem Stimmrecht!",
       "Ihr in Deutschland dürft seit zehn Jahren wählen. Wir Frauen in der Schweiz immer noch nicht.",
       "Vater schreibt, die Stickerei in St. Gallen läuft immer schlechter. Wer kann, sucht Arbeit in Zürich.",
       "Schreib mir, wie es dir geht! Gehst du oft ins Kino?"
@@ -3958,7 +3968,7 @@ Object.assign(DATEN.karten, {
       "1924 regelt der Dawes-Plan die Reparationen neu. Das sind Zahlungen für Kriegsschäden.",
       "Deutschland zahlt zuerst 1 Milliarde Reichsmark pro Jahr, später 2,5 Milliarden.",
       "Dafür kommt viel Geld als Kredit ins Land, vor allem aus den USA.",
-      "Fabriken kaufen neue Maschinen. Bis 1929 wächst die Produktion um die Hälfte.",
+      "Fabriken kaufen neue Maschinen. Von 1924 bis 1929 wächst die Produktion um die Hälfte.",
       "Aber das Geld ist nur geliehen. Die Banken können es zurückfordern."
     ],
     quelle:"LeMO (DHM): «Der Dawes-Plan» (Kapitel Weimarer Republik, Aussenpolitik). Office of the Historian (US-Aussenministerium): «The Dawes Plan, the Young Plan, German Reparations, and Inter-allied War Debts» (Milestones 1921–1936).",
@@ -4038,7 +4048,7 @@ Object.assign(DATEN.karten, {
       "Mitte der Zwanziger gehen jeden Tag etwa zwei Millionen Menschen ins Kino.",
       "Die Filme sind stumm. Ein Klavier oder ein Orchester spielt dazu.",
       "Ab 1929 kommt der Tonfilm. Tausende Kinomusiker verlieren ihre Arbeit.",
-      "Die Ufa in Babelsberg ist nach Hollywood das grösste Filmunternehmen der Welt."
+      "Die Ufa in Babelsberg ist das grösste Filmunternehmen ausserhalb von Hollywood."
     ],
     quelle:"LeMO (DHM): «Film und Kino» (Kapitel Weimarer Republik, Kunst und Kultur).",
     fragen:[
@@ -4088,8 +4098,8 @@ Object.assign(DATEN.karten, {
     zahlbild:"z4_keller",
     punkte:[
       "Berlin gilt als grösste «Mietskasernenstadt» der Welt.",
-      "1925 leben in Berlin 70’000 Menschen in Kellerwohnungen. 45’000 haben keine eigene Wohnung.",
-      "Manche mieten nur ein Bett für einige Stunden. Man nennt sie «Schlafgänger».",
+      "1925 leben in Berlin 70’000 Menschen in Kellerwohnungen. 45’000 haben gar keine Wohnung.",
+      "Sie mieten nur ein Bett für einige Stunden. Man nennt sie «Schlafgänger».",
       "Von 1924 bis 1931 entstehen in Berlin 166’000 neue Sozialwohnungen.",
       "Ein Beispiel ist die Siedlung Schillerpark im Wedding. Sie entsteht von 1924 bis 1930."
     ],
@@ -4272,7 +4282,7 @@ Object.assign(DATEN.zahlbilder, {
   z4_keller: { titel: "Wohnen im Keller", jahr: "1925", intro: "In Berlin fehlen Wohnungen. Viele Menschen wohnen im Keller. Wie viele sind das?",
     typ: "figuren", einheit: 2000, einheitText: "1 Figur = 2’000 Menschen",
     reihen: [ { text: "Menschen in Kellerwohnungen in Berlin", wert: 70000, farbe: "#7a2a22" },
-              { text: "Menschen ohne eigene Wohnung in Berlin", wert: 45000, farbe: "#5b513f" },
+              { text: "Menschen ohne Wohnung in Berlin", wert: 45000, farbe: "#5b513f" },
               { text: "Alle Menschen in der Stadt St. Gallen 1920", wert: 70437, farbe: "#2e6b43" } ],
     merksatz: "1925 wohnen in Berlin 70’000 Menschen im Keller. Das sind etwa so viele, wie 1920 in der ganzen Stadt St. Gallen leben." }
 });
@@ -4514,7 +4524,7 @@ Object.assign(DATEN.skripte, {
     { s:"pagel", t:"{name}! Gut, dass dir nichts passiert ist." },
     { s:"pagel", t:"Die halbe Nacht haben sie geschossen. Ich habe unter dem Tisch geschlafen." },
     { s:"pagel", t:"Beim Bäcker haben sie einen jungen Mann mitgenommen. Einfach so." } ],
-  k5_paul29: [
+  k5_paul29: [ { wenn:"k5_paul29", dann:[ { s:"k5_paul29", t:"Kurt ist immer noch weg. Pass auf dich auf, {name}." } ], sonst:[
     { setze:"k5_paul29" },
     { s:"k5_paul29", t:"{name}! Hast du das gesehen? Die Polizei schiesst auf Arbeiter!" },
     { s:"k5_paul29", t:"Sie haben meinen Freund Kurt verhaftet. Er hat nur Flugblätter verteilt." },
@@ -4528,7 +4538,7 @@ Object.assign(DATEN.skripte, {
       { t:"Ich muss zur Arbeit. Pass auf dich auf.", dann:[
         { s:"k5_paul29", t:"Arbeit … Du hast Glück. Ich finde keine." } ] }
     ]},
-    { t:"Paul ist 19 Jahre alt. Seit Monaten sucht er eine Stelle." } ],
+    { t:"Paul ist 19 Jahre alt. Seit Monaten sucht er eine Stelle." } ] } ],
   k5_polizist: [
     { setze:"k5_polizist" },
     { s:"k5_polizist", t:"Halt! Wohin wollen Sie?" },
@@ -4623,7 +4633,7 @@ Object.assign(DATEN.skripte, {
   k5_paul_amt: [
     { setze:"k5_paul_amt" },
     { s:"paul", t:"Na, {name}? Auch hier gelandet?" },
-    { t:"Paul trägt eine braune Uniform. Es ist die Uniform der SA, der Kampftruppe der Nazis." },
+    { t:"Paul trägt die braune Uniform der SA. Das ist die Kampftruppe der Nazis. Seit Dezember sind solche Uniformen verboten. Paul trägt sie trotzdem." },
     { s:"ich", t:"Du warst doch bei den Kommunisten, Paul." },
     { s:"paul", t:"Das war einmal. Die reden nur. Bei der SA tun wir etwas." },
     { s:"paul", t:"Und im Sturmlokal gibt es jeden Abend eine warme Suppe. Komm doch mal vorbei." } ],
@@ -4631,7 +4641,7 @@ Object.assign(DATEN.skripte, {
   k5_anschlag: [ { setze:"k5_anschlag" },
     { t:"Am Brett hängt eine Notverordnung des Reichspräsidenten." },
     { t:"Darauf steht: Die Unterstützung für Arbeitslose wird gekürzt." },
-    { s:"vater", t:"Schon wieder weniger. Und der Reichstag hat dazu nichts zu sagen." },
+    { wenn:"k5_vater_amt", dann:[ { s:"vater", t:"Schon wieder weniger. Und der Reichstag hat dazu nichts zu sagen." } ], sonst:[ { t:"Ein alter Mann liest mit. «Schon wieder weniger», brummt er." } ] },
     { karte:"w5_bruening" } ],
   k5_anschlag_hinweis: [ { t:"Am Brett neben dem Tor hängt eine neue Bekanntmachung. Lies sie zuerst." } ],
 
@@ -4696,7 +4706,7 @@ Object.assign(DATEN.skripte, {
     { auftrag:"Lotte steht bei den Plakaten. Sprich mit ihr." } ],
   k5_lotte32: [
     { setze:"k5_lotte32" },
-    { s:"lotte", t:"{name}, morgen darf ich wählen. Aber ich weiss nicht, wen." },
+    { s:"lotte", t:"{name}, morgen wähle ich zum ersten Mal den Reichstag. Aber wen?" },
     { s:"lotte", t:"Seit letztem Jahr habe ich keine Stelle mehr. Das Warenhaus hat die Hälfte entlassen." },
     { s:"lotte", t:"Die Nazis versprechen Arbeit und Brot. Vielleicht wähle ich sie." },
     { s:"lotte", t:"Schlimmer kann es ja nicht mehr werden, oder?" },
@@ -4748,7 +4758,7 @@ Object.assign(DATEN.skripte, {
   /* --- Juli 1932: Abend im Hof --- */
   k5_hof_intro: [ { setze:"k5_hof" },
     { t:"Abend im Hinterhof. Aus einem Fenster klingt Radiomusik." },
-    { t:"Beim Tor steht Paul. Er trägt die braune Uniform der SA." },
+    { t:"Beim Tor steht Paul. Er trägt die braune Uniform der SA. Seit Juni ist sie wieder erlaubt." },
     { auftrag:"Sprich mit Paul." } ],
   k5_pumpe: [ { t:"Die alte Pumpe. Hier habt ihr als Kinder gespielt. Du, Ruth und Paul." } ],
   k5_paul_hof: [ { wenn:"k5_paul_hof",
@@ -4800,7 +4810,7 @@ Object.assign(DATEN.skripte, {
     { id:"k5_ruth_hof", wahl:[
       { t:"Ich lasse dich nicht allein. Egal, was passiert.", fx:{ karma:1 }, merk:"k5_ruth_versprechen", dann:[
         { s:"ruth", t:"Danke. Das bedeutet mir viel." } ] },
-      { t:"Vielleicht verlieren die Nazis ja wieder Stimmen.", dann:[
+      { t:"Vielleicht verlieren die Nazis morgen Stimmen.", dann:[
         { s:"ruth", t:"Hoffentlich hast du recht." } ] }
     ]},
     { auftrag:null },
@@ -4856,7 +4866,7 @@ Object.assign(DATEN.briefe, {
       "Wir lesen hier jeden Tag von den Wahlen bei euch. Pass gut auf dich auf."
     ],
     gruss: "Herzlich, deine Cousine Vreni. Grüsse an alle, auch an Ruth!", stimme:"w",
-    fussnote: "Erfundener Brief. Die Ereignisse sind echt: Krise in der Schweiz ab 1931, Krise der Ostschweizer Stickerei, die «Fronten» in Zürich (gegründet 1930)."
+    fussnote: "Erfundener Brief. Die Ereignisse sind echt: Krise in der Schweiz ab Sommer 1930, Krise der Ostschweizer Stickerei, die «Fronten» in Zürich (gegründet 1930)."
   }
 });
 
@@ -5413,7 +5423,7 @@ Object.assign(DATEN.skripte, {
   ],
   k6_vater_jan: [
     { setze:"k6_vater1" },
-    { s:"vater", t:"{name}, hast du es gehört? Eben kam es im Radio." },
+    { s:"vater", t:"{name}, hast du es gehört? Seit Mittag kommt es im Radio." },
     { s:"vater", t:"Hindenburg hat Hitler zum Reichskanzler ernannt." },
     { id:"k6_jan", wahl:[
       { t:"Wie kann das sein? Die NSDAP hat doch Stimmen verloren.", dann:[
@@ -6178,7 +6188,7 @@ Object.assign(DATEN.zahlbilder, {
 
 Object.assign(DATEN.zeiten, {
   k7_sep35: "Montag, 16. September 1935",
-  k7_aug36: "Sonntag, 9. August 1936",
+  k7_aug36: "Samstag, 8. August 1936",
   k7_okt38: "Mittwoch, 12. Oktober 1938",
   k7_10nov: "Donnerstag, 10. November 1938",
   k7_jan39: "Donnerstag, 19. Januar 1939"
@@ -6224,7 +6234,7 @@ if (!DATEN.personen.simon_rosenthal) DATEN.personen.simon_rosenthal = { name:"Si
 
 Object.assign(DATEN.dinge, {
   k7_brief_vreni: { name:"Brief aus St. Gallen", ic:"✉", text:"Von Vreni, 2. Oktober 1938.", brief:"k7_vreni" },
-  k7_knopf:       { name:"Ein Knopf von Ruth", ic:"🔘", text:"Ein Perlmuttknopf aus dem Laden Rosenthal. Ruth hat ihn dir zum Abschied geschenkt." }
+  k7_knopf:       { name:"Ein Knopf von Ruth", ic:"🔘", text:"Ein Perlmuttknopf aus dem Laden Rosenthal. Ruth hat ihn dir am Bahnhof gegeben." }
 });
 
 /* ---------------- Szenen ---------------- */
@@ -6323,7 +6333,7 @@ Object.assign(DATEN.skripte, {
   k7_intro: [
     { setze:"k7_intro" },
     { loesche:["weg_frau_rosenthal", "weg_ruth", "weg_paul", "weg_lotte", "weg_mutter", "weg_vater", "weg_bauer", "weg_pagel", "weg_simon_rosenthal"] },
-    { zeitsprung:{ titel:"September 1935", text:"Fast drei Jahre regieren jetzt die Nationalsozialisten. Du bist 31 Jahre alt." } },
+    { zeitsprung:{ titel:"September 1935", text:"Seit gut zweieinhalb Jahren regieren die Nationalsozialisten. Du bist 31 Jahre alt." } },
     { t:"Berlin, Montag, 16. September 1935." },
     { t:"Du arbeitest als {beruf} {arbeit}. Du wohnst noch immer bei den Eltern in der Ackerstrasse." },
     { t:"Seit 1933 hat sich viel verändert. Die SPD ist verboten. Die Zeitungen schreiben alle dasselbe." },
@@ -6357,10 +6367,11 @@ Object.assign(DATEN.skripte, {
     { s:"vater", t:"Er passt im Auftrag der Partei auf das ganze Haus auf. Er schreibt auf, wer was sagt." }
   ],
   k7_mutter35: [
-    { s:"mutter", t:"Du bist sicher müde von der Arbeit, {name}. Willst du eine Tasse Muckefuck?" },
-    { s:"ich", t:"Gerne. Was ist Muckefuck noch mal?" },
-    { s:"mutter", t:"Kaffee aus gerösteter Gerste. Richtiger Kaffee ist zu teuer." },
-    { s:"mutter", t:"Ruth will heute noch vorbeikommen. Sie klang traurig." }
+    { wenn:"k7_ruth35", dann:[ { s:"mutter", t:"Jetzt ist Ruth weg. Früher blieb sie immer lange bei uns." } ], sonst:[
+      { s:"mutter", t:"Du bist sicher müde von der Arbeit, {name}. Willst du eine Tasse Muckefuck?" },
+      { s:"ich", t:"Gerne. Was ist Muckefuck noch mal?" },
+      { s:"mutter", t:"Kaffee aus gerösteter Gerste. Richtiger Kaffee ist zu teuer." },
+      { wenn:"!k7_radio", dann:[ { s:"mutter", t:"Ruth will heute noch vorbeikommen. Sie klang traurig." } ] } ] }
   ],
   k7_lotte35: [
     { setze:"k7_lotte35" },
@@ -6421,7 +6432,7 @@ Object.assign(DATEN.skripte, {
   /* ===== August 1936: Ackerstrasse ===== */
   k7_strasse36_intro: [
     { setze:"k7_strasse36" },
-    { t:"Sonntag, 9. August 1936. Die Sonne scheint. Überall hängen Fahnen." },
+    { t:"Samstag, 8. August 1936. Die Sonne scheint. Überall hängen Fahnen." },
     { t:"Im Olympiastadion laufen die besten Sportler der Welt." },
     { t:"Die Ackerstrasse sieht sauberer aus als sonst. Etwas ist anders." },
     { auftrag:"Schau dich auf der Strasse um. Sprich mit Herrn Bauer und mit Frau Rosenthal." }
@@ -6452,7 +6463,7 @@ Object.assign(DATEN.skripte, {
         { t:"Dein Herz klopft. Aber du hast es gesagt." } ] },
       { t:"Und was ist mit Familie Rosenthal?", dann:[
         { s:"bauer", t:"Die sollen froh sein, dass sie überhaupt noch einen Laden haben." } ] },
-      { t:"Ach so. Na dann, schönen Sonntag.", dann:[ { s:"bauer", t:"Heil Hitler!" }, { t:"Du sagst nichts. Du gehst einfach weiter." } ] }
+      { t:"Ach so. Na dann, schönen Tag noch.", dann:[ { s:"bauer", t:"Heil Hitler!" }, { t:"Du sagst nichts. Du gehst einfach weiter." } ] }
     ]},
     { karte:"w7_alltag" },
     { aufruf:"k7_auftrag36" }
@@ -6536,7 +6547,7 @@ Object.assign(DATEN.skripte, {
     { s:"ruth", t:"Schau, {name}. Das ist mein neuer Pass." },
     { t:"Ruth zeigt dir ihren Reisepass. Auf der ersten Seite ist ein grosses, rotes «J» gestempelt." },
     { s:"ruth", t:"J für Jude. Seit einer Woche. Jeder Grenzbeamte sieht es sofort." },
-    { s:"ruth", t:"Das hat Deutschland mit der Schweiz abgemacht. Damit man uns an der Grenze erkennt." },
+    { s:"ruth", t:"Auch an der Schweizer Grenze. Dort wohnt doch deine Cousine Vreni." },
     { karte:"w7_jstempel" },
     { s:"ruth", t:"Wir wollen weg aus Deutschland. Aber wohin?" },
     { s:"ruth", t:"Amerika: Wir haben eine Wartenummer. Es kann Jahre dauern." },
@@ -6641,7 +6652,7 @@ Object.assign(DATEN.skripte, {
   k7_bauer38: [
     { setze:"k7_bauer38" },
     { s:"bauer", t:"Na, {name}? Das war der Volkszorn. Die Leute haben sich gewehrt." },
-    { s:"bauer", t:"Und den Schaden zahlen die Juden selbst. Wart nur ab." },
+    { s:"bauer", t:"Und der Schaden? Den sollen die Juden selbst bezahlen. Das finde ich." },
     { id:"k7_bauer_volkszorn", wahl:[
       { t:"Volkszorn? Das waren SA-Männer. Ich kenne sie.", merk:"k7_bauer38_widersprochen", fx:{ karma:1 }, dann:[
         { s:"bauer", t:"Vorsicht! Wer die Juden verteidigt, ist selbst bald dran." },
@@ -6710,7 +6721,7 @@ Object.assign(DATEN.skripte, {
     { id:"k7_paul_zuschauen", wahl:[
       { t:"Zuschauen ist auch mitmachen, Paul.", merk:"k7_paul_konfrontiert", fx:{ karma:1 }, dann:[
         { s:"paul", t:"Und was hätte ich tun sollen? Dann wäre ich selbst dran gewesen." },
-        { s:"ich", t:"Die Polizisten in der Oranienburger Strasse haben auch etwas getan." },
+        { wenn:"k7_ruth_hof", dann:[ { s:"ich", t:"Die Polizisten in der Oranienburger Strasse haben auch etwas getan." } ], sonst:[ { s:"ich", t:"Und Simon Rosenthal? Der ist jetzt dran. Er hat gar nichts getan." } ] },
         { t:"Paul sagt lange nichts. Dann geht er hinein." } ] },
       { t:"Warum bist du überhaupt in der SA, Paul?", dann:[
         { s:"paul", t:"1932 hatte ich nichts. Keine Arbeit, kein Essen." },
@@ -6722,7 +6733,8 @@ Object.assign(DATEN.skripte, {
     { aufruf:"k7_auftrag_hof" }
   ],
   k7_paul_hof_2: [ { s:"paul", t:"Lass mich. Ich muss nachdenken." } ],
-  k7_pumpe: [ { t:"Die alte Pumpe. Hier habt ihr 1918 Wasser geholt, Ruth und du." } ],
+  k7_pumpe: [ { wenn:"taeter", dann:[ { t:"Die alte Pumpe. Sie quietscht noch wie früher." } ],
+    sonst:[ { t:"Die alte Pumpe. Hier habt ihr 1918 Wasser geholt, Ruth und du." } ] } ],
   k7_hof_ende: [
     { wenn:"k7_ruth_hof&k7_paul_hof", dann:[
       { t:"Am Abend sitzt du lange am Fenster." },
@@ -6762,7 +6774,7 @@ Object.assign(DATEN.skripte, {
   k7_simon_bhf_2: [ { s:"simon_rosenthal", t:"Wir warten auf ein Visum für uns zwei. Hoffentlich reicht die Zeit." } ],
   k7_fr_bhf: [
     { s:"frau_rosenthal", t:"Sie fährt ganz allein. Sie ist vierunddreissig und doch mein Kind." },
-    { wenn:"k7_geholfen", dann:[ { s:"frau_rosenthal", t:"Am Morgen nach dem Novemberpogrom warst du da. Das trage ich im Herzen." } ] }
+    { wenn:"k7_geholfen", dann:[ { s:"frau_rosenthal", t:"Am Morgen nach jener Nacht warst du da. Das trage ich im Herzen." } ] }
   ],
   k7_ruth_bhf: [
     { setze:"k7_ruth_bhf" },
@@ -6780,8 +6792,8 @@ Object.assign(DATEN.skripte, {
         { s:"ruth", t:"Zurück? Ich weiss nicht, ob es dann noch ein Zurück gibt." } ] },
       { t:"Pass auf dich auf.", dann:[ { s:"ruth", t:"Du auch. Hier wird es nicht besser werden." } ] }
     ]},
-    { wenn:"ruth_unterstuetzt", dann:[ { s:"ruth", t:"Seit 1918 hast du zu mir gehalten. Zwanzig Jahre. Danke." } ],
-      sonst:[ { s:"ruth", t:"Danke für alles, {name}. Du warst {freund}." } ] },
+    { wenn:"ruth_unterstuetzt&!k7_weggeschaut&!k6_ruth_gemieden&!k4_kino_geschwiegen", dann:[ { s:"ruth", t:"Seit 1918 hast du zu mir gehalten. Zwanzig Jahre. Danke." } ],
+      sonst:[ { wenn:"k7_weggeschaut", dann:[ { s:"ruth", t:"Leb wohl, {name}. An jenem Morgen bist du weitergegangen. Heute bist du gekommen. Danke." } ], sonst:[ { wenn:"k6_ruth_gemieden|k4_kino_geschwiegen", dann:[ { wenn:"k7_geholfen", dann:[ { s:"ruth", t:"Leb wohl, {name}. Du warst nicht immer da. Aber im November warst du da." } ], sonst:[ { s:"ruth", t:"Leb wohl, {name}. Du warst nicht immer da. Aber heute bist du gekommen." } ] } ], sonst:[ { s:"ruth", t:"Danke für alles, {name}. Du warst {freund}." } ] } ] } ] },
     { t:"Ein Pfiff. Die Türen schlagen zu." },
     { npcEin:{ id:"ruth", x:1584 } },
     { loesche:"weg_ruth" },
@@ -6798,7 +6810,7 @@ Object.assign(DATEN.briefe, {
     kopf: "St. Gallen, 2. Oktober 1938",
     zeilen: [
       "{lieb} {name}",
-      "Wie geht es euch? Letzte Woche redeten alle vom Krieg. Jetzt sind alle erleichtert. Aber für wie lange?",
+      "Ein Bekannter bringt dir diesen Brief. Die Post liest mit. Wie geht es euch? Letzte Woche redeten alle vom Krieg. Jetzt sind alle erleichtert. Aber für wie lange?",
       "Im Sommer kamen viele Flüchtlinge aus Österreich ins Rheintal. Die meisten sind Juden.",
       "In Diepoldsau wohnen sie in einer leeren Stickereifabrik. Mit Mutter habe ich Kleider hingebracht.",
       "Seit dem 19. August ist die Grenze zu. Ohne Visum darf niemand mehr herein.",
@@ -6817,7 +6829,7 @@ Object.assign(DATEN.karten, {
     kapitel:7, titel:"Die Nürnberger Gesetze", jahr:"15. September 1935", bild:"k7_nuernberg", zahl:"1935",
     nachweis:"Schautafel der Nazis zu den Nürnberger Gesetzen, 1935. Die Kreise stehen für die Grosseltern: weiss für «deutschblütig», schwarz für «jüdisch». Amtliches Werk, gemeinfrei (Sammlung USHMM), Wikimedia Commons. Leicht bearbeitet (Tonung).",
     punkte:[
-      "Am 15. September 1935 beschliesst der Reichstag in Nürnberg zwei Gesetze.",
+      "Am 15. September 1935 beschliesst der Reichstag in Nürnberg zwei Gesetze gegen Juden.",
       "Reichsbürgergesetz: Nur «Deutschblütige» sind noch volle Bürger.",
       "Juden sind nur noch «Staatsangehörige». Sie haben keine politischen Rechte mehr.",
       "Das «Blutschutzgesetz» verbietet Ehen zwischen Juden und Nichtjuden.",
@@ -6844,7 +6856,7 @@ Object.assign(DATEN.karten, {
     nachweis:"Düren bei Köln, August 1935: Ein Spruchband über der Strasse: «Juden nicht erwünscht!» Holländische Touristen klebten das Foto in ihr Reisealbum. Rijksmuseum Amsterdam, NG-2007-22-16 / gemeinfrei (CC0). Ausschnitt, leicht bearbeitet (Tonung).",
     punkte:[
       "Seit 1933 werden Juden Schritt für Schritt aus dem Alltag gedrängt.",
-      "Im April 1933 verlieren jüdische Beamte ihre Stelle.",
+      "Im April 1933 verlieren viele jüdische Beamte ihre Stelle.",
       "In vielen Orten hängen Schilder: «Juden sind hier unerwünscht».",
       "Viele Nachbarn kaufen nicht mehr in jüdischen Läden. Manche aus Hass, viele aus Angst.",
       "Die Verfolgung geht in Stufen: Benachteiligung, Ausgrenzung, Gewalt."
@@ -7133,7 +7145,7 @@ DATEN.kapitel.push({
     { wenn: "k7_paul_konfrontiert", t: "Du hast Paul gesagt: Zuschauen ist auch Mitmachen. Er hat lange darüber nachgedacht." },
     { wenn: "k7_bauer_widersprochen|k7_bauer38_widersprochen", t: "Du hast Herrn Bauer widersprochen, obwohl er alles aufschreibt. Das war mutig – und gefährlich." },
     { wenn: "k7_lotte_hilft", t: "Lotte hat begriffen, was geschieht. Sie bringt Frau Rosenthal Suppe." },
-    { wenn: "ruth_unterstuetzt", t: "Seit 1918 hältst du zu Ruth. Eure Freundschaft hat zwanzig Jahre gehalten – bis zum Abschied am Bahnhof." }
+    { wenn: "ruth_unterstuetzt&!k7_weggeschaut&!k6_ruth_gemieden&!k4_kino_geschwiegen", t: "Seit 1918 hältst du zu Ruth. Eure Freundschaft hat zwanzig Jahre gehalten – bis zum Abschied am Bahnhof." }
   ],
   hoffnungSaetze: [
     "Du bist erschöpft und hast Angst. Ruth ist fort, und Berlin ist dir fremd geworden.",
@@ -7396,8 +7408,8 @@ Object.assign(DATEN.skripte, {
     { karte:"w8_england" },
     { id:"k8_rosenthal_wahl", wahl:[
       { t:"Ich schaue nach Ihnen. Versprochen.", fx:{ karma:1 }, merk:"k8_versprechen", dann:[
-        { s:"frau_rosenthal", t:"Danke. Du warst immer {freund} für Ruth." },
-        { wenn:"ruth_unterstuetzt", dann:[ { s:"frau_rosenthal", t:"Schon 1918, als Herr Bauer gehetzt hat. Ruth hat es mir erzählt." } ] } ] },
+        { wenn:"k7_weggeschaut|k6_ruth_gemieden|k4_kino_geschwiegen", dann:[ { s:"frau_rosenthal", t:"Danke. Das bedeutet uns viel." } ], sonst:[ { s:"frau_rosenthal", t:"Danke. Du warst immer {freund} für Ruth." },
+          { wenn:"ruth_unterstuetzt", dann:[ { s:"frau_rosenthal", t:"Schon 1918, als Herr Bauer gehetzt hat. Ruth hat es mir erzählt." } ] } ] } ] },
       { t:"Ich schreibe Ruth zurück. Über Vreni in der Schweiz.", fx:{ karma:1 }, merk:"k8_ruth_antwort", dann:[
         { s:"frau_rosenthal", t:"Ja. Wenn Krieg kommt, geht keine Post mehr nach England. Aber in die Schweiz schon." } ] },
       { t:"Entschuldigung. Herr Bauer schaut zu uns.", fx:{ karma:-1 }, merk:"k8_weggeschaut", dann:[
@@ -7506,13 +7518,14 @@ Object.assign(DATEN.skripte, {
     { setze:"k8_lotte1" },
     { s:"lotte", t:"Weisst du noch, 1933? Ich fand alles so toll. Die Fahnen, die Lieder." },
     { s:"lotte", t:"Ich habe gedacht, jetzt wird alles besser. Arbeit für alle." },
-    { s:"lotte", t:"Und jetzt? Jetzt muss Erich in den Krieg." },
+    { s:"lotte", t:"Und jetzt? Mein Freund Erich muss in den Krieg." },
     { id:"k8_lotte_wahl", wahl:[
       { t:"Du konntest das 1933 nicht wissen.", dann:[ { s:"lotte", t:"Doch. Vater hat es gesagt. Ich wollte es nicht hören." } ] },
       { t:"Vielleicht ist es schnell vorbei.", dann:[ { s:"lotte", t:"Das haben sie 1914 auch gesagt. Sagt Vater." } ] }
     ]}
   ],
-  k8_lotte_2: [ { s:"lotte", t:"Geh nur zu Paul, {name}. Ich bleibe bei Mutter." } ],
+  k8_lotte_2: [ { wenn:"k8_rede", dann:[ { s:"lotte", t:"Geh am Sonntag zu Paul, {name}. Ich bleibe bei Mutter." } ],
+    sonst:[ { s:"lotte", t:"Mach bitte das Radio an. Das Warten ist schlimm." } ] } ],
   k8_fenster: [
     { wenn:"zeit=k8_sep", dann:[ { t:"Schwarzes Papier vor dem Fenster. Kein Lichtstrahl darf nach draussen." },
                                  { t:"Ganz Berlin ist dunkel. Wie ein Grab, sagt Mutter." } ],
@@ -7537,12 +7550,12 @@ Object.assign(DATEN.skripte, {
   k8_zj_bahnhof: [
     { setze:"k8_extrablatt" },
     { s:"zj_k8", t:"Extrablatt! Extrablatt! England erklärt Deutschland den Krieg!" },
-    { s:"zj_k8", t:"Auch Frankreich! Extrablatt!" },
+    { s:"zj_k8", t:"Frankreich folgt sicher auch noch!" },
     { t:"Ein alter Mann neben dir liest die Zeitung. Er schüttelt den Kopf." },
     { t:"«Wie 1914», murmelt er. «Gegen alle.»" },
     { karte:"w8_stimmung" }
   ],
-  k8_zj_bahnhof_2: [ { s:"zj_k8", t:"Extrablatt! Krieg mit England und Frankreich!" } ],
+  k8_zj_bahnhof_2: [ { s:"zj_k8", t:"Extrablatt! Krieg mit England!" } ],
   k8_krueger: [
     { s:"frau_krueger", t:"Danke, dass du gekommen bist, {name}." },
     { s:"frau_krueger", t:"Seinen Vater hat 1917 eine Granate getroffen. Und jetzt Paul." },
@@ -7551,7 +7564,7 @@ Object.assign(DATEN.skripte, {
   k8_paul_warte: [ { s:"paul_soldat", t:"{name}! Hörst du, was der Zeitungsjunge ruft? Hol mir eine Zeitung, bitte." } ],
   k8_paul_bahnhof: [
     { setze:"k8_paul2" },
-    { s:"paul_soldat", t:"Jetzt auch England und Frankreich. Das wird kein kurzer Krieg." },
+    { s:"paul_soldat", t:"Jetzt auch England. Und Frankreich wohl auch. Das wird kein kurzer Krieg." },
     { s:"paul_soldat", t:"Sie sagen, in Polen ist alles in ein paar Wochen vorbei. Und dann?" },
     { id:"k8_paul_wahl", wahl:[
       { t:"Komm gesund zurück, Paul.", fx:{ karma:1 }, merk:"k8_paul_gruss", dann:[ { s:"paul_soldat", t:"Ich versuche es. Pass auf meine Mutter auf, ja?" } ] },
@@ -7671,7 +7684,7 @@ Object.assign(DATEN.karten, {
       "Trotzdem schliessen Deutschland und die Sowjetunion im August 1939 einen Vertrag.",
       "Sie versprechen: Wir greifen einander nicht an. Das nennt man Nichtangriffspakt.",
       "In einem geheimen Zusatz teilen sie Polen unter sich auf.",
-      "Jetzt muss Hitler im Osten keinen Gegner mehr fürchten, wenn er Polen angreift."
+      "Jetzt muss Hitler die Sowjetunion nicht mehr fürchten, wenn er Polen angreift."
     ],
     quelle:"LeMO (Deutsches Historisches Museum): Claudia Prinz, «Der Hitler-Stalin-Pakt 1939» (Stand 11.11.2022).",
     fragen:[
@@ -7892,7 +7905,7 @@ DATEN.kapitel.push({
   ],
   abschluss: {
     reihenfolge: {
-      auftrag: "Ein Zeitstrahl über alle acht Kapitel: Bring die Ereignisse in die richtige Reihenfolge. Das früheste kommt nach oben.",
+      auftrag: "Ein Zeitstrahl von 1918 bis 1939: Bring die Ereignisse in die richtige Reihenfolge. Das früheste kommt nach oben.",
       ereignisse: [
         { t:"Der Erste Weltkrieg endet mit einem Waffenstillstand.", d:"11. November 1918" },
         { t:"Deutschland unterschreibt den Versailler Vertrag.", d:"28. Juni 1919" },
@@ -7953,7 +7966,7 @@ DATEN.kapitel.push({
     { wenn:"k4_ruth_kino", t:"1928 hast du Ruth im Kino gegen Herrn Bauer verteidigt. Damals schien Berlin frei und bunt." },
     { wenn:"k5_paul_abgelehnt", t:"1932 hast du Nein gesagt, als Paul dich in die SA holen wollte." },
     { wenn:"k5_versammlung", t:"1932 bist du mit Paul zu einer Versammlung gegangen. Später hast du gesehen, wohin das führte." },
-    { wenn:"k6_boykott_gekauft", t:"Am 1. April 1933 bist du trotz der SA-Posten in Rosenthals Laden gegangen. Das war mutig.",
+    { wenn:"k6_boykott_gekauft", t:"Am 1. April 1933 bist du trotz der SA-Posten in Rosenthals Laden gegangen. Das war mutig.", varianten:[["k6_daneben", "Am 1. April 1933 hast du dich neben Simon Rosenthal gestellt. Alle konnten es sehen."], ["", "Am 1. April 1933 bist du trotz der SA-Posten in Rosenthals Laden gegangen. Das war mutig."]],
       sonst:"Am 1. April 1933 standen SA-Männer vor Rosenthals Laden. Die meisten Kundinnen und Kunden blieben weg." },
     { wenn:"k6_ruth_besucht", t:"1933 hast du Ruth besucht, obwohl Herr Bauer zuschaute. Andere mieden sie." },
     { wenn:"k7_geholfen", t:"Nach dem Novemberpogrom 1938 hast du den Rosenthals geholfen. Nicht alle haben das gewagt.",
@@ -8009,7 +8022,7 @@ Object.assign(DATEN.zahlbilder, {
    Grundsätze: Die Figur übt nie selbst Gewalt aus. Gewalt ist nie zu sehen (Schwarzbild, nur Folgen).
    Es gibt keine Punkte und kein Lob fürs Mitmachen. Jede Stufe zeigt, was sie für die Rosenthals bedeutet.
    Ab dem Novemberpogrom folgen Reue, Hilfe für Ruth und die Strafe durch die eigenen Leute.
-   Kein Opfer-Tausch: Der Schluss sagt klar, dass die Verfolgten den Preis bezahlten und die meisten nie bereuten.
+   Kein Opfer-Tausch: Der Schluss sagt klar, dass die Verfolgten den Preis bezahlten, viele Täter schwiegen und nur wenige bestraft wurden.
    Merker: taeter, taeter_aus, k6_t_*, k7_t_* (k7_t_austritt | k7_t_bleibt). Diese Datei läuft nach allen Kapiteln und ergänzt deren Skripte.
    ========================================================================== */
 (() => {
@@ -8126,7 +8139,7 @@ Object.assign(DATEN.zahlbilder, {
   ganz("k6_vater_jan", [
     { setze: "k6_vater1" },
     { s: "vater", t: "Na, {name}? Jetzt habt ihr, was ihr wolltet." },
-    { s: "vater", t: "Eben kam es im Radio. Hindenburg hat Hitler zum Reichskanzler ernannt." },
+    { s: "vater", t: "Seit Mittag kommt es im Radio. Hindenburg hat Hitler zum Reichskanzler ernannt." },
     { id: "k6_t_jan", wahl: [
       { t: "Jetzt wird alles besser, Vater. Du wirst sehen.", fx: { karma: -1 }, dann: [ { s: "vater", t: "Für wen? Auch für die Rosenthals?" }, { t: "Du schaust auf das Radio." } ] },
       { t: "Das Volk hat ihn gewählt.", dann: [ { s: "vater", t: "Nein. Zum Kanzler hat ihn niemand gewählt." } ] },
@@ -8139,7 +8152,7 @@ Object.assign(DATEN.zahlbilder, {
   ganz("k6_lotte_jan", [
     { s: "lotte", t: "Heute Abend gibt es einen Fackelzug! Durch das Brandenburger Tor!" },
     { s: "vater", t: "Du bleibst hier. Das sind Schläger." },
-    { s: "lotte", t: "{name} ist auch dabei. Ist {name} ein Schläger?" },
+    { s: "lotte", t: "{name} ist auch dabei. Schlägt {name} auch Leute?" },
     { t: "Vater antwortet nicht. Das ist schlimmer als ein Ja." },
     { s: "mutter", t: "{name}, geh mit ihr. Pass wenigstens auf sie auf." },
     { id: "k6_mitgehen", wahl: [
@@ -8193,16 +8206,29 @@ Object.assign(DATEN.zahlbilder, {
   ganz("k6_ruth_warte", [ { t: "Ruth steht am Rand. Sie sieht dich und dreht den Kopf weg." }, { t: "Kauf zuerst eine Zeitung. Und lies das Plakat an der Säule." } ]);
   ganz("k6_paul_str2", [ { s: "paul", t: "Bleib auf deinem Posten, {name}." } ]);
   ganz("k6_sa2", [ { s: "k6_sa2", t: "Noch fünf Stunden stehen. Und kalt ist es auch." } ]);
-  nach("k6_zug", [
+  ganz("k6_zug", [
+    { setze: "k6_zug" },
+    { t: "Durch das Brandenburger Tor marschieren Männer mit Fackeln." },
+    { t: "SA-Männer in braunen Hemden. SS-Männer in Schwarz." },
+    { t: "Dazu der «Stahlhelm». Das ist ein Bund ehemaliger Frontsoldaten." },
     { t: "Kameraden winken dir zu. Du bist stolz. So wichtig hast du dich noch nie gefühlt." },
-    { t: "Lotte hört auf zu winken." },
+    { t: "Lotte winkt auch." },
+    { s: "lotte", t: "Ist das nicht grossartig? Jetzt beginnt eine neue Zeit!" },
+    { t: "Dann rufen die Männer im Chor. Lotte hört auf zu winken." },
     { s: "lotte", t: "Hörst du, was sie rufen? Das geht gegen Ruth." },
-    { t: "Du hast es auch gehört. Du sagst nichts." }
+    { t: "Du hast es auch gehört. Du sagst nichts." },
+    { karte: "w6_kanzler" },
+    { auftrag: "Rechts steht jemand aus der Ackerstrasse. Wer ist es?" }
+  ]);
+  ganz("k6_lotte_tor2", [ { s: "lotte", t: "Das gefällt mir nicht mehr. Wie lange dauert das noch?" } ]);
+  ganz("k6_polizist", [
+    { s: "k6_polizist", t: "Sie gehören zu denen? Dann wissen Sie mehr als ich." },
+    { t: "Er sagt es höflich. Aber er geht einen Schritt zurück." }
   ]);
   ganz("k6_ruth_rt", [
     { setze: "k6_ruth_rt" },
     { t: "Ruth sieht dich. Zuerst will sie weggehen. Dann bleibt sie stehen." },
-    { s: "ruth", t: "Heute Nacht hat die SA im Wedding Leute abgeholt." },
+    { s: "ruth", t: "Letzte Nacht hat die SA im Wedding Leute abgeholt." },
     { s: "ruth", t: "Auch Herrn Schulz aus dem Vorderhaus. Seine Kinder haben geschrien." },
     { s: "ruth", t: "Wo ist er, {name}? Du weisst es doch." },
     { t: "Herr Schulz sitzt in einem Keller der SA. {keller}" },
@@ -8212,9 +8238,10 @@ Object.assign(DATEN.zahlbilder, {
         { s: "ruth", t: "Danke. Ich sage es seiner Frau. Und niemandem, von wem ich es weiss." } ] },
       { t: "Er ist Kommunist. Er ist selber schuld.", fx: { karma: -2 }, bis: 3, grund: "Du kennst Herrn Schulz zu gut.", dann: [ { s: "ruth", t: "Er hat dir das Radfahren beigebracht. Weisst du das noch?" } ] },
       { t: "Ich hole ihn dort heraus. Noch heute Nacht.", fx: { karma: 2 }, ab: 0, grund: "Das traust du dich nicht.", merk: ["k6_t_schulz_gesagt", "k6_t_schulz_frei"], dann: [
-        { t: "Du kennst die Wache. Du gibst ihr dein ganzes Geld. Herr Schulz darf durch die Hintertür hinaus." }, { muenzen: -99 }, { t: "Er hinkt nach Hause. Er spricht nie darüber." }, { t: "Solches Glück hatten nur wenige." } ] }
+        { s: "ruth", t: "Dann geh. Und bring ihn mit." },
+        { t: "In der Nacht gehst du hin. Du kennst die Wache. Du gibst ihr dein ganzes Geld." }, { muenzen: -99 }, { t: "Herr Schulz darf durch die Hintertür hinaus." }, { t: "Er hinkt nach Hause. Er spricht nie darüber." }, { t: "Solches Glück hatten nur wenige." } ] }
     ] },
-    { s: "ruth", t: "Am Sonntag ist Wahl. Das ist keine freie Wahl mehr. Und ihr steht vor den Türen." },
+    { wenn: "!k6_t_schulz_frei", dann: [ { s: "ruth", t: "Am Sonntag ist Wahl. Das ist keine freie Wahl mehr. Und ihr steht vor den Türen." } ] },
     { auftrag: null },
     { zeitsprung: { titel: "Donnerstag, 23. März 1933", text: "Am 5. März wird gewählt. Die NSDAP bekommt 43,9 Prozent. Heute tagt der Reichstag in der Kroll-Oper." } },
     { szene: "k6_wohnung", x: 460, dir: 1, zeit: "k6_23mar" }
@@ -8255,7 +8282,8 @@ Object.assign(DATEN.zahlbilder, {
   ganz("k6_bauer_str", [
     { setze: "k6_bauer_str" },
     { s: "bauer", t: "Guten Morgen, {name}! So gefallen Sie mir." },
-    { s: "bauer", t: "Ich schreibe auf, wer heute bei den Juden einkauft. Als Blockwart ist das meine Pflicht." },
+    { s: "bauer", t: "Ich bin jetzt Blockwart. Ich passe für die Partei auf unser Haus auf." },
+    { s: "bauer", t: "Heute schreibe ich auf, wer bei den Juden einkauft." },
     { s: "bauer", t: "Und Sie passen vorne an der Tür auf. Gute Arbeitsteilung!" }
   ]);
   ganz("k6_paul_str", [
@@ -8316,8 +8344,9 @@ Object.assign(DATEN.zahlbilder, {
     { setze: "k6_ruth_hof_fertig" },
     { s: "ruth", t: "Was willst du?" },
     { s: "ruth", t: "Dr. Levy darf nicht mehr als Anwalt arbeiten. Weil er Jude ist. Ich habe keine Stelle mehr." },
-    { wenn: "k6_t_vorbeigelassen", dann: [ { s: "ruth", t: "Papa sagt, du hast am 1. April eine Frau hineingelassen. Eine." } ],
-      sonst: [ { s: "ruth", t: "Papa hat am 1. April den ganzen Abend kein Wort gesagt. Wegen dir." } ] },
+    { wenn: "k6_t_schild_hin", dann: [ { s: "ruth", t: "Papa sagt, du hast am 1. April {ding} hingelegt." }, { s: "ruth", t: "Und am nächsten Tag bist du wieder zu denen gegangen." } ],
+      sonst: [ { wenn: "k6_t_vorbeigelassen", dann: [ { s: "ruth", t: "Papa sagt, du hast am 1. April eine Frau hineingelassen. Eine." } ],
+        sonst: [ { s: "ruth", t: "Papa hat am 1. April den ganzen Abend kein Wort gesagt. Wegen dir." } ] } ] },
     { id: "k6_t_ruth", wahl: [
       { t: "Ich kann doch nichts dafür.", fx: { karma: -1 }, dann: [ { s: "ruth", t: "Das sagen jetzt alle. Und alle machen mit." } ] },
       { t: "Es tut mir leid, Ruth.", fx: { karma: 1 }, merk: "k6_t_leid", dann: [ { s: "ruth", t: "Dann geh dort weg. Heute noch." }, { t: "Du gehst nicht weg. Du brauchst die Suppe. Und du hast Angst." } ] }
@@ -8363,9 +8392,10 @@ Object.assign(DATEN.zahlbilder, {
 
   /* ==================== KAPITEL 7 ==================== */
   ganz("k7_mutter35", [
-    { s: "mutter", t: "Du bist sicher müde von der Arbeit, {name}. Willst du eine Tasse Muckefuck?" },
-    { t: "Muckefuck ist Kaffee aus gerösteter Gerste. Richtiger Kaffee ist zu teuer." },
-    { s: "mutter", t: "Ruth bringt mir noch ein Buch zurück. Sei wenigstens höflich zu ihr." }
+    { wenn: "k7_ruth35", dann: [ { s: "mutter", t: "Das Buch liegt auf dem Tisch. Ruth hat nicht einmal den Mantel ausgezogen." } ], sonst: [
+      { s: "mutter", t: "Du bist sicher müde von der Arbeit, {name}. Willst du eine Tasse Muckefuck?" },
+      { t: "Muckefuck ist Kaffee aus gerösteter Gerste. Richtiger Kaffee ist zu teuer." },
+      { wenn: "!k7_radio", dann: [ { s: "mutter", t: "Ruth bringt mir noch ein Buch zurück. Sei wenigstens höflich zu ihr." } ] } ] }
   ]);
   ganz("k7_lotte35", [
     { setze: "k7_lotte35" },
@@ -8376,10 +8406,10 @@ Object.assign(DATEN.zahlbilder, {
       { t: "Ich weiss es auch nicht mehr.", fx: { karma: 1 }, merk: "k7_t_zweifel", dann: [ { s: "lotte", t: "Dann hör auf, mitzumachen." }, { t: "Du sagst nichts. Du hast deine Stelle von der Partei." } ] }
     ] }
   ]);
-  ganz("k7_fleck", [ { wenn: "k7_bauer36", dann: [ { t: "Ein heller Fleck an der Wand. Das Schild liegt im Keller. Nur für zwei Wochen." } ], sonst: [
+  ganz("k7_fleck", [ { wenn: "k7_bauer36", dann: [ { t: "Ein heller Fleck an der Wand. Das Schild liegt im Keller. Nur bis zum Ende der Spiele." } ], sonst: [
     { t: "Ein heller Fleck an der Wand. Hier hing das Schild «Juden sind hier unerwünscht»." },
-    { t: "Du selbst hast es gestern abgehängt. Befehl der Partei." },
-    { auftrag: "Melde Herrn Bauer, dass das Schild weg ist." } ] } ]);
+    { t: "Du selbst hast es im Juli abgehängt. Befehl der Partei." },
+    { auftrag: "Sprich mit Herrn Bauer über das Schild." } ] } ]);
   ganz("k7_lotte38", [
     { setze: "k7_lotte38" },
     { s: "lotte", t: "Ich habe Ruth gestern gesehen. Sie stand stundenlang vor einem Konsulat." },
@@ -8389,34 +8419,36 @@ Object.assign(DATEN.zahlbilder, {
     { s: "lotte", t: "Und du, {name}? Wie lange noch?" },
     { t: "Du hast keine Antwort." }
   ]);
-  ganz("k7_lotte38_2", [ { s: "lotte", t: "Geh auf Ruth zu. Sie traut sich nicht mehr zu dir. Und du nicht zu ihr." } ]);
-  vor("k7_vater38", [ { t: "Vater hat lange nicht mit dir geredet. Heute tut er es doch." } ]);
+  ganz("k7_lotte38_2", [ { wenn: "k7_ruth38", dann: [ { s: "lotte", t: "Ruth hat an unsere Tür geklopft. Das war schwer für sie." } ],
+    sonst: [ { s: "lotte", t: "Geh auf Ruth zu. Sie traut sich nicht mehr zu dir. Und du nicht zu ihr." } ] } ]);
+  ganz("k7_vater38", [ { wenn: "!k7_vater38", dann: [ { setze: "k7_vater38" }, { t: "Vater hat lange nicht mit dir geredet. Heute tut er es doch." }, ...alt("k7_vater38") ],
+    sonst: [ { t: "Vater schweigt wieder. Für heute hat er genug gesagt." } ] } ]);
   ganz("k7_vater35", [ { s: "vater", t: "Schönes Wetter heute." }, { t: "Früher hat Vater mit dir über alles geredet. Jetzt redet er nur noch über das Wetter." } ]);
   ganz("k7_ruth35", [
     { setze: "k7_ruth35" },
     { s: "ruth", t: "Guten Abend, Frau Brandt. Ich bringe Ihnen das Buch zurück." },
     { t: "Dann sieht sie dich. Ihr Lächeln verschwindet." },
     { s: "ruth", t: "Ab heute bin ich keine richtige Bürgerin mehr. Du hast es sicher gehört." },
-    { s: "ruth", t: "Und Werner heiratet mich nicht. Er darf nicht. Und er will auch nicht mehr." },
-    { s: "ruth", t: "Er ist jetzt in der Partei. Wie du." },
+    { s: "ruth", t: "Werner und ich wollten heiraten. Das ist jetzt verboten. Er will auch nicht mehr." },
+    { s: "ruth", t: "Er trägt jetzt auch ein Abzeichen. Wie du." },
     { id: "k7_t_ruth35", wahl: [
       { t: "Ich habe diese Gesetze nicht gemacht.", dann: [ { s: "ruth", t: "Nein. Du hast nur dazu geklatscht." } ] },
       { t: "Das habe ich nicht gewollt, Ruth.", fx: { karma: 1 }, merk: "k7_t_zweifel", dann: [ { s: "ruth", t: "Was hast du denn gewollt, {name}?" }, { t: "Du weisst keine Antwort. Die Frage lässt dich nicht mehr los." } ] },
-      { t: "Gesetz ist Gesetz.", fx: { karma: -1 }, dann: [ { t: "Ruth nickt langsam. Mutter steht auf und geht aus dem Zimmer." } ] }
+      { t: "Gesetz ist Gesetz.", fx: { karma: -1 }, dann: [ { t: "Ruth nickt langsam. Mutter schaut dich lange an." } ] }
     ] },
     { npcWeg: "ruth" }, { loesche: "weg_ruth" },
     { auftrag: "Geh zur Wohnungstür. Die Zeit springt weiter." }
   ]);
   ganz("k7_bauer36", [
     { setze: "k7_bauer36" },
-    { s: "bauer", t: "Heil Hitler, {name}! Haben Sie das Schild gegen die Juden abgehängt?" },
-    { s: "ich", t: "Ja. Es liegt im Keller." },
+    { s: "bauer", t: "Heil Hitler, {name}! Liegt das Schild gegen die Juden noch im Keller?" },
+    { s: "ich", t: "Ja. Es liegt noch dort." },
     { s: "bauer", t: "Gut so. Die Ausländer sollen keinen falschen Eindruck bekommen." },
     { s: "bauer", t: "Nach den Spielen hängen Sie es wieder auf." },
     { id: "k7_bauer_schild", wahl: [
       { t: "Wenn man es verstecken muss, ist es dann nicht falsch?", merk: "k7_bauer_widersprochen", fx: { karma: 1 }, dann: [
-        { s: "bauer", t: "Werden Sie weich? Ich schreibe mir alles auf. Auch bei den eigenen Leuten." }, { t: "Zum ersten Mal hast du Angst vor deinen Kameraden." } ] },
-      { t: "Jawohl, Herr Bauer.", fx: { karma: -1 }, dann: [ { t: "Zwei Wochen später hängst du das Schild wieder auf. Es geht ganz schnell." } ] },
+        { s: "bauer", t: "Werden Sie weich? Ich schreibe mir alles auf. Auch bei den eigenen Leuten." }, { t: "Du hast Angst vor deinen eigenen Kameraden." } ] },
+      { t: "Jawohl, Herr Bauer.", fx: { karma: -1 }, dann: [ { t: "Bald sind die Gäste weg. Dann hängst du das Schild wieder auf. Das geht schnell." } ] },
       { t: "Nein. Das hängen Sie selber wieder auf.", fx: { karma: 2 }, ab: 1, grund: "Dafür hast du zu viel Angst vor ihm.", merk: ["k7_bauer_widersprochen", "k7_t_schild_nein"], dann: [
         { s: "bauer", t: "Das werden Sie noch bereuen, {name}." }, { t: "Er schreibt lange in sein Heft. Seine Schrift ist klein und ordentlich." } ] }
     ] },
@@ -8442,7 +8474,7 @@ Object.assign(DATEN.zahlbilder, {
     { s: "ruth", t: "Ich komme zu dir, weil ich keine Wahl mehr habe." },
     { s: "ruth", t: "Schau. Das ist mein neuer Pass." },
     { t: "Auf der ersten Seite ist ein grosses, rotes «J» gestempelt. J für Jude." },
-    { s: "ruth", t: "Das hat Deutschland mit der Schweiz abgemacht. Damit man uns an der Grenze erkennt." },
+    { s: "ruth", t: "Damit erkennt man uns an jeder Grenze. Auch an der Schweizer Grenze." },
     { karte: "w7_jstempel" },
     { s: "ruth", t: "Wir wollen weg. Aber in Évian haben sich 32 Länder getroffen. Fast keines will uns haben." },
     { karte: "w7_evian" },
@@ -8461,7 +8493,7 @@ Object.assign(DATEN.zahlbilder, {
     { t: "Du weisst sofort, was das heisst. Du hast eine Minute." },
     { id: "k7_t_nacht", wahl: [
       { t: "Ich komme gleich nach. (Und zuerst die Rosenthals warnen)", fx: { karma: 3 }, merk: "k7_t_gewarnt", dann: [
-        { dunkel: [ "Du rennst durch den Hinterhof und klopfst an Rosenthals Tür.", "«Weg hier! Sofort!» Ruth und ihre Mutter verstecken sich im Kohlenkeller.", "Simon Rosenthal bleibt. «Das ist mein Laden», sagt er.", "Eine Viertelstunde später klirrt Glas." ] } ] },
+        { dunkel: [ "Du rennst durch den Hinterhof und klopfst an Rosenthals Tür.", "«Weg hier! Sofort!» Ruth und ihre Mutter verstecken sich im Kohlenkeller.", "Simon Rosenthal bleibt. «Das ist mein Laden», sagt er.", "Du gehst nicht zu den anderen.", "Eine Viertelstunde später klirrt Glas." ] } ] },
       { t: "Ich bin krank. Geht ohne mich.", fx: { karma: -1 }, merk: "k7_t_krank", dann: [
         { dunkel: [ "Du legst dich wieder hin.", "Dann klirrt Glas. Du hörst Frau Rosenthal rufen.", "Du ziehst die Decke über den Kopf.", "Du hast gewusst, was geschieht. Und du hast niemanden gewarnt." ] } ] },
       { t: "Ich komme.", fx: { karma: -3 }, bis: 3, grund: "Das bringst du nicht mehr über dich.", merk: "k7_t_mit", dann: [
@@ -8481,14 +8513,17 @@ Object.assign(DATEN.zahlbilder, {
     { wenn: "k7_t_mit", dann: [ { s: "frau_rosenthal", t: "Ich habe dich gesehen. Du hast die Lampe gehalten." } ] },
     { wenn: "k7_t_krank", dann: [ { s: "frau_rosenthal", t: "Du wohnst dreissig Schritte von hier. Du hast es gehört. Alle haben es gehört." } ] },
     { wenn: "k7_t_gewarnt", dann: [ { s: "frau_rosenthal", t: "Du hast geklopft. Ruth und ich waren im Keller. Dafür danke ich dir." }, { s: "frau_rosenthal", t: "Aber wo warst du die sechs Jahre vorher?" } ] },
+    { wenn: "k7_eingekauft36", dann: [ { t: "1936 hat sie «Sie» gesagt. Jetzt sagt sie wieder «du». Es klingt müde." } ] },
     { s: "frau_rosenthal", t: "Um sechs Uhr kam die Polizei. Sie haben Simon mitgenommen. Niemand sagt mir, wohin." },
     { id: "k7_t_scherben", wahl: [
       { t: "(Den Besen nehmen und die Scherben zusammenfegen)", fx: { karma: 2 }, merk: "k7_geholfen", dann: [
         { t: "Du fegst. Leute bleiben stehen und starren dich an." }, { t: "Herr Bauer schreibt etwas in sein Heft." }, { s: "frau_rosenthal", t: "Das macht nichts wieder ganz. Aber feg nur." } ] },
       { t: "Es tut mir leid, Frau Rosenthal.", fx: { karma: 1 }, dann: [ { s: "frau_rosenthal", t: "Das hilft mir jetzt nicht." } ] },
-      { t: "Es war ein Befehl.", fx: { karma: -1 }, merk: "k7_weggeschaut", dann: [ { s: "frau_rosenthal", t: "Ja. Das sagen sie alle." } ] }
+      { t: "Es war ein Befehl.", wenn: "k7_t_mit", fx: { karma: -1 }, merk: "k7_weggeschaut", dann: [ { s: "frau_rosenthal", t: "Ja. Das sagen sie alle." } ] },
+      { t: "Ich war krank.", wenn: "k7_t_krank", fx: { karma: -1 }, merk: "k7_weggeschaut", dann: [ { s: "frau_rosenthal", t: "Ja. Heute Nacht war die ganze Strasse krank." } ] },
+      { t: "Mehr konnte ich nicht tun.", wenn: "k7_t_gewarnt", fx: { karma: -1 }, merk: "k7_weggeschaut", dann: [ { s: "frau_rosenthal", t: "Du hast mehr getan als andere. Aber es war nicht genug." } ] }
     ] },
-    { t: "Zum ersten Mal schämst du dich, dass du dazugehörst." },
+    { t: "Du schämst dich, dass du dazugehörst." },
     { wenn: "k7_laden38", dann: [ { auftrag: "Sprich mit den Nachbarn. Danach geh in den Hof." } ], sonst: [ { auftrag: "Schau dir den Laden an." } ] }
   ]);
   ganz("k7_fr38_2", [ { s: "frau_rosenthal", t: "Lass mich allein. Ich warte auf Ruth." } ]);
@@ -8497,7 +8532,7 @@ Object.assign(DATEN.zahlbilder, {
   ganz("k7_pagel38", [ { s: "pagel", t: "Ich habe geschlafen! Ich habe nichts gesehen! Ich schwöre es!" }, { t: "Frau Pagel hat mehr Angst vor dir als vor den Scherben." } ]);
   ganz("k7_paul38", [
     { setze: "k7_paul38" },
-    { wenn: "k7_t_gewarnt", dann: [ { s: "paul", t: "Jemand hat die Frauen gewarnt. Die Partei sucht ihn." }, { t: "Paul schaut dich lange an. Dann flüstert er: «Ich habe nichts gesagt.»" } ] },
+    { wenn: "k7_t_gewarnt", dann: [ { s: "paul", t: "Jemand hat die Frauen gewarnt. Die Partei sucht ihn. Und du bist nicht gekommen." }, { t: "Paul schaut dich lange an. Dann flüstert er: «Ich habe nichts gesagt.»" } ] },
     { wenn: "k7_t_krank", dann: [ { s: "paul", t: "Krank, ja? Sie haben nach dir gefragt. Pass auf." } ] },
     { wenn: "k7_t_mit", dann: [ { s: "paul", t: "Red nicht darüber. Mit niemandem. Dann geht es vorbei." }, { t: "Aber es geht nicht vorbei. Das siehst du an seinen Augen." } ] }
   ]);
@@ -8521,7 +8556,7 @@ Object.assign(DATEN.zahlbilder, {
     { wenn: "k7_t_gewarnt", dann: [ { s: "ruth", t: "Heute Nacht hast du etwas getan. Und sechs Jahre lang nicht." } ], sonst: [ { s: "ruth", t: "Du hättest auch gekonnt. Sechs Jahre lang." } ] },
     { id: "k7_t_reue", wahl: [
       { t: "Du hast recht. Ich habe mitgemacht. Ich schäme mich.", fx: { karma: 2 }, merk: "k7_t_bereut", dann: [ { s: "ruth", t: "Schämen reicht nicht, {name}." } ] },
-      { t: "Ich will euch helfen, hier wegzukommen.", fx: { karma: 1 }, merk: "k7_t_bereut", dann: [ { s: "ruth", t: "Du? Ausgerechnet du?" } ] },
+      { t: "Ich will euch helfen, hier wegzukommen.", fx: { karma: 1 }, merk: "k7_t_bereut", dann: [ { s: "ruth", t: "Im Oktober habe ich dich darum gebeten. Will ich das jetzt noch?" } ] },
       { t: "Was hätte ich denn tun sollen?", fx: { karma: -1 }, dann: [ { s: "ruth", t: "Nein sagen. Ein einziges Mal." } ] }
     ] },
     { aufruf: "k7_auftrag_hof" }
@@ -8580,14 +8615,15 @@ Object.assign(DATEN.zahlbilder, {
       { t: "Ich … ich bin krank. Ich kann nicht mehr.", dann: [ { s: "tw_leiter", t: "Krank. So schreiben wir es auf. Vorerst." } ] }
     ] },
     { taeterRaus: true }, { setze: "k7_t_ausgetreten" },
-    { t: "Noch in derselben Woche verlierst du deine Arbeit." },
+    { t: "Du weisst: Bald verlierst du auch deine Arbeit." },
     { t: "Du hast Angst. Und trotzdem atmest du zum ersten Mal seit Jahren tief durch." }
   ];
   /* Ruth braucht Hilfe und pocht auf die alte Zeit (nur für Mitglieder und Ausgetretene) */
   SK.k7_t_alte_zeit = [
     { setze: ["weg_lotte", "weg_paul"] },
-    { zeitsprung: { titel: "Vier Tage später", text: "Es ist spät am Abend. Die Hoflampe ist aus. An der alten Pumpe steht jemand und wartet auf dich." } },
+    { zeitsprung: { titel: "Montag, 14. November 1938", text: "Es ist spät am Abend. Die Hoflampe ist aus. An der alten Pumpe steht jemand und wartet auf dich." } },
     { szene: "k7_hof", x: 610, dir: 1, zeit: "k7_novnacht" },
+    { wenn: "k7_t_bleibt_hart", dann: [ { t: "«Befehl ist Befehl», hast du zu Vater gesagt. Seither schläfst du kaum noch." } ] },
     { wenn: "k7_t_gewarnt", dann: [ { s: "ruth", t: "Du hast uns gewarnt. Nur darum stehe ich hier.", m: "nachdenklich" } ] },
     { s: "ruth", t: "Ich weiss, was du bist, {name}. Und ich weiss, was du getan hast.", m: "streng" },
     { s: "ruth", t: "Aber ich weiss auch noch, wer du einmal warst.", m: "traurig" },
@@ -8597,10 +8633,10 @@ Object.assign(DATEN.zahlbilder, {
     { wenn: "k4_ruth_kino", dann: [ { s: "ruth", t: "Im Kino hast du gerufen: Lassen Sie Ruth in Ruhe! Ich war so stolz auf dich." } ] },
     { wenn: "!ruth_unterstuetzt&!k3_ruth_begleitet&!k4_ruth_kino", dann: [ { s: "ruth", t: "Wir haben Murmeln gespielt. Du hast immer verloren und trotzdem gelacht." } ] },
     { t: "Du schaust auf die Pumpe. Du hast das alles nicht vergessen. Du hast nur nicht mehr daran gedacht." },
-    { s: "ruth", t: "Papa kommt nur frei, wenn wir auswandern. Dafür brauchen wir viele Papiere." },
+    { s: "ruth", t: "Papa ist im KZ Sachsenhausen. Er kommt nur frei, wenn wir auswandern. Dafür brauchen wir viele Papiere." },
     { s: "ruth", t: "Auf den Ämtern lassen sie mich stundenlang stehen. Dich kennen sie dort." },
     { wenn: "k7_t_austritt", dann: [ { s: "ruth", t: "Ich habe gehört, dass du gegangen bist. Spät. Aber du bist gegangen." } ],
-      sonst: [ { s: "ruth", t: "Ich bitte nicht den {mitglied}. Ich bitte meinen alten Freund von der Pumpe." } ] },
+      sonst: [ { s: "ruth", t: "Ich bitte niemanden von der {verein}. Ich bitte den Menschen, der hier Wasser geholt hat." } ] },
     { id: "k7_t_alte_zeit", wahl: [
       { t: "Du warst immer meine Freundin. Ich wollte es nur vergessen.", fx: { karma: 2 }, dann: [ { s: "ruth", t: "Ich konnte es nicht vergessen. Das war ja das Schlimme." } ] },
       { t: "Ich habe Angst, Ruth. Wenn uns jemand sieht …", dann: [ { s: "ruth", t: "Ich habe auch Angst. Jeden Tag. Seit sechs Jahren." }, { t: "Sie sagt es ganz ruhig. Du schämst dich." } ] },
@@ -8707,7 +8743,6 @@ Object.assign(DATEN.zahlbilder, {
   /* ==================== KAPITEL 8 ==================== */
   nach("k8_intro", [
     { wenn: "k7_t_austritt", dann: [ { t: "Seit dem November bist du nicht mehr in der {verein}. Du bist selbst gegangen." } ], sonst: [ { t: "Seit dem Winter bist du aus der {verein} ausgeschlossen." } ] },
-    { t: "Herr Bauer schreibt jeden deiner Schritte auf." },
     { t: "Die einen grüssen dich nicht mehr, weil du dabei warst. Die anderen, weil du nicht mehr dabei bist." }
   ]);
   ganz("k8_bauer_1", [
@@ -8764,6 +8799,10 @@ Object.assign(DATEN.zahlbilder, {
     { t: "Weisst du noch, 1918? Unser Brot?", wenn: "geteilt", fx: { karma: 1 }, merk: "k8_paul_brot", dann: [ { s: "paul_soldat", t: "Das habe ich nie vergessen. Ich hatte solchen Hunger." }, { s: "paul_soldat", t: "Und was haben wir daraus gemacht?" } ] },
     { t: "Wir haben auf der falschen Seite gestanden. Wir beide.", merk: "k8_paul_kritik", dann: [ { s: "paul_soldat", t: "Ja. Du bist wenigstens heraus. Ich kann nicht mehr zurück." } ] }
   ]);
+  { const a = alt("k8_paul_hof"), i = a.findIndex(x => x.t && x.t.includes("Beim Boykott stand ich")); if (i < 0) throw new Error("Täterweg: Pauls Boykott-Satz fehlt");
+    a[i] = { wenn: "taeter", dann: [ { s: "paul", t: "Beim Boykott standen wir beide vor Rosenthals Laden." } ], sonst: [ a[i] ] };
+    if (!a[i + 1].t.startsWith("Und im November")) throw new Error("Täterweg: Pauls November-Satz fehlt");
+    a[i + 1] = { wenn: "taeter&k7_t_mit", dann: [ { s: "paul", t: "Und im November hast du die Lampe gehalten. Ich habe nur zugeschaut." }, { s: "paul", t: "Ich konnte Frau Rosenthal nicht in die Augen sehen." } ], sonst: [ a[i + 1] ] }; }
   nachStelle("k8_paul_hof", 2, [
     { s: "paul", t: "Wir haben beide mitgemacht, {name}. 1932 habe ich dich geholt. Das tut mir leid." },
     { s: "paul", t: "Und im Dezember habe ich geschwiegen, als sie dich verhört haben." }
@@ -8775,7 +8814,7 @@ Object.assign(DATEN.zahlbilder, {
     { s: "vater", t: "Und du hast Ruth geholfen. Spät. Für Ruth nicht zu spät." }
   ]);
   vorEnde("k8_vater_schluss", [
-    { t: "Du weisst, was du getan hast. Die meisten, die mitmachten, haben es nie bereut." },
+    { t: "Du weisst, was du getan hast. Viele andere sprachen später nie darüber." },
     { t: "Nach dem Krieg wurden nur wenige von ihnen bestraft." },
     { t: "Den Preis bezahlten andere: die Verfolgten und Ermordeten." }
   ]);
@@ -8795,6 +8834,11 @@ Object.assign(DATEN.zahlbilder, {
     fussnote: DATEN.briefe.k8_ruth.fussnote
   };
   DATEN.dinge.k8_brief_ruth.briefTaeter = "k8_ruth_t";
+  /* Vreni weiss es von Ruth: gleicher Brief, nur der Absatz mit den Grüssen ist anders */
+  { const b = DATEN.briefe.k8_vreni, i = b.zeilen.findIndex(z => z.includes("ihre Grüsse weiter")), n = "k8_vreni_t"; if (i < 0) throw new Error("Täterweg: Vrenis Gruss fehlt");
+    DATEN.briefe[n] = Object.assign({}, b, { zeilen: b.zeilen.map((z, j) => j === i ? "Ruth hat mir aus London geschrieben. Auch über dich. Ich weiss noch nicht, was ich dazu sagen soll. Aber ich leite eure Post weiter, solange es geht." : z) });
+    DATEN.dinge.k8_brief_vreni.briefTaeter = n;
+    const a = alt("k8_vreni_lesen"), k = a.findIndex(x => x.brief === "k8_vreni"); if (k < 0) throw new Error("Täterweg: Vrenis Brief fehlt"); a[k] = { wenn: "taeter", dann: [ { brief: n } ], sonst: [ a[k] ] }; }
 
   /* ---------- «Deine Geschichte» am Kapitelende ---------- */
   kap(5).geschichte.push({ wenn: "taeter", t: "Du bist mit Paul zur Partei gegangen. Du hattest Hunger und wolltest dazugehören. Ruth hat dich in dieser Nacht verloren." });
@@ -8804,7 +8848,8 @@ Object.assign(DATEN.zahlbilder, {
     "Du gehörst dazu. Ein leiser Zweifel ist noch da. Hör auf ihn."
   ];
   kap(6).geschichteTaeter = [
-    { wenn: "k6_t_vorbeigelassen", t: "Am 1. April hast du eine Kundin in Rosenthals Laden gelassen. Ein kleiner Schritt gegen den Befehl." },
+    { wenn: "k6_t_schild_hin", t: "Am 1. April hast du {ding} hingelegt. Vier Frauen gingen in Rosenthals Laden. Trotzdem bist du dabei geblieben." },
+    { wenn: "k6_t_vorbeigelassen&!k6_t_schild_hin", t: "Am 1. April hast du eine Kundin in Rosenthals Laden gelassen. Ein kleiner Schritt gegen den Befehl." },
     { wenn: "k6_t_weggeschickt", t: "Am 1. April hast du eine Kundin weggeschickt. Simon Rosenthal hat dir nur zugeschaut." },
     { wenn: "k6_t_gegangen", t: "Am 1. April bist du weggegangen. Den Rosenthals hat das nicht geholfen." },
     { wenn: "k6_t_schulz_frei", t: "Du hast Herrn Schulz aus dem Keller geholt. Er hat dich nie verraten." },
@@ -8828,7 +8873,7 @@ Object.assign(DATEN.zahlbilder, {
     { wenn: "k7_t_bleibt", t: "Nach dem Novemberpogrom bist du geblieben. Gegangen bist du erst, als sie dich hinauswarfen." },
     { t: "Ruth hat dich an die alte Zeit erinnert. Du hast ihr bei den Papieren geholfen." },
     { t: "Eine falsche Anzeige genügte. Drei Nächte lang wurdest du verhört. Warum hat Herr Bauer den Brief geschrieben?" },
-    { t: "Reue macht nichts ungeschehen. Simon Rosenthal sagte: «Beides ist wahr.» Was meint er damit?" }
+    { wenn: "k7_simon_bhf", t: "Reue macht nichts ungeschehen. Simon Rosenthal sagte: «Beides ist wahr.» Was meint er damit?", sonst: "Reue macht nichts ungeschehen." }
   ];
   kap(7).hoffnungSaetzeTaeter = [
     "Du schämst dich. Ruth ist fort, und du weisst, dass du Schuld daran trägst.",
@@ -8838,14 +8883,15 @@ Object.assign(DATEN.zahlbilder, {
   kap(8).geschichteTaeter = [
     { t: "1932 bist du aus Not und aus dem Wunsch nach Zugehörigkeit mitgegangen. Schritt für Schritt wurdest du Teil des Unrechts." },
     { wenn: "k6_t_weggeschickt|k6_t_gegangen", t: "1933 standest du beim Boykott vor Rosenthals Laden." },
-    { wenn: "k6_t_vorbeigelassen", t: "1933 standest du beim Boykott vor Rosenthals Laden. Eine Kundin hast du hineingelassen." },
+    { wenn: "k6_t_schild_hin", t: "1933 standest du beim Boykott vor Rosenthals Laden. Dann hast du aufgehört. Vier Frauen gingen hinein. Trotzdem bist du dabei geblieben." },
+    { wenn: "k6_t_vorbeigelassen&!k6_t_schild_hin", t: "1933 standest du beim Boykott vor Rosenthals Laden. Eine Kundin hast du hineingelassen." },
     { wenn: "k7_t_gewarnt", t: "1938 hast du die Rosenthals vor dem Novemberpogrom gewarnt." },
     { wenn: "k7_t_krank|k7_t_mit", t: "1938 hast du beim Novemberpogrom niemanden gewarnt." },
     { wenn: "k7_t_austritt", t: "Danach bist du ausgetreten und hast Ruth zur Flucht geholfen. Ein Nachbar hat dich mit einer Lüge angezeigt." },
     { wenn: "k7_t_bleibt", t: "Danach bist du geblieben, bis eine Lüge dich hinauswarf. Ruth hast du trotzdem zur Flucht geholfen." },
     { wenn: "k8_versprechen", t: "Du hast versprochen, nach Frau Rosenthal zu schauen. Sie glaubt es erst, wenn du kommst." },
     { wenn: "k8_erinnern", t: "Du willst davon erzählen. Auch von dem, was du selbst getan hast." },
-    { t: "Wichtig: Die meisten, die mitmachten, haben es nie bereut. Nur wenige wurden später bestraft. Den Preis bezahlten die Verfolgten." }
+    { t: "Wichtig: Viele, die mitmachten, schwiegen später darüber. Nur wenige wurden bestraft. Den Preis bezahlten die Verfolgten." }
   ];
   kap(8).hoffnungSaetzeTaeter = [
     "Du bist erschöpft. Du weisst jetzt, wie leicht man mitmacht und wie schwer man wieder herauskommt.",
@@ -8899,12 +8945,13 @@ Object.assign(DATEN.zahlbilder, {
 
   /* ---------- Kapitel 7 ---------- */
   antwort("k7_einkauf36", { t: "Ich kaufe lieber nicht mehr bei Ihnen.", fx: { karma: -2 }, bis: -1, grund: "Das sagst du ihr nicht ins Gesicht.", dann: [ { s: "frau_rosenthal", t: "Du auch, {name}?" }, { t: "Sie schaut dir lange nach." } ] });
-  antwort("k7_helfen", { t: "Ich bleibe bei Ihnen, bis Ruth zurück ist. Den ganzen Tag.", fx: { karma: 3 }, ab: 6, grund: "So lange hältst du die Blicke nicht aus.", merk: ["k7_geholfen", "k7_geblieben"], dann: [ { t: "Ihr fegt, ihr schweigt, ihr wartet. Gegen Mittag bringt eine fremde Frau heissen Tee." }, { s: "frau_rosenthal", t: "Heute habe ich gelernt, wer noch da ist." } ] });
+  antwort("k7_helfen", { t: "Ich bleibe bei Ihnen, bis Ruth zurück ist. Den ganzen Tag.", fx: { karma: 3 }, ab: 6, grund: "So lange hältst du die Blicke nicht aus.", merk: ["k7_geholfen", "k7_geblieben"], dann: [ { t: "Ihr fegt und schweigt. Eine fremde Frau bringt heissen Tee." }, { s: "frau_rosenthal", t: "Heute habe ich gelernt, wer noch da ist. Schau kurz nach den anderen. Dann komm wieder." } ] });
   antwort("k7_paul_zuschauen", { t: "Geh zu Frau Rosenthal. Sag ihr, dass du dich schämst.", fx: { karma: 1 }, ab: 5, grund: "Von dir lässt sich Paul das nicht sagen.", merk: "k7_paul_konfrontiert", dann: [ { s: "paul", t: "Das kann ich nicht." }, { t: "Aber am Abend liegt vor Rosenthals Tür ein Sack Kohlen. Ohne Zettel." } ] });
 
   /* ---------- Kapitel 8 ---------- */
   antwort("k8_bauer_wahl", { t: "Und Frau Rosenthal? Bekommt sie auch Karten?", fx: { karma: 1 }, dann: [ { s: "bauer", t: "Noch. Warten Sie nur ab." }, { t: "Der Satz macht dir Angst." } ] });
-  antwort("k8_rosenthal_wahl", { t: "Kommen Sie am Sonntag zu uns zum Essen. Sie beide.", fx: { karma: 2 }, ab: 5, grund: "Diese Einladung würde sie dir nicht glauben.", merk: ["k8_versprechen", "k8_eingeladen"], dann: [ { s: "frau_rosenthal", t: "An einem richtigen Tisch, mit anderen Menschen. Das hatten wir lange nicht mehr." } ] });
+  antwort("k8_rosenthal_wahl", { t: "Kommen Sie am Sonntag zu uns zum Essen. Sie beide.", fx: { karma: 2 }, ab: 5, grund: "Diese Einladung würde sie dir nicht glauben.", merk: ["k8_versprechen", "k8_eingeladen"], dann: [ { wenn: "taeter", dann: [ { s: "frau_rosenthal", t: "An deinem Tisch? Simon will das sicher nicht. Ich frage ihn trotzdem." } ],
+    sonst: [ { s: "frau_rosenthal", t: "An einem richtigen Tisch, mit anderen Menschen. Das hatten wir lange nicht mehr." } ] } ] });
 
   alleWahlen("k8_rosenthal_wahl").forEach(w => { if (w.some(x => [].concat(x.merk).includes("k8_t_konsulat"))) w[w.length - 1].ab = 4; });   // Mitläufer kommen höchstens auf +4
 
@@ -8952,7 +8999,7 @@ Object.assign(DATEN.zahlbilder, {
     { t: "Ein Topf Suppe. Mutter hat ihn für Frau Schulz gekocht." }, { wenn: "k6_t_schulz_frei", dann: [ { t: "Herr Schulz ist wieder zu Hause. Aber er kann noch nicht arbeiten." } ], sonst: [ { t: "Ihr Mann wurde im Februar abgeholt. Niemand weiss, wann er wiederkommt." } ] }, { t: "Du stellst den Topf vor ihre Tür und klopfst. Drei Kinder machen auf." },
     { tat: { id: "k6_tat_suppe", text: "Frau Schulz und ihren Kindern Suppe gebracht", karma: 1 } } ]);
   tat("k7_strasse36", "k7_tat_zettel", 1870, "zettel", "Hetzzettel", [
-    { t: "Vor Rosenthals Laden liegen Hetzzettel. Für die Gäste aus dem Ausland sind sie heute weg von der Wand." }, { t: "Du hebst sie auf und zerreisst sie. Einen nach dem anderen." },
+    { t: "Hinter einem Kellerfenster klemmen Hetzzettel. Für die Gäste hat sie jemand versteckt." }, { t: "Du ziehst sie heraus und zerreisst sie. Einen nach dem anderen." },
     { tat: { id: "k7_tat_zettel", text: "Hetzzettel zerrissen", karma: 1 } } ]);
   tat("k7_strasse38", "k7_tat_knoepfe", 1995, "knoepfe", "Knöpfe in den Scherben", [
     { t: "Zwischen den Scherben liegen Hunderte Knöpfe." }, { t: "Du kniest dich hin und liest sie auf. Nach einer Stunde sind zwei Schachteln voll." }, { wenn: "taeter", dann: [ { t: "Ein Mann in Uniform lacht dich aus. Du machst weiter." } ] },
@@ -8961,14 +9008,16 @@ Object.assign(DATEN.zahlbilder, {
     { t: "Die Fenster der Rosenthals sind zerschlagen. In der Wohnung ist es eiskalt." }, { t: "Du trägst einen Eimer Kohlen hinauf und stellst ihn vor die Tür." },
     { tat: { id: "k7_tat_kohle", text: "Kohlen zu Rosenthals getragen", karma: 1 } } ], "!zeit=k7_novnacht");
   tat("k8_strasse", "k8_tat_tasche", 2380, "tasche", "Umgekippte Tasche", [
-    { t: "Frau Rosenthals Tasche ist umgekippt. Alle in der Schlange schauen zu. Niemand bückt sich." }, { t: "Du sammelst die Kartoffeln auf. Eine nach der anderen." },
+    { wenn: "k8_ros_fertig", dann: [ { t: "Frau Rosenthal ist im Gehen die Tasche umgekippt. Alle schauen zu. Niemand bückt sich." }, { t: "Du sammelst die Kartoffeln auf. Du trägst sie ihr nach." } ],
+      sonst: [ { t: "Frau Rosenthals Tasche ist umgekippt. Alle in der Schlange schauen zu. Niemand bückt sich." }, { t: "Du sammelst die Kartoffeln auf. Eine nach der anderen." } ] },
     { tat: { id: "k8_tat_tasche", text: "Frau Rosenthals Einkauf aufgehoben, vor allen Leuten", karma: 1 } } ]);
   tat("k8_bahnhof", "k8_tat_brief", 860, "brief", "Verlorener Brief", [
     { t: "Ein Brief liegt am Boden: «An Mutter». Ein Soldat hat ihn verloren. Sein Zug fährt schon." }, { t: "Du klebst eine Marke darauf und wirfst ihn ein." },
     { tat: { id: "k8_tat_brief", text: "den Brief eines Soldaten eingeworfen", karma: 1 } } ]);
 
   /* ---------- Leute, die nicht mehr mit dir reden ---------- */
-  const weg = (t, mehr) => [ { t }, ...(mehr || [ { t: "Mit deinem Karma redet hier nicht mehr jeder mit dir. Taten und ehrliche Worte können das ändern." } ]) ];
+  /* Der Hinweis kommt nur einmal im ganzen Spiel. Der Merker heisst k1_…, weil kapitelStarten(N) nur Merker ab Kapitel N löscht: So bleibt er bis zu einem Neustart von Kapitel 1. */
+  const weg = (t, mehr) => [ { t }, ...(mehr || [ { wenn: "!k1_gerede", dann: [ { setze: "k1_gerede" }, { t: "Mit deinem Karma redet hier nicht mehr jeder mit dir. Taten und ehrliche Worte können das ändern." } ] } ]) ];
   DATEN.stumm = {
     k2_lehmann_jan_wieder: { bis: -3, dann: weg("Herr Lehmann nickt nur kurz und schaut weg.") },
     k3_pagel_2: { bis: -3, dann: weg("Frau Pagel dreht den Kopf weg. Sie hat gehört, wie du mit den Leuten redest.") },
@@ -8981,8 +9030,8 @@ Object.assign(DATEN.zahlbilder, {
     k5_bauer32b: { ab: 4, dann: weg("Herr Bauer dreht dir den Rücken zu. «Mit solchen rede ich nicht.»", []) },
     k6_pagel2: { bis: -5, dann: weg("Frau Pagel schaut auf den Boden, bis du weitergehst.") },
     k6_bauer_str2: { ab: 4, wenn: "!taeter", dann: weg("Herr Bauer schreibt in sein Heft. Er schaut dich nicht einmal an.", []) },
-    k6_vater_hof2: { bis: -4, dann: weg("Vater schaut an dir vorbei. Er sagt nichts mehr.") },
-    k7_mutter38: { bis: -4, dann: weg("Mutter räumt den Tisch ab. Mehr sagt sie heute nicht.") },
+    k6_vater_hof2: { bis: -4, dann: weg("Vater schaut an dir vorbei. Er sagt nichts mehr.", []) },
+    k7_mutter38: { bis: -4, dann: weg("Mutter räumt den Tisch ab. Mehr sagt sie heute nicht.", []) },
     k7_pagel36: { bis: -3, wenn: "!taeter", dann: weg("Frau Pagel tut so, als hätte sie dich nicht gesehen.") },
     k7_simon_bhf_2: { bis: -3, dann: weg("Herr Rosenthal schaut zum Zug. Nicht zu dir.") },
     k7_bauer36_2: { ab: 4, dann: weg("Herr Bauer tut, als wärst du Luft. Aber sein Bleistift bewegt sich.", []) },
@@ -8994,6 +9043,7 @@ Object.assign(DATEN.zahlbilder, {
   /* ---------- Folgen der neuen Antworten ---------- */
   const davor = (n, wenn, dann) => { SK[n] = [ { wenn, dann, sonst: SK[n] } ]; };
   davor("k2_paul_wieder", "k2_paul_gegessen", [ { s: "paul", t: "Danke für das Brot, {name}. Ich bleibe hier." } ]);
+  davor("k3_ruth_nov_2", "k3_bauer_zugestimmt", [ { s: "ruth", t: "Denk darüber nach, {name}. Mehr will ich heute nicht.", m: "traurig" } ]);
   davor("k3_lehmann_3", "k3_lehmann_eingeladen", [ { s: "lehmann", t: "Bis heute Abend, {name}." } ]);
   { const m = SK.k3_mutter_brot, i = m.findIndex(x => x.wenn === "k3_lehmann_geholfen"); m[i] = { wenn: "k3_lehmann_eingeladen", dann: [ { s: "ich", t: "Ich habe Herrn Lehmann eingeladen. Er hat Hunger." }, { s: "mutter", t: "Gut. Dann kochen wir mit mehr Wasser." } ], sonst: [ m[i] ] }; }
   { const r = SK.k3_ruth_nov_1; r.splice(1, 0, { wenn: "k3_bauer_zugestimmt", dann: [ { s: "ruth", t: "Ich habe gehört, was du zu Herrn Bauer gesagt hast.", m: "streng" }, { s: "ruth", t: "Glaubst du das wirklich? Dann hör mir jetzt zu.", m: "traurig" } ] }); }
@@ -9006,7 +9056,8 @@ Object.assign(DATEN.zahlbilder, {
   { const g = G(6).find(x => x.wenn === "k6_boykott_gekauft"); g.varianten = [ ["k6_daneben", "Am 1. April hast du dich vor der SA neben Simon Rosenthal gestellt. Das hat viel Mut gebraucht."], ["", g.t] ]; }
   SK.k6_ruth_hof_daneben = [ { s: "ruth", t: "Papa redet immer noch davon: Du bist am 1. April neben ihm gestanden. Vor der SA." } ];
   { const such = l => { for (const x of l) { if (x.wenn === "k6_boykott_gekauft" && x.dann && x.dann[0].s === "ruth") return x; for (const k of ["dann", "sonst"]) if (x[k]) { const r = such(x[k]); if (r) return r; } } }; const x = such(SK.k6_ruth_hof); if (!x) throw new Error("Karma: Ruths Satz fehlt"); x.dann = [ { wenn: "k6_daneben", dann: [ { aufruf: "k6_ruth_hof_daneben" } ], sonst: x.dann } ]; }
-  { const v = SK.k8_vater_schluss; const l = v[0].sonst || v; const i = l.findIndex(x => x.s === "vater"); l.splice(i + 1, 0, { wenn: "k8_eingeladen", dann: [ { s: "vater", t: "Am Sonntag waren die Rosenthals bei uns am Tisch. Das war richtig." } ] }); }
+  { const v = SK.k8_vater_schluss; const l = v[0].sonst || v; const i = l.findIndex(x => x.s === "vater"); l.splice(i, 0, { wenn: "k8_eingeladen", dann: [ { wenn: "taeter", dann: [ { s: "vater", t: "Am Sonntag waren die Rosenthals hier. Simon hat kaum geredet." } ],
+    sonst: [ { s: "vater", t: "Am Sonntag waren die Rosenthals bei uns am Tisch. Das war richtig." } ] } ] }); }
   /* Sätze am Kapitelende bei tiefem Karma (früher: tiefe Hoffnung) */
   const TIEF = { 1: "Du hast oft an dich gedacht. Ruth und Paulchen haben es gemerkt.", 2: "Du hast oft geschwiegen oder mitgeschrien. Andere mussten das aushalten.", 3: "Die Not war gross. Aber du hast auch weggeschaut, wenn andere Hilfe brauchten.",
     4: "Berlin tanzt. Aber wer dich brauchte, war oft allein.", 5: "Du hast oft weggeschaut. Ruth und Vater haben es gemerkt.", 6: "In hundert Tagen ist die Freiheit verschwunden. Und du hast oft geschwiegen.",
@@ -9053,26 +9104,27 @@ DATEN.rueckblick = [
   { id: "r_kauf33", jahr: "1933", kap: 6, p: 1, gut: 1, wenn: "k6_boykott_gekauft&!k6_daneben&!taeter", wer: ["ich", "simon_rosenthal"], ich: "Beim Boykott bist du an der SA vorbei in Rosenthals Laden gegangen.", folge: "Familie Rosenthal redete noch Jahre davon. Du warst an diesem Tag die erste Kundschaft." },
   { id: "r_vorbei33", jahr: "1933", kap: 6, p: 1, gut: -1, wenn: "k6_vorbei&!taeter", wer: ["simon_rosenthal"], ich: "Beim Boykott bist du an Rosenthals Laden vorbeigegangen.", folge: "So machten es fast alle. Am Abend zählte Simon Rosenthal seine Kundschaft. Es ging schnell.", anders: "Eine Rolle Garn für ein paar Pfennige. Verboten war es nicht." },
   { id: "r_weg33", jahr: "1933", kap: 6, p: 1, gut: -1, wenn: "k6_t_weggeschickt|k6_t_gegangen", wer: ["ich", "simon_rosenthal"], ich: "Beim Boykott standest du auf der falschen Seite der Tür.", folge: "Eine alte Frau ging ohne Garn nach Hause. Und Simon Rosenthal wusste nun, auf wen er nicht zählen kann.", anders: "Du hättest einen Schritt zur Seite gehen können." },
-  { id: "r_tuer33", jahr: "1933", kap: 6, p: 1, gut: 1, wenn: "k6_t_vorbeigelassen", wer: ["ich", "pagel"], ich: "Du standest beim Boykott vor der Tür. Aber du bist zur Seite gegangen. Eine alte Frau konnte hinein.", folge: "Es war ein kleiner Schritt gegen den Befehl. Simon Rosenthal hat ihn gesehen." },
+  { id: "r_tuer33", jahr: "1933", kap: 6, p: 1, gut: 1, wenn: "k6_t_vorbeigelassen", wer: ["ich", "pagel"], ich: "Du standest beim Boykott vor der Tür. Dann hast du den Weg frei gemacht. Eine alte Frau konnte hinein.", folge: "Es war ein Schritt gegen den Befehl. Simon Rosenthal hat ihn gesehen." },
   { id: "r_schulz", jahr: "1933", kap: 6, p: 1, gut: 1, wenn: "k6_t_schulz_frei", wer: ["ich"], ich: "Du hast Herrn Schulz aus dem Keller der SA geholt.", folge: "Drei Kinder hatten ihren Vater wieder. Er hat nie jemandem gesagt, wer es war." },
   { id: "r_plakat", jahr: "1933", kap: 6, p: 3, gut: -1, wenn: "k6_t_geklebt", wer: ["ich"], ich: "Du hast Plakate geklebt: «Kauft nicht bei Juden!»", folge: "Zwei Kinder haben sie laut gelesen. So lernten sie lesen. Und hassen.", anders: "Du hättest den Eimer einfach stehen lassen können." },
   { id: "r_besuch33", jahr: "1933", kap: 6, p: 2, gut: 1, wenn: "k6_ruth_besucht", wer: ["ich", "ruth"], ich: "Du hast Ruth nach Hause begleitet. Herr Bauer schaute zu.", folge: "Viele grüssten Ruth nicht mehr. Du schon. An diesem Abend lachte sie wieder einmal." },
   { id: "r_meid33", jahr: "1933", kap: 6, p: 2, gut: -1, wenn: "k6_ruth_gemieden", wer: ["ruth"], ich: "Ruth brauchte dich. Du hattest Angst vor Herrn Bauer und bist gegangen.", folge: "Sie hat dir nie einen Vorwurf gemacht. Das war das Schwerste daran.", anders: "Ein kurzer Gruss, laut und freundlich. Auch das hätte ihr geholfen." },
   { id: "r_buch", jahr: "1933", kap: 6, p: 2, gut: 1, wenn: "k6_t_buch", wer: ["ich", "vater"], ich: "Du hast ein Buch von Heine aus dem Feuer gerettet.", folge: "Es überstand die Diktatur unter einem Küchenbrett. 1946 las Lotte daraus in einer Schule vor." },
   { id: "r_schild36", jahr: "1936", kap: 7, p: 3, gut: 1, wenn: "k7_bauer_widersprochen", wer: ["ich", "bauer"], ich: "Du hast Herrn Bauer wegen des Schildes widersprochen.", folge: "Er hat es aufgeschrieben. Aber er hat an diesem Tag auch gemerkt: Nicht alle nicken." },
-  { id: "r_warn38", jahr: "1938", kap: 7, p: 1, gut: 1, wenn: "k7_t_gewarnt", wer: ["ich", "ruth"], ich: "In der Nacht des Novemberpogroms hast du die Rosenthals gewarnt.", folge: "Ruth und ihre Mutter überstanden die Nacht im Kohlenkeller. Ohne dich wären sie im Laden gewesen." },
+  { id: "r_warn38", jahr: "1938", kap: 7, p: 1, gut: 1, wenn: "k7_t_gewarnt", wer: ["ich", "ruth"], ich: "In der Nacht des Novemberpogroms hast du die Rosenthals gewarnt.", folge: "Ruth und ihre Mutter überstanden die Nacht im Kohlenkeller. Ohne dich wären sie oben gewesen." },
   { id: "r_krank38", jahr: "1938", kap: 7, p: 1, gut: -1, wenn: "k7_t_krank", wer: ["ich"], ich: "Du wusstest, was in dieser Nacht kommt. Du hast dir die Decke über den Kopf gezogen.", folge: "Die Rosenthals waren nicht vorbereitet. Dreissig Schritte neben dir.", anders: "Eine Minute hättest du gehabt. Klopfen und flüstern: «Weg hier!»" },
   { id: "r_mit38", jahr: "1938", kap: 7, p: 1, gut: -1, wenn: "k7_t_mit", wer: ["ich"], ich: "In der Nacht des Novemberpogroms bist du mitgegangen. Du hast die Lampe gehalten.", folge: "Ohne Licht hätten sie weniger gesehen. Frau Rosenthal hat dein Gesicht nie vergessen.", anders: "Du hättest krank sein können. Oder sie warnen. Oder einfach das Licht ausmachen." },
   { id: "r_bleib38", jahr: "1938", kap: 7, p: 1, gut: 1, wenn: "k7_geblieben", wer: ["ich", "frau_rosenthal"], ich: "Am Morgen danach bist du den ganzen Tag bei Frau Rosenthal geblieben.", folge: "Sie sagte später: «An diesem Tag habe ich gelernt, wer noch da ist.»" },
-  { id: "r_hilf38", jahr: "1938", kap: 7, p: 1, gut: 1, wenn: "k7_geholfen&!k7_geblieben", wer: ["ich", "frau_rosenthal"], ich: "Am Morgen nach dem Novemberpogrom hast du Frau Rosenthal geholfen. Alle konnten es sehen.", folge: "Zwei Nachbarinnen haben am Abend heimlich Essen gebracht. Du hast angefangen." },
-  { id: "r_weg38", jahr: "1938", kap: 7, p: 1, gut: -1, wenn: "k7_weggeschaut", wer: ["frau_rosenthal"], ich: "Am Morgen nach dem Novemberpogrom hast du Frau Rosenthal stehen lassen.", folge: "Sie hat die Scherben allein zusammengefegt.", anders: "Ein Besen stand neben der Tür." },
+  { id: "r_hilf38", jahr: "1938", kap: 7, p: 1, gut: 1, wenn: "k7_geholfen&!k7_geblieben&!taeter", wer: ["ich", "frau_rosenthal"], ich: "Am Morgen nach dem Novemberpogrom hast du Frau Rosenthal geholfen. Alle konnten es sehen.", folge: "Zwei Nachbarinnen haben am Abend heimlich Essen gebracht. Du hast angefangen." },
+  { id: "r_hilf38_t", jahr: "1938", kap: 7, p: 1, gut: 0, wenn: "k7_geholfen&taeter", wer: ["ich", "frau_rosenthal"], ich: "Am Morgen nach dem Novemberpogrom hast du Scherben gefegt.", folge: "Frau Rosenthal liess dich fegen. Aber ganz wurde davon nichts." },
+  { id: "r_weg38", jahr: "1938", kap: 7, p: 1, gut: -1, wenn: "k7_weggeschaut", wer: ["frau_rosenthal"], ich: "Am Morgen nach dem Novemberpogrom hast du Frau Rosenthal stehen lassen.", folge: "Sie griff selbst zum Besen.", anders: "Ein Besen stand neben der Tür." },
   { id: "r_aus38", zivil: true, jahr: "1938", kap: 7, p: 1, gut: 1, wenn: "k7_t_austritt", wer: ["ich"], ich: "Du bist aus der {verein} ausgetreten.", folge: "Es hat dich die Arbeit gekostet. Lotte hat in dieser Nacht zum ersten Mal seit Jahren durchgeschlafen." },
   { id: "r_drin38", jahr: "1938", kap: 7, p: 1, gut: -1, wenn: "k7_t_bleibt", wer: ["ich"], ich: "Du hast die Scherben gesehen. Und du bist trotzdem in der {verein} geblieben.", folge: "Wenn alle bleiben, sieht es so aus, als wären alle einverstanden.", anders: "Die Tür war offen. Hinaus wäre es teuer gewesen. Aber es ging." },
   { id: "r_papiere", zivil: true, jahr: "1938", kap: 7, p: 0, gut: 1, wenn: "k7_papiere&!taeter", wer: ["ich", "ruth"], ich: "Du bist mit Ruth von Amt zu Amt gegangen. Viele Wochen lang.", folge: "Ruth lebt. In England arbeitete sie im Krankenhaus. Später hatte sie zwei Kinder und fünf Enkel. Es gibt sie, weil jemand geholfen hat." },
   { id: "r_papiere_t", zivil: true, jahr: "1938", kap: 7, p: 0, gut: 0, wenn: "k7_papiere&taeter", wer: ["ich", "ruth"], ich: "Ruth hat dich an die alte Zeit erinnert. Du bist mit ihr von Amt zu Amt gegangen.", folge: "Ruth lebt. Später hatte sie zwei Kinder und fünf Enkel. Das macht die sechs Jahre vorher nicht ungeschehen." },
   { id: "r_versprechen", jahr: "1939", kap: 8, p: 1, gut: 1, wenn: "k8_versprechen", wer: ["ich", "frau_rosenthal"], ich: "Du hast Frau Rosenthal versprochen, nach ihr zu schauen.", folge: "Du hast es gehalten, so lange du konntest: ein Brot, ein Gruss, eine halbe Stunde. Retten konntest du sie nicht. Aber sie war nicht vergessen." },
   { id: "r_bauer39", jahr: "1939", kap: 8, p: 1, gut: -1, wenn: "k8_weggeschaut", wer: ["frau_rosenthal", "bauer"], ich: "Herr Bauer schaute zu. Da hast du Frau Rosenthal stehen lassen.", folge: "Sie ging allein nach Hause. Sie hat nie mehr jemanden um etwas gebeten.", anders: "Zwei Minuten stehen bleiben. Mehr wollte sie nicht." },
-  { id: "r_radio39", jahr: "1939", kap: 8, p: 3, gut: 1, wenn: "k8_beromuenster", wer: ["ich", "vater"], ich: "Du hast mit Vater heimlich Radio Beromünster gehört.", folge: "Ihr wusstet mehr als die anderen. Und ihr habt es leise weitererzählt." }
+  { id: "r_radio39", jahr: "1939", kap: 8, p: 3, gut: 1, wenn: "k8_beromuenster", wer: ["ich", "vater"], ich: "Du hast mit Vater heimlich Radio Beromünster gehört.", folge: "Ihr wusstet mehr als die anderen. Zeigen durftet ihr das niemandem." }
 ];
 
 /* Musik: echte Aufnahmen (gemeinfrei, CC0, CC BY-SA), AAC mono – Nachweise in QUELLEN_MUSIK */
@@ -17731,7 +17783,7 @@ const WERTUNG_TAETER = [
   [3, 1, "Du hast angefangen, etwas gutzumachen.", "Das macht nicht ungeschehen, was geschehen ist. Aber es zählt für die Menschen, denen du geholfen hast."],
   [-1, 0, "Du bist unsicher geworden.", "Du hast Zweifel gespürt. Bei welcher Entscheidung hättest du Nein sagen können?"],
   [-5, -1, "Schlechtes Karma. Tadel!", "Du hast mitgemacht oder geschwiegen. Überlege: Wer musste dafür bezahlen?"],
-  [-99, -2, "Sehr schlechtes Karma. Tadel!", "Du hast anderen geschadet. Fast niemand vertraut dir noch. Was müsste geschehen, damit du aufhörst?"]
+  [-99, -2, "Sehr schlechtes Karma. Tadel!", "Du hast anderen geschadet. Fast niemand vertraut dir noch. Was müsste geschehen, damit dir wieder jemand vertraut?"]
 ];
 function bewertung(nr, quizPunkte, quizMax) {
   const e = KERG(nr); if (!e.bonus || e.bonus.karma === undefined) { const w = (S.flags.taeter ? WERTUNG_TAETER : WERTUNG).find(x => S.karma >= x[0]); e.bonus = { punkte: w[1], karma: S.karma, taeter: !!S.flags.taeter }; }
@@ -17741,7 +17793,7 @@ function bewertung(nr, quizPunkte, quizMax) {
 function wertungBlock(nr, quizPunkte, quizMax) {
   const B = bewertung(nr, quizPunkte, quizMax), vz = n => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n), b = B.bonus;
   const w = (b.taeter ? WERTUNG_TAETER : WERTUNG).find(x => b.karma >= x[0]);
-  const ent = (S.entscheidungen || []).filter(x => x.kap === nr && x.k), zeile = x => el("li", {}, tx(x.t).replace(/^Tat: /, "") + "  ", el("b", { style: "display:inline;color:" + (x.k > 0 ? "#2e6b43" : "#a3473f") }, vz(x.k)));
+  const ent = (S.entscheidungen || []).filter(x => x.kap === nr && (x.k || x.g)), zeile = x => el("li", {}, tx(x.t).replace(/^Tat: /, "") + "  ", el("b", { style: "display:inline;color:" + (x.k > 0 || x.g ? "#2e6b43" : "#a3473f") }, x.k ? vz(x.k) : "✓"));
   return el("div", { class: "wertung" },
     el("div", { class: b.punkte > 0 ? "lob" : b.punkte < 0 ? "tadel" : "", style: "grid-column:1/3" }, el("span", { class: "pk" }, vz(b.punkte)), el("b", {}, `⚖ ${w[2]} (${karmaText(b.karma)})`), w[3],
       ent.length ? el("details", { style: "margin-top:6px" }, el("summary", { style: "cursor:pointer;font-weight:600" }, "Was hat dein Karma verändert?"), el("ul", { style: "margin:4px 0 0;font-size:17px" }, ent.map(zeile))) : null),
@@ -17877,7 +17929,7 @@ const CODE_MERKER = ["geteilt","ruth_unterstuetzt","lehmann_gefragt","ruth_verle
   "k4_raten","k4_ruth_kino","k4_kino_geschwiegen","k4_geld_gestohlen","k4_geld_zurueck",
   "k5_versammlung","k5_lotte_gewarnt","k5_t_lotte_gebremst","k5_paul_abgelehnt","k5_t_lotte_geholt","k5_nein_saal","k5_zettel_weg",
   "k6_boykott_gekauft","k6_t_vorbeigelassen","k6_ruth_besucht","k6_t_weggeschickt","k6_t_gegangen","k6_t_schulz_frei","k6_t_buch","k6_daneben","k6_vorbei","k6_t_geklebt","k6_ruth_gemieden",
-  "k7_t_mit","k7_t_krank","k7_t_gewarnt","k7_geholfen","k7_t_austritt","k7_t_bleibt","k7_brief_vreni","k7_papiere","k7_bauer_widersprochen","k7_geblieben","k7_weggeschaut","k7_t_zeuge"];
+  "k7_t_mit","k7_t_krank","k7_t_gewarnt","k7_geholfen","k7_t_austritt","k7_t_bleibt","k7_brief_vreni","k7_papiere","k7_bauer_widersprochen","k7_geblieben","k7_weggeschaut","k7_t_zeuge","k6_t_schild_hin"];
 const CODE_ZEICHEN = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";   // ohne I, L, O, U: keine Verwechslung beim Abschreiben
 const codeKap = f => { const m = /^k(\d+)_/.exec(f); return m ? +m[1] : 1; };
 function codePruef(s) { let h = 7; for (const c of s) h = (h * 33 + c.charCodeAt(0)) % 1021; return CODE_ZEICHEN[h >> 5] + CODE_ZEICHEN[h & 31]; }
@@ -18115,7 +18167,7 @@ function rueckblickZeigen() {
       if (tot > 0.3) { g.strokeStyle = `rgba(200,214,235,${0.42 * tot})`; g.lineWidth = 1.3; const cx = q.x + q.w * 0.68, cy = q.y + q.h * 0.34, z = zufall(k + 5); g.beginPath(); for (let s = 0; s < 8; s++) { const w = s / 8 * TAU + z() * 0.5, l = 24 + z() * 74; g.moveTo(cx, cy); g.lineTo(cx + Math.cos(w) * l * 0.5 + z() * 6, cy + Math.sin(w) * l * 0.5); g.lineTo(cx + Math.cos(w + 0.12) * l, cy + Math.sin(w + 0.12) * l); } g.stroke(); }
       g.restore();
       if (phase === "auswahl") { const offen = LISTE.some(x => x.gut <= 0 && x.anders), da = !offen || (r.gut <= 0 && r.anders); if (da) { g.strokeStyle = k === wahl ? "#ffe2a0" : `rgba(255,226,160,${0.4 + Math.sin(t * 3 + k) * 0.25})`; g.lineWidth = k === wahl ? 6 : 3; g.strokeRect(q.x - 15, q.y - 15, q.w + 30, q.h + 30); } }
-      if (phase !== "fenster" || k <= i) { g.fillStyle = "#f0dcae"; g.font = "700 15px Georgia"; g.textAlign = "center"; g.fillText(r.jahr, q.x + q.w / 2, q.y + q.h + 22); g.textAlign = "left"; }
+      if (phase !== "fenster" || k < i) { g.fillStyle = "#f0dcae"; g.font = "700 15px Georgia"; g.textAlign = "center"; g.fillText(r.jahr, q.x + q.w / 2, q.y + q.h + 22); g.textAlign = "left"; }
     }
     let letzte = performance.now();
     function malen(now) {
