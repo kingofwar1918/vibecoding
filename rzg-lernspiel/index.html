@@ -97,7 +97,7 @@ button[disabled]{opacity:.45;cursor:default}
 
 /* Ueberlagerungen */
 .ueber{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  background:rgba(5,5,7,.78);padding:26px}
+  background:rgba(5,5,7,.78);padding:26px;isolation:isolate}   /* eigene Ebene: Knöpfe einer Seite dahinter dürfen nie durchkommen */
 .blatt{background:var(--papier);color:var(--tinte);border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.7);
   max-height:672px;overflow:auto;position:relative}
 .blatt{background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.25),rgba(0,0,0,0) 60%),radial-gradient(ellipse at 80% 90%,rgba(120,90,40,.18),rgba(0,0,0,0) 55%),var(--papier);background-attachment:local}
@@ -164,6 +164,8 @@ button[disabled]{opacity:.45;cursor:default}
 .liste h2{font:700 30px Georgia,serif;margin:0 0 14px}
 .ding{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #c9b994;font-size:19px}
 .ding .ic{font-size:34px;width:46px;text-align:center}
+.albumkopf{position:sticky;top:-26px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:-26px -30px 8px;padding:18px 30px 12px;background:var(--papier);border-bottom:1px solid #bfae8c}
+.liste .albumkopf h2{margin:0}.albumkopf button{min-height:54px}
 .album{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .albumkarte{background:#f6efe0;border:1px solid #bfae8c;border-radius:6px;padding:8px;text-align:center;font-size:15px;cursor:pointer;min-height:180px;color:#2a241c}
 .albumkarte img{width:100%;height:120px;object-fit:cover;filter:sepia(.2)}
@@ -6317,9 +6319,9 @@ Object.assign(DATEN.szenen, {
     name: "Bahnhof Friedrichstrasse", ort: "Berlin-Mitte", breite: 2400, kulisse: "k7_bahnhof", grenzen: [140, 2120],
     musik: "abschied",
     figuren: [
-      { id:"ruth", aussehen:"ruth_k7_koffer", x:1480, y:652, dir:-1, skripte:[ {wenn:"k7_ruth_bhf", skript:"k7_ruth_bhf_2"}, {skript:"k7_ruth_bhf"} ] },
-      { id:"frau_rosenthal", x:1560, y:652, dir:-1, skripte:[{skript:"k7_fr_bhf"}] },
-      { id:"simon_rosenthal", x:1640, y:652, dir:-1, skripte:[ {wenn:"k7_simon_bhf", skript:"k7_simon_bhf_2"}, {skript:"k7_simon_bhf"} ] }
+      { id:"ruth", aussehen:"ruth_k7_koffer", x:1400, y:652, dir:-1, skripte:[ {wenn:"k7_ruth_bhf", skript:"k7_ruth_bhf_2"}, {skript:"k7_ruth_bhf"} ] },
+      { id:"frau_rosenthal", x:1700, y:652, dir:-1, skripte:[{skript:"k7_fr_bhf"}] },
+      { id:"simon_rosenthal", x:1800, y:652, dir:-1, skripte:[ {wenn:"k7_simon_bhf", skript:"k7_simon_bhf_2"}, {skript:"k7_simon_bhf"} ] }
     ],
     dinge: [ { id:"zug", x:820, y:460, w:420, h:200, name:"Zug nach Hoek van Holland", skript:"k7_zug" },
              { id:"uhr", x:1200, y:330, w:70, h:70, name:"Bahnhofsuhr", skript:"k7_uhr" } ],
@@ -6798,6 +6800,7 @@ Object.assign(DATEN.skripte, {
     { npcEin:{ id:"ruth", x:1584 } },
     { loesche:"weg_ruth" },
     { t:"Der Zug fährt an. Ruth winkt aus dem Fenster, bis du sie nicht mehr siehst." },
+    { npcZu:{ id:"frau_rosenthal", bei:70 } },
     { t:"Frau Rosenthal hält sich an deinem Arm fest." },
     { ende:true }
   ],
@@ -7207,7 +7210,7 @@ Object.assign(DATEN.aussehen, {
               rockLaenge:"wade", geschlecht:"w" },
   paul_k8_zivil:{ alter:"erw", h:176, haut:"#d9b59b", haar:"#6b5338", frisur:"kurz", kopf:"schiebermuetze", kopfFarbe:"#3d3a36",
               jacke:"#4a4038", hose:"#3b352f", geschlecht:"m" },
-  paul_k8:  { alter:"erw", h:176, haut:"#d9b59b", haar:"#6b5338", frisur:"kurz", kopf:"stahlhelm", kopfFarbe:"#4d5146",
+  paul_k8:  { alter:"erw", h:176, haut:"#d9b59b", haar:"#6b5338", frisur:"kurz", kopf:"stahlhelm35", kopfFarbe:"#4d5146",
               jacke:"#5b6150", hose:"#4c5143", geschlecht:"m" },
   frau_rosenthal_k8:{ alter:"alt", h:158, haut:"#d6b096", haar:"#8c8580", frisur:"dutt", kopf:"hut_frau", kopfFarbe:"#2a2a30",
               jacke:"#2e3038", rock:"#2a2b30", rockLaenge:"knoechel", geschlecht:"w" },
@@ -7221,7 +7224,7 @@ Object.assign(DATEN.aussehen, {
               jacke:"#4d5a6a", hose:"#3a3530", tasche:true, zeitung:true, geschlecht:"m" },
   frau_krueger:{ alter:"alt", h:156, haut:"#d0a890", haar:"#8f8880", frisur:"dutt", kopf:"kopftuch", kopfFarbe:"#2f2e33",
               jacke:"#3a3640", rock:"#2c2a30", rockLaenge:"knoechel", geschlecht:"w" },
-  k8_soldat:{ alter:"erw", h:176, haut:"#cfa58a", haar:"#4a3a2e", frisur:"kurz", kopf:"stahlhelm", kopfFarbe:"#4d5146",
+  k8_soldat:{ alter:"erw", h:176, haut:"#cfa58a", haar:"#4a3a2e", frisur:"kurz", kopf:"stahlhelm35", kopfFarbe:"#4d5146",
               jacke:"#5b6150", hose:"#4c5143", geschlecht:"m" },
   k8_frau:  { alter:"erw", h:162, haut:"#d6b096", haar:"#5a4030", frisur:"bob", kopf:"hut_frau", kopfFarbe:"#3a3036",
               jacke:"#5a4c58", rock:"#3a3540", rockLaenge:"wade", geschlecht:"w" },
@@ -8733,8 +8736,9 @@ Object.assign(DATEN.zahlbilder, {
       { t: "Ich schaue nach deinen Eltern. Ich verspreche es.", fx: { karma: 1 }, merk: "k7_versprechen", dann: [ { s: "ruth", t: "Dann halte dieses Versprechen. Es ist das einzige, das zählt." } ] },
       { t: "Eines Tages erzähle ich allen, was ich getan habe. Auch das Schlechte.", fx: { karma: 1 }, ab: 2, grund: "Das würde sie dir noch nicht glauben.", merk: "k7_t_zeuge", dann: [ { s: "ruth", t: "Dann bleib am Leben, {name}. Und sag es laut." } ] }
     ] },
+    { npcZu: { id: "ruth", x: 1636, dir: 1 } },
     { t: "Ein Pfiff. Ruth umarmt ihre Eltern." },
-    { wenn: "karma>=4", dann: [ { t: "Dann steht sie vor dir. Sie zögert. Und gibt dir die Hand." } ], sonst: [ { t: "Dir gibt sie nicht die Hand." } ] },
+    { wenn: "karma>=4", dann: [ { npcZu: { id: "ruth", bei: 70 } }, { t: "Dann steht sie vor dir. Sie zögert. Und gibt dir die Hand." } ], sonst: [ { t: "Dir gibt sie nicht die Hand." } ] },
     { npcEin: { id: "ruth", x: 1584 } }, { loesche: "weg_ruth" },
     { t: "Der Zug fährt an. Ruth winkt ihren Eltern, bis man sie nicht mehr sieht." },
     { ende: true }
@@ -9236,9 +9240,20 @@ function figSchritt(p, S, s, v, hub, ab, auf) {
   const e = k * k * (3 - 2 * k); FIG_SCHRITT[2] = figMisch(ab, -auf, e) + ab * 0.35 * Math.sin(Math.PI * Math.min(1, k * 2)) * (1 - k);
 }
 
+/* Halb durchsichtige Figur: zuerst ganz und deckend auf eine eigene Fläche zeichnen, dann als Ganzes verblassen.
+   Sonst scheinen Arme, Beine und Rumpf übereinander durch, und man sieht das «Gerippe». */
+let FIG_BLASS = null;
+function blassZeichnen(g, x0, y0, b, h, zeichne) {
+  const a = g.globalAlpha, m = g.getTransform(), s = Math.min(4, Math.hypot(m.a, m.b)), bw = Math.ceil(b * s), bh = Math.ceil(h * s); if (a <= 0 || bw < 1 || bh < 1) return;
+  if (!FIG_BLASS) FIG_BLASS = document.createElement("canvas"); if (FIG_BLASS.width < bw) FIG_BLASS.width = bw; if (FIG_BLASS.height < bh) FIG_BLASS.height = bh;
+  const p = FIG_BLASS.getContext("2d"); p.setTransform(1, 0, 0, 1, 0, 0); p.globalAlpha = 1; p.globalCompositeOperation = "source-over"; p.clearRect(0, 0, FIG_BLASS.width, FIG_BLASS.height); p.setTransform(s, 0, 0, s, -x0 * s, -y0 * s);
+  p.save(); try { zeichne(p); } finally { p.restore(); }
+  g.drawImage(FIG_BLASS, 0, 0, bw, bh, x0, y0, bw / s, bh / s);
+}
 function zeichneFigur(g, L, x, y, o) {
   o = o || {};
   const sk = o.sk || 1, Hh = L.h * sk, u = Hh / 100;
+  if (g.globalAlpha < 0.995) { blassZeichnen(g, x - Hh * 1.1, y - Hh * 2, Hh * 2.2, Hh * 2.15, p => zeichneFigur(p, L, x, y, o)); return; }
   const dreh = o.dreh === undefined || o.dreh === null ? (o.dir || 1) : o.dreh, dir = dreh < 0 ? -1 : dreh > 0 ? 1 : (o.dir || 1), breit = Math.max(0.25, Math.min(1, Math.abs(dreh)));
   const mann = L.geschlecht !== "w";
   const kind = L.alter === "kind", teen = L.alter === "teen", alt = L.alter === "alt";
@@ -9335,6 +9350,11 @@ function zeichneFigur(g, L, x, y, o) {
     else if (L.zeitung) { a = figMisch(0.25, a, gang); b = figMisch(1.2, b, gang); }
     if (sitzt) { a = sign > 0 ? 0.42 : 0.3; b = 1.12; }
     const ol = (kind ? 15 : 17.5) * u, ul = (kind ? 14 : 16) * u;
+    if (o.hand && (sign > 0 || !o.eineHand)) {      // Hand an einen festen Punkt im Bild führen (Eimer, Schulter), Ellbogen hängt nach unten
+      const zx = (o.hand[0] - x) / (dir * breit) - hx - (sign < 0 ? 3.2 * u : 0), zy = o.hand[1] - y - hy + atem + (sign < 0 ? 0.6 * u : 0), dx = zx - s0[0], dy = zy - s0[1], d = Math.min((ol + ul) * 0.995, Math.max(6 * u, Math.hypot(dx, dy)));
+      const w1 = Math.acos(Math.max(-1, Math.min(1, (ol * ol + d * d - ul * ul) / (2 * ol * d)))), w2 = Math.acos(Math.max(-1, Math.min(1, (ul * ul + d * d - ol * ol) / (2 * ul * d))));
+      a = Math.atan2(dx, dy) - w1; b = w1 + w2;
+    }
     const e = [s0[0] + Math.sin(a) * ol, s0[1] + Math.cos(a) * ol];
     const h = [e[0] + Math.sin(a + b) * ul, e[1] + Math.cos(a + b) * ul];
     return [s0, e, h];
@@ -9861,6 +9881,62 @@ function figZopf(g, L, P, rx, ry, u, lw, F, flach) {
   g.fillStyle = flach ? F("") : P.haarM; g.beginPath(); g.moveTo(x - 1 * u, y + 2.6 * u); g.quadraticCurveTo(x - 0.9 * u, y + 4.6 * u, x - 0.2 * u, y + 5.6 * u); g.quadraticCurveTo(x + 0.9 * u, y + 4.4 * u, x + 0.9 * u, y + 2.6 * u); g.closePath(); g.fill();
 }
 
+/* Deutsche Stahlhelme im Profil, alle Punkte in Kopfbreiten/-höhen (rx, ry).
+   m35: Modell 1935 (Zweiter Weltkrieg): flachere Glocke, kurzer Augenschirm, eng anliegender Ohren- und Nackenschutz, Lüftungsloch mit eingesetzter Hülse, Splintniete.
+   m16: Modell 1916 (Erster Weltkrieg): höher und weiter ausgestellt, mit seitlichem Stirnschildbolzen.
+   Ohne Hoheitszeichen. */
+const STAHLHELM = {
+  m35: { spitze: [1.31, -0.16], glocke: [1.24, -0.27, 1.1, -0.36, 1.07, -0.53, 1.03, -1.1, 0.62, -1.46, -0.02, -1.46, -0.68, -1.46, -1.17, -1.08, -1.16, -0.46, -1.155, -0.14, -1.27, 0.14, -1.47, 0.37],
+    ecke: [-1.51, 0.44, -1.44, 0.48], rand: [-1.12, 0.43, -0.62, 0.4, -0.3, 0.31, 0.02, 0.21, 0.12, -0.17, 0.5, -0.22, 0.8, -0.25, 1.1, -0.2, 1.31, -0.16],
+    knick: [1.07, -0.53, 0.72, -0.52, 0.42, -0.5, 0.1, -0.28, -0.25, -0.05, -0.8, -0.02, -1.17, -0.3], loch: [-0.02, -0.74], niet: [0.55, -0.62], bolzen: 0 },
+  m16: { spitze: [1.4, -0.12], glocke: [1.3, -0.27, 1.13, -0.4, 1.1, -0.6, 1.06, -1.2, 0.62, -1.54, -0.02, -1.54, -0.7, -1.54, -1.22, -1.14, -1.2, -0.5, -1.2, -0.16, -1.36, 0.2, -1.64, 0.46],
+    ecke: [-1.7, 0.54, -1.61, 0.58], rand: [-1.24, 0.53, -0.66, 0.52, -0.3, 0.42, 0.04, 0.32, 0.08, -0.14, 0.5, -0.22, 0.82, -0.26, 1.16, -0.18, 1.4, -0.12],
+    knick: [1.1, -0.6, 0.74, -0.58, 0.44, -0.56, 0.1, -0.32, -0.26, -0.07, -0.84, -0.03, -1.21, -0.34], loch: null, niet: [0.72, -0.5], bolzen: 1 }
+};
+function stahlhelmZeichnen(g, c, cx, cy, rx, ry, u, lw, F, einfach, M) {
+  const B = a => { for (let i = 0; i < a.length; i += 6) g.bezierCurveTo(a[i] * rx, a[i + 1] * ry, a[i + 2] * rx, a[i + 3] * ry, a[i + 4] * rx, a[i + 5] * ry); };
+  const umriss = () => { g.beginPath(); g.moveTo(M.spitze[0] * rx, M.spitze[1] * ry); B(M.glocke); g.quadraticCurveTo(M.ecke[0] * rx, M.ecke[1] * ry, M.ecke[2] * rx, M.ecke[3] * ry); B(M.rand); g.closePath(); };
+  const flach = F("") !== "", gross = !einfach && u > 3 && !flach;
+  g.save(); g.translate(cx, cy); g.lineJoin = g.lineCap = "round";
+  if (!einfach && !flach) {      // Kinnriemen aus Leder: vor dem Ohr hinunter und unter dem Kinn durch
+    const riemen = () => { g.beginPath(); g.moveTo(0.1 * rx, -0.05 * ry); g.bezierCurveTo(0.14 * rx, 0.36 * ry, 0.3 * rx, 0.78 * ry, 0.66 * rx, 1.05 * ry); };
+    riemen(); g.strokeStyle = "rgba(24,17,12,.85)"; g.lineWidth = 0.95 * u; g.stroke(); riemen(); g.strokeStyle = "#4a3828"; g.lineWidth = 0.62 * u; g.stroke();
+    if (gross) { g.save(); g.translate(0.225 * rx, 0.52 * ry); g.rotate(-0.36); g.strokeStyle = "#8d8a7c"; g.lineWidth = 0.24 * u; g.strokeRect(-0.62 * u, -0.55 * u, 1.24 * u, 1.1 * u); g.restore(); }
+  }
+  // Glocke: matte Farbe, Licht von vorne oben
+  umriss();
+  if (flach) g.fillStyle = F("");
+  else { const v = g.createRadialGradient(0.42 * rx, -1.12 * ry, 0.05 * ry, 0.1 * rx, -0.7 * ry, 1.75 * ry); v.addColorStop(0, ton(c, 0.24)); v.addColorStop(0.3, ton(c, 0.07)); v.addColorStop(0.66, ton(c, -0.2)); v.addColorStop(1, ton(c, -0.5)); g.fillStyle = v; }
+  g.fill();
+  if (!flach) {
+    g.save(); umriss(); g.clip();
+    // Knick zwischen Glocke und Schirm, darunter fällt der ausgestellte Rand ins Licht zurück
+    const k = M.knick, knick = d => { g.moveTo(k[0] * rx, (k[1] + d) * ry); g.bezierCurveTo(k[2] * rx, (k[3] + d) * ry, k[4] * rx, (k[5] + d) * ry, k[6] * rx, (k[7] + d) * ry); g.bezierCurveTo(k[8] * rx, (k[9] + d) * ry, k[10] * rx, (k[11] + d) * ry, k[12] * rx, (k[13] + d) * ry); };
+    const n = gross ? 7 : einfach ? 1 : 3;
+    for (let i = 0; i < n; i++) { g.beginPath(); knick(-0.02 - i * 0.022); g.strokeStyle = `rgba(14,16,12,${(einfach ? 0.4 : 0.34) / (1 + i * 0.75)})`; g.lineWidth = (gross ? 0.42 : 0.7) * u; g.stroke(); }
+    if (!einfach) for (let i = 0; i < (gross ? 5 : 2); i++) { g.beginPath(); knick(0.035 + i * 0.024); g.strokeStyle = `rgba(226,230,206,${0.15 / (1 + i * 0.6)})`; g.lineWidth = (gross ? 0.42 : 0.6) * u; g.stroke(); }
+    // Umgebördelter Rand
+    const rand = d => { g.beginPath(); g.moveTo(M.ecke[2] * rx, (M.ecke[3] + d) * ry); const a = M.rand; for (let i = 0; i < a.length; i += 6) g.bezierCurveTo(a[i] * rx, (a[i + 1] + d) * ry, a[i + 2] * rx, (a[i + 3] + d) * ry, a[i + 4] * rx, (a[i + 5] + d) * ry); };
+    rand(0); g.strokeStyle = "rgba(12,13,10,.55)"; g.lineWidth = (einfach ? 0.7 : 1.05) * u; g.stroke();
+    if (!einfach) { rand(-0.062); g.strokeStyle = "rgba(228,232,210,.26)"; g.lineWidth = 0.28 * u; g.stroke(); }
+    if (gross) {      // weicher Glanz auf der Stirnseite, Schatten am Hinterkopf
+      const gl = g.createRadialGradient(0.5 * rx, -1.08 * ry, 0, 0.5 * rx, -1.08 * ry, 0.62 * ry); gl.addColorStop(0, "rgba(236,238,220,.2)"); gl.addColorStop(1, "rgba(236,238,220,0)"); g.fillStyle = gl; g.fillRect(-0.4 * rx, -1.6 * ry, 1.7 * rx, 1.3 * ry);
+      const sh = g.createLinearGradient(-1.25 * rx, 0, -0.55 * rx, 0); sh.addColorStop(0, "rgba(8,9,7,.4)"); sh.addColorStop(1, "rgba(8,9,7,0)"); g.fillStyle = sh; g.fillRect(-1.8 * rx, -1.6 * ry, 1.3 * rx, 1.5 * ry);
+    }
+    g.restore();
+  }
+  umriss(); tusche(g, lw); g.stroke();
+  if (!einfach && !flach) {
+    const knopf = (x, y, r, innen) => { g.fillStyle = "rgba(8,9,7,.45)"; g.beginPath(); g.arc(x * rx - 0.1 * u, y * ry + 0.14 * u, r * 1.12, 0, TAU); g.fill(); g.fillStyle = ton(c, 0.06); g.beginPath(); g.arc(x * rx, y * ry, r, 0, TAU); g.fill(); g.strokeStyle = "rgba(14,16,12,.6)"; g.lineWidth = 0.14 * u; g.stroke();
+      if (innen) { g.fillStyle = "#12130f"; g.beginPath(); g.arc(x * rx, y * ry, r * 0.5, 0, TAU); g.fill(); }
+      g.strokeStyle = "rgba(232,236,214,.4)"; g.lineWidth = 0.16 * u; g.beginPath(); g.arc(x * rx, y * ry, r * 0.8, -2.4, -0.7); g.stroke(); };
+    if (M.loch) knopf(M.loch[0], M.loch[1], 0.52 * u, true);
+    knopf(M.niet[0], M.niet[1], 0.42 * u, false);
+    if (M.bolzen) knopf(0.34, -0.84, 0.95 * u, true);
+  }
+  g.restore();
+}
+
 function kopfbedeckung(g, L, cx, cy, rx, ry, u, lw, F, einfach) {
   const k = L.kopf; if (!k) return;
   const c = L.kopfFarbe || "#333";
@@ -9877,12 +9953,8 @@ function kopfbedeckung(g, L, cx, cy, rx, ry, u, lw, F, einfach) {
     g.moveTo(cx - rx * 1.12, cy - ry * 0.68); g.quadraticCurveTo(cx - rx * 1.05, cy - ry * 1.42, cx + rx * 0.15, cy - ry * 1.34);
     g.quadraticCurveTo(cx + rx * 1.2, cy - ry * 1.25, cx + rx * 1.08, cy - ry * 0.66); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = F("#7a2a22"); g.beginPath(); g.rect(cx - rx * 1.12, cy - ry * 0.72, rx * 2.2, ry * 0.3); g.fill(); g.stroke();
-  } else if (k === "stahlhelm") {
-    g.moveTo(cx + rx * 1.28, cy - ry * 0.22); g.quadraticCurveTo(cx + rx * 1.2, cy - ry * 1.5, cx - rx * 0.15, cy - ry * 1.46);
-    g.quadraticCurveTo(cx - rx * 1.3, cy - ry * 1.38, cx - rx * 1.32, cy - ry * 0.18); g.lineTo(cx - rx * 1.6, cy + ry * 0.55);
-    g.lineTo(cx - rx * 1.0, cy + ry * 0.36); g.quadraticCurveTo(cx - rx * 0.6, cy - ry * 0.18, cx + rx * 0.2, cy - ry * 0.3); g.closePath(); g.fill(); g.stroke();
-    if (!einfach) { g.fillStyle = F(ton(c, -0.2)); g.beginPath(); g.arc(cx - rx * 0.3, cy - ry * 0.6, 0.9 * u, 0, TAU); g.fill(); g.stroke();
-      g.strokeStyle = "rgba(255,255,255,.15)"; g.lineWidth = 0.8 * u; g.beginPath(); g.arc(cx, cy - ry * 0.4, rx * 1.0, -2.6, -1.4); g.stroke(); }
+  } else if (k === "stahlhelm" || k === "stahlhelm35") {
+    stahlhelmZeichnen(g, c, cx, cy, rx, ry, u, lw, F, einfach, k === "stahlhelm35" ? STAHLHELM.m35 : STAHLHELM.m16);
   } else if (k === "matrosen") {
     g.rect(cx - rx * 1.08, cy - ry * 0.95, rx * 2.15, ry * 0.42); g.fill(); g.stroke();
     g.beginPath(); g.ellipse(cx, cy - ry * 1.0, rx * 1.35, ry * 0.26, 0, 0, TAU); g.fill(); g.stroke();
@@ -13982,7 +14054,7 @@ async function schritt(s) {
   if (s.spielerPos !== undefined) { R.spieler.x = s.spielerPos; R.spieler.dir = 1; R.cam = klemme(R.spieler.x - W / 2, 0, R.szene.breite - W); return; }
   if (s.aufruf) { return fuehreAus(DATEN.skripte[s.aufruf]); }
   if (s.npcWeg) { await npcWeg(s.npcWeg); return; }
-  if (s.npcZu) { await new Promise(res => { const n = R.npcs.find(k => k.id === s.npcZu.id); if (!n) return res(); dialogZu(); n.ziel = s.npcZu.x; n.fertig = () => { n.fertig = null; if (s.npcZu.dir) n.dir = s.npcZu.dir; res(); }; }); return; }   // jemand geht an eine andere Stelle
+  if (s.npcZu) { await new Promise(res => { const n = R.npcs.find(k => k.id === s.npcZu.id); if (!n) return res(); dialogZu(); n.ziel = s.npcZu.bei ? R.spieler.x + (n.x < R.spieler.x ? -s.npcZu.bei : s.npcZu.bei) : s.npcZu.x; n.fertig = () => { n.fertig = null; if (s.npcZu.dir) n.dir = s.npcZu.dir; res(); }; }); return; }   // jemand geht an eine andere Stelle
   if (s.npcEin) { await npcEinsteigen(s.npcEin); return; }
   if (s.dunkel) { await dunkelZeigen(s.dunkel); return; }
   if (s.abspann) { dialogZu(); await aufblenden(); await abspannZeigen(); return; }
@@ -14073,8 +14145,11 @@ function portraetTakt(jetzt) {
 }
 function portraetMalen(id, jetzt) {
   Portr.zuletzt = jetzt; const c = $("#portrait"), g = c.getContext("2d");
-  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
-  const bg = g.createRadialGradient(150, 110, 20, 138, 150, 210); bg.addColorStop(0, "#3a332b"); bg.addColorStop(1, "#141210"); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
+  // Auflösung des Porträts = tatsächliche Bildschirmpixel (vorher fest 2-fach: auf hoch auflösenden Bildschirmen unscharf)
+  const PB = 276, PH = 300, f = klemme(Math.ceil(0.5 * Math.min(bildB() / W, bildH() / H) * (window.devicePixelRatio || 1) * 4) / 4, 1, Takt.stufe > 1 ? 1 : 2);
+  if (c.width !== Math.round(PB * f)) { c.width = Math.round(PB * f); c.height = Math.round(PH * f); }
+  g.setTransform(f, 0, 0, f, 0, 0); g.clearRect(0, 0, PB, PH);
+  const bg = g.createRadialGradient(150, 110, 20, 138, 150, 210); bg.addColorStop(0, "#3a332b"); bg.addColorStop(1, "#141210"); g.fillStyle = bg; g.fillRect(0, 0, PB, PH);
   let L, farbe = null;
   const umh = id === "ich";
   if (id === "ich") L = Object.assign({}, spielerAussehen(), S.flags.schal_lotte ? { schal: null } : {});
@@ -14086,7 +14161,7 @@ function portraetMalen(id, jetzt) {
   const cy = shY - 4.6 * u - kr * 0.92;
   g.save(); zeichneFigur(g, L, 122, 146 - cy, { sk, farbe, ohneSchatten: true, umhaenge: umh, t: jetzt / 1000, seed: id.length * 1.7, stimmung: Portr.stimmung, stimmungVon: Portr.von, stimmungK: klemme((jetzt - Portr.seit) / 320, 0, 1), sprech: mundWert(jetzt) }); g.restore();
   if (farbe) { g.fillStyle = "rgba(233,223,200,.85)"; g.font = "italic 22px Georgia"; g.textAlign = "center"; g.fillText(DATEN.personen[id].stimme || "", 138, 280); }
-  texturFlaeche(g, TEX.rauschen, 0, 0, c.width, c.height, 0.08, "overlay");
+  texturFlaeche(g, TEX.rauschen, 0, 0, PB, PH, 0.08, "overlay");
 }
 function dialogZu() { $("#dialog").classList.add("verborgen"); R.spricht = null; Portr.id = null; }
 function sage(sprecher, text, stimmung) {
@@ -14452,10 +14527,18 @@ function treffer(wx, wy) {
   return null;
 }
 function schluessel(h) { return S.szene + ":" + h.art + ":" + (h.o.id || "") + ":" + (h.o.idx !== undefined ? h.o.idx : ""); }
+/* Freier Platz neben einer Person: zuerst auf der eigenen Seite, sonst auf der anderen. Nie mitten in jemand anderem. */
+function platzNeben(n) {
+  const sp = R.spieler, ab = 64 + n.L.h * 0.09, seite = sp.x < n.x ? -1 : 1, [von, bis] = R.szene.grenzen;
+  const andere = R.npcs.filter(k => k !== n && !k.folgt && !k.steigt);
+  const eng = x => Math.min(999, ...andere.map(k => Math.abs(k.x - x)));
+  const plaetze = [seite, -seite].map(d => klemme(n.x + d * ab, von, bis)).filter(x => Math.abs(x - n.x) > 50);
+  return plaetze.find(x => eng(x) >= 62) ?? plaetze.sort((a, b) => eng(b) - eng(a))[0] ?? klemme(n.x + seite * ab, von, bis);
+}
 function geheZuUndTu(h) {
   const sp = R.spieler;
   let ziel = h.o.x;
-  if (h.art === "npc") { const ab = 64 + h.o.L.h * 0.09; ziel = h.o.x + (sp.x < h.o.x ? -ab : ab); }
+  if (h.art === "npc") ziel = platzNeben(h.o);
   ziel = klemme(ziel, R.szene.grenzen[0], R.szene.grenzen[1]);
   sp.ziel = ziel; sp.beiAnkunft = () => tue(h);
   if (Math.abs(sp.x - ziel) < 4) { sp.ziel = null; tue(h); }
@@ -17413,7 +17496,9 @@ MINI.k6_domino = {
    KAPITEL 8 · Minispiel «Verdunkeln!» (September 1939)
    Nacht im Hinterhof. In den Wohnungen gehen Lampen an. Antippen = schwarzes Papier davor,
    bevor Herr Bauer als Luftschutzwart unten vorbeikommt. Drei Runden, das Tempo steigt leicht.
-   Jedes der 24 Fenster leuchtet genau einmal auf: Punkte = verdunkelte Fenster (max. 24).
+   Jedes der 24 Fenster leuchtet genau einmal auf. In Runde 3 zerreisst der Wind sechsmal ein Papier: Licht fällt
+   wieder nach draussen, das Fenster muss nochmals zugeklebt werden. Punkte = zugeklebte Fenster (max. 24 + 6 = 30).
+   Nichts verdunkelt sich von selbst: Vergessene Fenster bleiben am Rundenende hell.
    Fakten und Quellen: kapitel/k8_bericht.md, Abschnitt «Minispiel».
    ========================================================================== */
 (function () {
@@ -17422,7 +17507,7 @@ MINI.k6_domino = {
   const RUNDEN = [
     { n: 6, dauer: 22, text: "Es wird dunkel. Nach dem Abendessen gehen die Lampen an." },
     { n: 8, dauer: 19, text: "Die Nachbarn kommen von der Arbeit. Überall geht Licht an." },
-    { n: 10, dauer: 16, text: "Herr Bauer kommt früher als sonst. Jetzt muss es schnell gehen." }
+    { n: 10, dauer: 25, risse: 6, text: "Starker Wind! Das Papier reisst, und Licht fällt hinaus. Klebe es nochmals zu." }
   ];
   const STOCK = ["3. Stock", "2. Stock", "1. Stock", "Erdgeschoss"];
 
@@ -17433,6 +17518,17 @@ MINI.k6_domino = {
     const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
     s.connect(f); f.connect(g); g.connect(ziel); s.start(t, Math.random() * 0.5); s.stop(t + 0.2);
   });
+  const reissTon = () => ton((c, ziel, t) => {      // Papier reisst: drei kurze, helle Rucke
+    [0, 0.07, 0.15].forEach((a, i) => { const s = c.createBufferSource(); s.buffer = Musik.rausch; const f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 1500 + i * 900;
+      const g = c.createGain(); g.gain.setValueAtTime(0.0001, t + a); g.gain.exponentialRampToValueAtTime(0.06, t + a + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + a + 0.09 + i * 0.03);
+      s.connect(f); f.connect(g); g.connect(ziel); s.start(t + a, Math.random() * 0.5); s.stop(t + a + 0.16); });
+  });
+  /* Rissformen in Anteilen des Fensters (gezackter Rand), dazu der Lappen, der herunterhängt */
+  const RISSE = [
+    { loch: [0.2, 0.06, 0.52, 0.0, 0.86, 0.1, 0.74, 0.26, 0.9, 0.4, 0.68, 0.5, 0.76, 0.7, 0.55, 0.62, 0.44, 0.84, 0.36, 0.58, 0.18, 0.62, 0.28, 0.4, 0.1, 0.3], lappen: [0.36, 0.58, 0.44, 0.84, 0.55, 0.62, 0.62, 0.86, 0.5, 1.0, 0.34, 0.92] },
+    { loch: [0.98, 0.16, 0.78, 0.22, 0.66, 0.08, 0.5, 0.28, 0.3, 0.24, 0.36, 0.46, 0.14, 0.52, 0.34, 0.66, 0.3, 0.9, 0.52, 0.76, 0.7, 0.94, 0.76, 0.7, 0.98, 0.74], lappen: [0.3, 0.24, 0.36, 0.46, 0.14, 0.52, 0.08, 0.72, 0.02, 0.5, 0.12, 0.32] },
+    { loch: [0.02, 0.34, 0.22, 0.24, 0.34, 0.36, 0.5, 0.14, 0.62, 0.34, 0.84, 0.28, 0.74, 0.5, 0.94, 0.64, 0.7, 0.68, 0.6, 0.92, 0.46, 0.72, 0.24, 0.86, 0.2, 0.62, 0.02, 0.66], lappen: [0.7, 0.68, 0.6, 0.92, 0.46, 0.72, 0.56, 1.0, 0.74, 1.0, 0.82, 0.84] }
+  ];
   const pfeife = () => ton((c, ziel, t) => {
     [[0, 0.22], [0.32, 0.5]].forEach(([a, d]) => {
       const o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), g = c.createGain();
@@ -17460,21 +17556,25 @@ MINI.k6_domino = {
       // Fenster anlegen: 6 × 4, jedes leuchtet in genau einer Runde einmal auf
       const fenster = [];
       for (let r = 0; r < ZEILEN; r++) for (let s = 0; s < SPALTEN; s++)
-        fenster.push({ x: 104 + s * 128, y: 52 + r * 78, w: 60, h: 62, r, s, zustand: "dunkel", anim: 1, erwischt: false });
+        fenster.push({ x: 104 + s * 128, y: 52 + r * 78, w: 60, h: 62, r, s, zustand: "dunkel", anim: 1, erwischt: false, geflickt: false, form: RISSE[(r * 2 + s) % 3] });
       const reihenfolge = mischen(fenster.map((f, i) => i));
       let vergeben = 0;
       RUNDEN.forEach((R, ri) => {
         R.fenster = reihenfolge.slice(vergeben, vergeben + R.n); vergeben += R.n;
         R.zeiten = R.fenster.map((_, i) => 1.0 + i * (R.dauer * 0.7 / R.n) + Math.random() * 0.8);
+        R.rissZeiten = Array.from({ length: R.risse || 0 }, (_, i) => 3.2 + i * ((R.dauer - 8.5) / Math.max(1, (R.risse || 1) - 1)) + Math.random() * 0.7);
       });
-      const st = { runde: -1, laeuft: false, t0: 0, t: 0, punkte: 0, rundePunkte: 0, fertig: false, wartenAufKnopf: true };
+      const hell = f => f.zustand === "licht" || f.zustand === "riss", MAX = fenster.length + RUNDEN.reduce((a, R) => a + (R.risse || 0), 0);
+      const st = { zu: 0, risse: 0, runde: -1, laeuft: false, t0: 0, t: 0, punkte: 0, rundePunkte: 0, fertig: false, wartenAufKnopf: true };
       window.__k8 = { fenster, st, cv };     // nur für automatische Tests
 
-      function zaehlerZeigen() { zaehler.textContent = `Verdunkelt: ${st.punkte} von ${fenster.length}` + (st.runde >= 0 ? `   ·   Runde ${st.runde + 1} von 3` : ""); }
+      function zaehlerZeigen() { zaehler.textContent = `Verdunkelt: ${fenster.filter(f => f.zustand === "papier").length} von ${fenster.length}` + (st.runde >= 0 ? `   ·   Runde ${st.runde + 1} von 3` : ""); }
       zaehlerZeigen();
 
       function rundeStarten() {
         st.runde++; const R = RUNDEN[st.runde];
+        fenster.forEach(f => { if (hell(f)) { f.zustand = "dunkel"; f.anim = 1; f.erwischt = false; } });      // die Nachbarn haben die Lampe gelöscht
+        st.risse = 0; st.neuGeklebt = 0;
         st.laeuft = true; st.t0 = performance.now(); st.t = 0; st.rundePunkte = 0; st.wartenAufKnopf = false;
         knopf.classList.add("verborgen");
         if (st.runde === 0) { const i = m.blatt.querySelector(".mini-intro"); if (i) i.classList.add("verborgen"); }   // Platz: nichts rutscht unter den Rand
@@ -17483,10 +17583,9 @@ MINI.k6_domino = {
       }
       function rundeEnde() {
         st.laeuft = false; const R = RUNDEN[st.runde];
-        const offen = fenster.filter(f => f.zustand === "licht");
-        offen.forEach(f => { f.zustand = "papier"; f.anim = 0; f.erwischt = true; });
+        const offen = fenster.filter(hell); offen.forEach(f => { f.erwischt = true; });      // bleibt hell: nichts klebt sich von selbst zu
         pfeife();
-        let text = `Runde ${st.runde + 1}: ${st.rundePunkte} von ${R.n} Fenstern verdunkelt.`;
+        let text = `Runde ${st.runde + 1}: ${st.rundePunkte} von ${R.n} Fenstern verdunkelt.` + (st.risse ? ` ${st.neuGeklebt} von ${st.risse} Rissen geflickt.` : "");
         if (offen.length) {
           const stock = STOCK[offen[0].r];
           text += ` Herr Bauer pfeift: «Licht im ${stock === "Erdgeschoss" ? "Erdgeschoss" : stock}! Das kostet Strafe.»`;
@@ -17499,16 +17598,23 @@ MINI.k6_domino = {
       function abschliessen() {
         knopf.classList.add("verborgen"); st.wartenAufKnopf = false;
         cv.style.width = "600px"; cv.style.height = "255px"; const i = m.blatt.querySelector(".mini-intro"); if (i) i.classList.add("verborgen");
-        m.abschluss({ punkte: st.punkte, max: fenster.length,
-          titel: st.punkte >= 18 ? "Gut gemacht!" : st.punkte >= 12 ? "Geschafft!" : "Das war schwierig.",
+        m.abschluss({ punkte: st.punkte, max: MAX,
+          titel: st.punkte >= MAX * 0.75 ? "Gut gemacht!" : st.punkte >= MAX / 2 ? "Geschafft!" : "Das war schwierig.",
           lern: "Ab dem 1. September 1939 muss ganz Deutschland verdunkeln. Kein Licht darf nach draussen fallen. Feindliche Flugzeuge sollen die Städte nicht finden. In jedem Haus kontrolliert ein Luftschutzwart. Wer Licht zeigt, muss Strafe zahlen. Wie 1918 gibt es wieder Lebensmittelkarten. Neu sind Verdunkelung und Luftschutzkeller. Der Krieg ist im Alltag angekommen." })
           .then(fertig);
       }
       knopf.onclick = () => { if (!st.wartenAufKnopf) return; if (st.fertig) abschliessen(); else rundeStarten(); };
 
       function verdunkle(f) {
-        if (!f || f.zustand !== "licht" || !st.laeuft) return false;
-        f.zustand = "papier"; f.anim = 0; st.punkte++; st.rundePunkte++; papierTon(); zaehlerZeigen(); return true;
+        if (!f || !hell(f) || !st.laeuft) return false;
+        if (f.zustand === "riss") { f.geflickt = true; st.neuGeklebt++; } else st.rundePunkte++;
+        f.zustand = "papier"; f.anim = 0; st.punkte++; papierTon(); zaehlerZeigen(); return true;
+      }
+      /* Der Wind zerreisst ein Papier, das schon klebt. Jedes höchstens einmal. */
+      function zerreisse() {
+        const ganze = fenster.filter(f => f.zustand === "papier" && f.anim >= 1 && !f.geflickt && !f.war);
+        if (!ganze.length) return false;
+        const f = ganze[Math.floor(Math.random() * ganze.length)]; f.war = true; f.zustand = "riss"; f.anim = 0; f.seit = st.t; st.risse++; reissTon(); zaehlerZeigen(); return true;
       }
       cv.addEventListener("pointerdown", e => {
         e.preventDefault();
@@ -17519,9 +17625,9 @@ MINI.k6_domino = {
       });
       m.taste(e => {
         if (e.key !== " " && e.key !== "Enter") return;
-        e.preventDefault();
+        e.preventDefault(); if (e.repeat) return;      // gedrückt halten klebt nicht von selbst weiter
         if (st.wartenAufKnopf && !knopf.classList.contains("verborgen")) { knopf.click(); return; }
-        if (st.laeuft) { const an = fenster.filter(f => f.zustand === "licht").sort((a, b) => a.seit - b.seit); verdunkle(an[0]); }
+        if (st.laeuft) { const an = fenster.filter(hell).sort((a, b) => a.seit - b.seit); verdunkle(an[0]); }
       });
 
       /* --- Zeichnen --- */
@@ -17544,24 +17650,34 @@ MINI.k6_domino = {
         // Fenster
         for (const f of fenster) {
           if (f.anim < 1) f.anim = Math.min(1, f.anim + 1 / 20);
-          if (f.zustand === "licht" || (f.zustand === "papier" && f.anim < 1)) {
+          if (hell(f) || (f.zustand === "papier" && f.anim < 1)) {
             const gl = g.createRadialGradient(f.x + f.w / 2, f.y + f.h / 2, 6, f.x + f.w / 2, f.y + f.h / 2, 70);
             gl.addColorStop(0, "rgba(255,206,120,.30)"); gl.addColorStop(1, "rgba(255,206,120,0)"); g.fillStyle = gl; g.fillRect(f.x - 45, f.y - 45, f.w + 90, f.h + 90);
             const wg = g.createLinearGradient(0, f.y, 0, f.y + f.h); wg.addColorStop(0, "#ffe3a0"); wg.addColorStop(1, "#e6a24e");
             g.fillStyle = wg; g.fillRect(f.x, f.y, f.w, f.h);
             g.fillStyle = "rgba(120,70,30,.35)"; g.fillRect(f.x, f.y, 9, f.h); g.fillRect(f.x + f.w - 9, f.y, 9, f.h);   // Vorhänge
           } else { g.fillStyle = "#0e1219"; g.fillRect(f.x, f.y, f.w, f.h); }
+          if (f.zustand === "riss") {      // gerissenes Papier: gezacktes Loch, Licht fällt schräg in den Hof
+            const k = 0.25 + 0.75 * f.anim, mx = f.x + f.w * 0.5, my = f.y + f.h * 0.46, weg = (a, nurPfad) => { if (!nurPfad) g.beginPath(); for (let i = 0; i < a.length; i += 2) { const px = mx + (f.x + a[i] * f.w - mx) * k, py = my + (f.y + a[i + 1] * f.h - my) * k; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); };
+            g.save(); g.beginPath(); g.rect(f.x, f.y, f.w, f.h); weg(f.form.loch, true); g.fillStyle = "#231b14"; g.fill("evenodd"); g.restore();
+            weg(f.form.loch); g.strokeStyle = "#5b4a38"; g.lineWidth = 1.6; g.lineJoin = "round"; g.stroke(); g.lineWidth = 1;
+            const w = Math.sin(t * 7 + f.x) * 0.05; g.save(); g.translate(mx, my); g.rotate(w); g.translate(-mx, -my); weg(f.form.lappen); g.fillStyle = "#35291e"; g.fill(); g.strokeStyle = "rgba(0,0,0,.5)"; g.stroke(); g.restore();
+            const sg = g.createLinearGradient(mx, my, mx - 34, my + 92); sg.addColorStop(0, `rgba(255,214,132,${0.34 * f.anim})`); sg.addColorStop(1, "rgba(255,214,132,0)");
+            g.fillStyle = sg; g.beginPath(); g.moveTo(mx - 9, my - 6); g.lineTo(mx + 11, my + 4); g.lineTo(mx + 6, my + 96); g.lineTo(mx - 62, my + 88); g.closePath(); g.fill();
+            if (f.anim < 1) { g.fillStyle = "#2c2219"; for (let i = 0; i < 4; i++) g.fillRect(mx - 16 + i * 11 - f.anim * 18, my + f.anim * (26 + i * 12), 4, 3); }      // Fetzen fliegen weg
+          }
           if (f.zustand === "papier") {
             const h = f.h * (f.anim < 1 ? f.anim : 1);
             g.fillStyle = "#231b14"; g.fillRect(f.x, f.y, f.w, h);   // schwarzes Papier, leicht bräunlich: vom leeren Fenster zu unterscheiden
             g.strokeStyle = "rgba(255,255,255,.06)"; g.beginPath(); g.moveTo(f.x + 4, f.y + h - 2); g.lineTo(f.x + f.w - 4, f.y + h - 2); g.stroke();
             if (h >= f.h - 1) { g.fillStyle = "rgba(225,212,178,.55)"; g.save(); g.translate(f.x + 8, f.y + 8); g.rotate(-0.6); g.fillRect(-9, -3, 18, 6); g.restore();
-              g.save(); g.translate(f.x + f.w - 8, f.y + f.h - 8); g.rotate(-0.6); g.fillRect(-9, -3, 18, 6); g.restore(); }   // Klebestreifen
-            if (f.erwischt) { g.strokeStyle = "rgba(200,70,55,.8)"; g.lineWidth = 2; g.strokeRect(f.x - 3, f.y - 3, f.w + 6, f.h + 6); g.lineWidth = 1; }
+              g.save(); g.translate(f.x + f.w - 8, f.y + f.h - 8); g.rotate(-0.6); g.fillRect(-9, -3, 18, 6); g.restore();
+              if (f.geflickt) { g.save(); g.translate(f.x + f.w * 0.5, f.y + f.h * 0.5); g.rotate(0.12); g.fillStyle = "#17110c"; g.fillRect(-19, -17, 38, 34); g.fillStyle = "rgba(225,212,178,.6)"; for (const [a, b] of [[-19, -17], [19, -17], [-19, 17], [19, 17]]) { g.save(); g.translate(a, b); g.rotate(a * b > 0 ? -0.8 : 0.8); g.fillRect(-7, -2.5, 14, 5); g.restore(); } g.restore(); } }   // Klebestreifen, Flicken
           }
           g.strokeStyle = "#4b4136"; g.lineWidth = 3; g.strokeRect(f.x, f.y, f.w, f.h); g.lineWidth = 2;
           g.beginPath(); g.moveTo(f.x + f.w / 2, f.y); g.lineTo(f.x + f.w / 2, f.y + f.h); g.moveTo(f.x, f.y + f.h * 0.42); g.lineTo(f.x + f.w, f.y + f.h * 0.42); g.stroke(); g.lineWidth = 1;
           g.fillStyle = "#3a332c"; g.fillRect(f.x - 4, f.y + f.h, f.w + 8, 5);
+          if (f.erwischt) { g.strokeStyle = "rgba(214,84,66,.95)"; g.lineWidth = 3; g.strokeRect(f.x - 5, f.y - 5, f.w + 10, f.h + 14); g.lineWidth = 1; }
         }
         // Hof und Durchgang
         g.fillStyle = "#16130f"; g.fillRect(0, 366, CW, CH - 366);
@@ -17584,6 +17700,7 @@ MINI.k6_domino = {
         if (st.laeuft) {
           const R = RUNDEN[st.runde]; st.t = (now - st.t0) / 1000;
           R.fenster.forEach((fi, i) => { const f = fenster[fi]; if (f.zustand === "dunkel" && st.t >= R.zeiten[i]) { f.zustand = "licht"; f.seit = st.t; } });
+          while (R.rissZeiten.length && st.t >= R.rissZeiten[0]) { if (zerreisse()) R.rissZeiten.shift(); else { if (st.t > R.dauer - 4) R.rissZeiten.shift(); else R.rissZeiten[0] = st.t + 0.6; } }
           if (st.t >= R.dauer) rundeEnde();
         }
         zeichnen(now);
@@ -17860,14 +17977,23 @@ function abspannZeigen() {
         if (ruine) { g.lineTo(x, basis - hh); for (let k = 1; k < 7; k++) g.lineTo(x + b * k / 7, basis - hh * (0.45 + r() * 0.6)); g.lineTo(x + b, basis - hh * 0.4); } else { g.lineTo(x, basis - hh); g.lineTo(x + b, basis - hh); }
         g.lineTo(x + b, basis); g.closePath(); g.fill(); dach.push([x, b, hh]); x += b + (ruine ? 14 + r() * 26 : 0); }
       return dach; };
+    // Ruinen: Fassaden mit leeren Fensterhöhlen und abgebrochener Mauerkrone, bis auf den Boden
+    const ruinen = (seed, basis, hmin, hmax, farbe, kante, start) => { const r = zufall(seed); let x = start; while (x < W + 40) { const st = 3 + Math.floor(r() * 3), sp = 34, b = st * sp + 12, hh = hmin + r() * (hmax - hmin), o = basis - hh, k = [];
+        const um = 0.3 + r() * 0.5, links = r() < 0.5, tief = 0.3 + r() * 0.45, zweit = r() < 0.4 ? 0.12 + r() * 0.16 : 0; let bis = 0;   // eine Seite steht noch, die andere ist weggebrochen
+        for (let xx = 0; xx <= b; xx += 7 + r() * 13) { const p = links ? xx / b : 1 - xx / b, weg = p < um ? zweit * (Math.sin(p * 9 + seed) > 0.4 ? 1 : 0) : p < um + 0.1 ? tief * 0.55 : tief + (p - um) * 0.25; bis = o + weg * hh + (r() - 0.5) * (p < um ? 12 : 30); k.push([x + xx, Math.min(basis - 40, bis)]); } k.push([x + b, k[k.length - 1][1] + 4]);
+        g.fillStyle = farbe; g.beginPath(); g.moveTo(x, basis + 30); k.forEach(([a, c], n) => { if (n) g.lineTo(a, k[n - 1][1]); g.lineTo(a, c); }); g.lineTo(x + b, basis + 30);
+        for (let fy = o + 24; fy < basis - 34; fy += 50) for (let f = 0; f < st; f++) { const fx = x + 13 + f * sp, oben = Math.max(...k.filter(([a]) => a > fx - 16 && a < fx + 36).map(c => c[1]), 0); if (fy < oben + 9) continue; g.moveTo(fx, fy); g.lineTo(fx, fy + 28); g.lineTo(fx + 18, fy + 28); g.lineTo(fx + 18, fy); g.closePath(); }
+        g.fill("evenodd"); g.strokeStyle = kante; g.lineWidth = 2; g.beginPath(); k.forEach(([a, c], n) => { if (n) g.lineTo(a, k[n - 1][1]); g[n ? "lineTo" : "moveTo"](a, c); }); g.stroke(); x += b + 10 + r() * 46; } };
+    // Eimer mit Henkel: Der Griff ist bei (x, y), dort greifen die Hände
+    const eimer = (x, y, sk, schwung) => { g.save(); g.translate(x, y); g.rotate(schwung); g.scale(sk, sk); g.lineJoin = "round"; g.strokeStyle = "#23272b"; g.lineWidth = 1.7; g.beginPath(); g.moveTo(-12, 17); g.quadraticCurveTo(-10, 0, 0, 0); g.quadraticCurveTo(10, 0, 12, 17); g.stroke();
+      g.lineWidth = 0.9; g.fillStyle = "#7d5a48"; g.beginPath(); g.moveTo(-10, 17); g.lineTo(-7, 9); g.lineTo(1, 11); g.lineTo(3, 17); g.closePath(); g.fill(); g.stroke(); g.fillStyle = "#8f7a68"; g.beginPath(); g.moveTo(-1, 17); g.lineTo(2, 8.5); g.lineTo(9, 11); g.lineTo(10, 17); g.closePath(); g.fill(); g.stroke();
+      const v = g.createLinearGradient(-13, 0, 13, 0); v.addColorStop(0, "#3f484f"); v.addColorStop(0.4, "#8b969d"); v.addColorStop(1, "#4c565d"); g.fillStyle = v; g.beginPath(); g.moveTo(-13, 16); g.lineTo(13, 16); g.lineTo(9.5, 39); g.quadraticCurveTo(0, 41, -9.5, 39); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.moveTo(-12, 22); g.lineTo(12, 22); g.moveTo(-10.4, 34); g.lineTo(10.4, 34); g.stroke(); g.restore(); };
     const person = (id, x, y, sk, o) => { const L = typeof id === "string" ? DATEN.aussehen[id] : id; if (L) try { zeichneFigur(g, L, x, y, Object.assign({ sk, dir: 1, t: performance.now() / 1000, seed: x }, o || {})); } catch (e) { } };
-    // Menschen 1989: Jacke, Hose, keine Hüte und keine erhobenen Arme
-    const heutig = (x, y, jacke, haar, lang, wippen) => { g.save(); g.translate(x, y + wippen * 0.4); g.lineCap = "round"; g.strokeStyle = "#39465a"; g.lineWidth = 15; g.beginPath(); g.moveTo(-8, -68); g.lineTo(-9, -4); g.moveTo(8, -68); g.lineTo(9, -4); g.stroke();
-      g.fillStyle = "#e6e1d6"; g.fillRect(-18, -5, 18, 8); g.fillRect(2, -5, 18, 8);
-      g.fillStyle = jacke; g.beginPath(); g.moveTo(-20, -124); g.quadraticCurveTo(0, -134, 20, -124); g.lineTo(23, -62); g.lineTo(-23, -62); g.fill(); g.strokeStyle = "rgba(0,0,0,.22)"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -128); g.lineTo(0, -62); g.stroke();
-      g.strokeStyle = jacke; g.lineWidth = 12; g.beginPath(); g.moveTo(-21, -116); g.lineTo(-28, -72); g.moveTo(21, -116); g.lineTo(28, -72); g.stroke(); g.fillStyle = "#d9ab8c"; g.beginPath(); g.arc(-29, -64, 6, 0, TAU); g.arc(29, -64, 6, 0, TAU); g.fill(); g.fillRect(-5, -138, 10, 14);
-      if (lang) { g.fillStyle = haar; g.beginPath(); g.ellipse(0, -148, 17, 24, 0, 0, TAU); g.fill(); }
-      g.fillStyle = "#d9ab8c"; g.beginPath(); g.ellipse(0, -150, 12, 15, 0, 0, TAU); g.fill(); g.fillStyle = haar; g.beginPath(); g.arc(0, -154, 14, Math.PI, 0); g.quadraticCurveTo(0, -160, -14, -154); g.fill(); g.fillStyle = "#3a2a20"; g.beginPath(); g.arc(-4.5, -149, 1.5, 0, TAU); g.arc(4.5, -149, 1.5, 0, TAU); g.fill(); g.strokeStyle = "#8a4a3c"; g.lineWidth = 1.6; g.beginPath(); g.arc(0, -145, 4.5, 0.3, Math.PI - 0.3); g.stroke(); g.restore(); };
+    // Menschen 1989, gleich gezeichnet wie alle anderen: Jacken und Jeans, keine Hüte und keine erhobenen Arme
+    const M89 = (h, haut, haar, frisur, jacke, hose, w, mehr) => Object.assign({ alter: "erw", h, haut, haar, frisur, jacke, hose, geschlecht: w ? "w" : "m" }, mehr || {});
+    const LEUTE89 = [M89(174, "#d9b59b", "#4a3524", "kurz", "#3f6a96", "#39465a"), M89(164, "#e2c0a6", "#a9804a", "bob", "#8a3b34", "#46546b", true), M89(178, "#cfa58a", "#2a211b", "kurz", "#55724a", "#3b4657"), M89(162, "#dcb79d", "#5c3a22", "lang", "#b98235", "#39465a", true), M89(168, "#cfa68b", "#b9b3aa", "kurz", "#5f5a66", "#3d3a3a", false, { alter: "alt", bart: "schnauz", bartFarbe: "#b5afa5" }), M89(158, "#d2ab92", "#c4beb4", "dutt", "#6b4a78", "#40404a", true, { alter: "alt" }), M89(166, "#e0bba0", "#3a2a1e", "bob", "#40707a", "#46546b", true), M89(176, "#d6b096", "#6b4a2c", "kurz", "#7a4a3a", "#39465a")];
+    const KETTE = ["lotte_k8", { alter: "erw", h: 164, haut: "#d6b096", haar: "#5a4030", frisur: "dutt", kopf: "kopftuch", kopfFarbe: "#7a4a42", jacke: "#5a5f58", rock: "#3a3d42", rockLaenge: "wade", geschlecht: "w" }, { alter: "erw", h: 170, haut: "#cfa58a", haar: "#4a3a2e", frisur: "kurz", kopf: "schiebermuetze", kopfFarbe: "#4a453d", jacke: "#5a5044", hose: "#3d3a38", geschlecht: "m" }, { alter: "erw", h: 162, haut: "#dcb79d", haar: "#3a2a20", frisur: "bob", jacke: "#4c5a6b", rock: "#33373f", rockLaenge: "wade", geschlecht: "w", schuerze: "#a89c88" },
+      { alter: "erw", h: 166, haut: "#d2ab92", haar: "#8a5a34", frisur: "dutt", kopf: "kopftuch", kopfFarbe: "#b0a48c", jacke: "#6b5548", rock: "#4a4038", rockLaenge: "wade", geschlecht: "w" }, { alter: "erw", h: 160, haut: "#d9b59b", haar: "#6b5038", frisur: "dutt", jacke: "#56604a", rock: "#38362f", rockLaenge: "wade", geschlecht: "w" }, "mutter_k8"];
     const alt = (id, mehr) => Object.assign({}, DATEN.aussehen[id], { alter: "alt", haar: "#cfcac2", kopf: null, armbinde: false }, mehr || {});
     const BILD = {
       nacht(t) { g.fillStyle = farbverlauf(0, 560, "#0a0f1c", "#1b2233", "#3a2a2a"); g.fillRect(0, 0, W, H);
@@ -17882,11 +18008,16 @@ function abspannZeigen() {
         const fl = 1 + Math.sin(t * 9) * 0.07 + Math.sin(t * 23) * 0.04, kx = 700, ky = 486, v = g.createRadialGradient(kx, ky - 30, 4, kx, ky - 30, 210 * fl); v.addColorStop(0, "rgba(255,196,96,.55)"); v.addColorStop(1, "rgba(255,170,60,0)"); g.fillStyle = v; g.fillRect(kx - 260, ky - 280, 520, 500);
         g.fillStyle = "#efe6d2"; g.fillRect(kx - 9, ky - 14, 18, 34); g.fillStyle = "#ffd98a"; g.beginPath(); g.ellipse(kx, ky - 28, 6 * fl, 14 * fl, 0, 0, TAU); g.fill(); g.fillStyle = "#fff7dc"; g.beginPath(); g.ellipse(kx, ky - 24, 3, 7, 0, 0, TAU); g.fill(); },
       schnee(t) { g.fillStyle = farbverlauf(0, 520, "#8d98a6", "#c9ced4"); g.fillRect(0, 0, W, H); g.fillStyle = "#e8ebee"; g.beginPath(); g.moveTo(0, 470); g.quadraticCurveTo(400, 430, 760, 466); g.quadraticCurveTo(1040, 492, W, 450); g.lineTo(W, H); g.lineTo(0, H); g.fill();
-        const a = Math.max(0.12, 1 - t / 13); g.globalAlpha = a; for (let k = 0; k < 5; k++) person("k8_soldat", 760 + k * 74 + t * 14, 508 + (k % 2) * 6, 0.62, { geht: true, ph: t * 5 + k }); person("paul_k8", 660 + t * 14, 514, 0.72, { geht: true, ph: t * 5 }); g.globalAlpha = 1;
+        const a = Math.max(0.12, 1 - t / 13); g.globalAlpha = a; for (let k = 4; k >= 0; k--) person("k8_soldat", 760 + k * 74 + t * 14, 508 + (k % 2) * 6, 0.62, { geht: true, ph: t * 5 + k }); person("paul_k8", 660 + t * 14, 514, 0.72, { geht: true, ph: t * 5 }); g.globalAlpha = 1;
         const r = zufall(31); g.fillStyle = "rgba(255,255,255,.85)"; for (let k = 0; k < 170; k++) { const x = (r() * W * 1.2 + t * (30 + r() * 40)) % (W + 40) - 20, y = (r() * H + t * (50 + r() * 60)) % H; g.beginPath(); g.arc(x, y, 1.3 + r() * 2.2, 0, TAU); g.fill(); } },
-      truemmer(t) { g.fillStyle = farbverlauf(0, 520, "#6f7f93", "#c9a88a", "#e8cfa4"); g.fillRect(0, 0, W, H); haeuser(17, 500, 130, 300, "#6b6058", 0, true); haeuser(23, 530, 80, 220, "#4a413b", 300, true);
-        g.fillStyle = "#4b433c"; g.fillRect(0, 524, W, 200); const r = zufall(41); for (let k = 0; k < 150; k++) { g.fillStyle = ["#7a5a48", "#5d5148", "#8a7462"][k % 3]; g.fillRect(r() * W, 516 + r() * 60, 12 + r() * 22, 7 + r() * 9); }
-        ["mutter_k8", "k8_frau", "lotte_k8", "k8_frau"].forEach((id, k) => { person(id, 360 + k * 150, 556, 0.98, { dir: k % 2 ? -1 : 1 }); }); const f = (t * 0.7) % 3, bx = 385 + f * 150; g.fillStyle = "#59636b"; g.beginPath(); g.moveTo(bx - 13, 470); g.lineTo(bx + 13, 470); g.lineTo(bx + 9, 492); g.lineTo(bx - 9, 492); g.fill(); person("vater_k8", 900, 558, 0.98, { dir: -1 }); },
+      truemmer(t) { g.fillStyle = farbverlauf(0, 520, "#6f7f93", "#c9a88a", "#e8cfa4"); g.fillRect(0, 0, W, H); ruinen(17, 500, 210, 330, "#8d7f72", "rgba(255,240,214,.25)", -30); ruinen(23, 520, 120, 230, "#5d524a", "rgba(255,240,214,.16)", -70);
+        g.fillStyle = "#4b433c"; g.fillRect(0, 512, W, 210); const r = zufall(41); for (let k = 0; k < 170; k++) { g.fillStyle = ["#7a5a48", "#5d5148", "#8a7462"][k % 3]; const x = r() * W, y = 500 + r() * 74; g.save(); g.translate(x, y); g.rotate((r() - 0.5) * 0.5); g.fillRect(0, 0, 12 + r() * 20, 7 + r() * 8); g.restore(); }
+        // Eimerkette: Jede Person nimmt den Eimer links entgegen, dreht sich und gibt ihn rechts weiter. Die Kette reicht über beide Bildränder.
+        const D = 82, T = 1.7, Y = 548, GR = 94, X0 = 640 - 8 * D, wer = k => KETTE[(k + KETTE.length * 4 - 8) % KETTE.length], sanft = q => { q = klemme(q, 0, 1); return q * q * (3 - 2 * q); }, volle = [];
+        for (let k = 0; k <= 16; k++) { const x = X0 + k * D, z = ((t / T - k) % 2 + 2) % 2, hat = z < 1, q = hat ? sanft((z - 0.16) / 0.68) : 1 - sanft((z - 1.16) / 0.68), mitte = Math.sin(q * Math.PI);
+          const hx = x + (q - 0.5) * D * (1 - 0.34 * mitte), hy = Y - GR + mitte * (hat ? 15 : 26); person(wer(k), x, Y, 0.98, { dreh: (q < 0.5 ? -1 : 1) * klemme(Math.abs(q - 0.5) * 6, 0.5, 1), hand: [hx, hy], seed: k * 7 }); if (hat) volle.push([hx, hy, Math.sin(q * Math.PI * 2) * -0.13]); }
+        for (const [x, y, s] of volle) eimer(x, y, 1, s);
+        person("vater_k8", 1010, 578, 1.12, { dir: -1 }); },
       fragebogen(t) { g.fillStyle = "#2b2620"; g.fillRect(0, 0, W, H); g.fillStyle = "#5a4430"; g.fillRect(0, 380, W, 340); g.save(); g.translate(640, 300); g.rotate(-0.03); g.fillStyle = "rgba(0,0,0,.4)"; g.fillRect(-222, -250, 460, 480); g.fillStyle = "#efe6cf"; g.fillRect(-232, -262, 460, 480); g.fillStyle = "#2a241c"; g.font = "700 28px Georgia"; g.fillText("FRAGEBOGEN", -205, -212); g.font = "19px Georgia";
         ["Name:  H. Bauer", "Waren Sie Mitglied der NSDAP?", "Welche Ämter hatten Sie?", "Was wussten Sie?"].forEach((z, k) => { g.fillStyle = "#2a241c"; g.fillText(z, -205, -160 + k * 76); g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 1; g.beginPath(); g.moveTo(-205, -128 + k * 76); g.lineTo(200, -128 + k * 76); g.stroke(); });
         g.fillStyle = "#1f3a78"; g.font = "italic 23px 'Segoe Script','Comic Sans MS',cursive"; ["", "Ja, wie alle.", "Nur kleine.", "Ich habe von nichts gewusst."].forEach((z, k) => { const n2 = Math.max(0, Math.min(z.length, Math.floor((t - k * 1.7) * 14))); g.fillText(z.slice(0, n2), -195, -134 + k * 76); });
@@ -17894,9 +18025,14 @@ function abspannZeigen() {
       london(t) { g.fillStyle = farbverlauf(0, 560, "#8f9aa8", "#cfc9be"); g.fillRect(0, 0, W, H); haeuser(61, 480, 60, 170, "#7c8690", t * 4); g.fillStyle = "#59626b"; g.fillRect(900, 150, 46, 340); g.beginPath(); g.moveTo(892, 150); g.lineTo(923, 70); g.lineTo(954, 150); g.fill(); g.fillStyle = "#efe6cf"; g.beginPath(); g.arc(923, 190, 17, 0, TAU); g.fill(); g.strokeStyle = "#2a241c"; g.lineWidth = 2; g.beginPath(); g.moveTo(923, 190); g.lineTo(923, 178); g.moveTo(923, 190); g.lineTo(932, 194); g.stroke();
         g.fillStyle = "#6a7883"; g.fillRect(0, 480, W, 60); g.fillStyle = "#59524a"; g.fillRect(0, 520, W, 200); g.strokeStyle = "#3b3630"; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 480); g.lineTo(W, 480); g.stroke(); for (let x = 20; x < W; x += 46) { g.beginPath(); g.moveTo(x, 480); g.lineTo(x, 530); g.stroke(); }
         person(Object.assign({}, DATEN.aussehen.ruth_k7 || DATEN.aussehen.ruth_k6, { kopf: null, schuerze: "#eef0f2", mantel: false }), 470 + Math.min(t, 12) * 12, 566, 1.2, { geht: t < 12, ph: t * 7 }); for (let k = 0; k < 3; k++) { const v = g.createLinearGradient(0, 330 + k * 60, 0, 430 + k * 60); v.addColorStop(0, "rgba(225,228,230,0)"); v.addColorStop(0.5, "rgba(225,228,230,.28)"); v.addColorStop(1, "rgba(225,228,230,0)"); g.fillStyle = v; g.fillRect(0, 330 + k * 60, W, 100); } },
-      mauer(t) { const weg = Math.max(0, Math.min(1, (t - 6) / 3)); g.fillStyle = farbverlauf(0, 520, weg > 0.4 ? "#8fb0cf" : "#8c939b", weg > 0.4 ? "#f1d9ad" : "#b9b7b0"); g.fillRect(0, 0, W, H); haeuser(71, 520, 180, 320, "#6d675f", 0); g.fillStyle = "#57534d"; g.fillRect(0, 520, W, 200);
-        for (let k = 0; k < 11; k++) { const mitte = Math.abs(k - 5) < 2.5, f = mitte ? weg : 0; g.save(); g.translate(k * 120 + 40, 520); g.rotate(f * (k < 5 ? -1.45 : 1.45)); g.globalAlpha = 1 - f * 0.4; g.fillStyle = "#b9b6ae"; g.fillRect(-59, -170, 118, 172); g.fillStyle = "#a19e96"; g.fillRect(-59, -186, 118, 18); g.strokeStyle = "rgba(0,0,0,.3)"; g.lineWidth = 2; g.strokeRect(-59, -170, 118, 172); g.restore(); }
-        g.globalAlpha = 1; if (weg > 0.7) { for (let k = 0; k < 6; k++) heutig(450 + k * 74, 566, ["#3f6a96", "#8a3b34", "#55724a", "#c08a3a", "#6b4a78", "#40606a"][k], ["#4a3524", "#2a211b", "#a9804a", "#3a2a1e", "#8a8680", "#5c3a22"][k], k % 2 === 0, Math.sin(t * 2.2 + k) * 1.5); } g.fillStyle = "#f4eedc"; g.fillRect(24, 24, 118, 44); g.fillStyle = "#1d1915"; g.font = "700 26px Georgia"; g.fillText(weg > 0.2 ? "1989" : "1961", 54, 55); },
+      mauer(t) { const weg = Math.max(0, Math.min(1, (t - 3.4) / 2.2)); g.fillStyle = farbverlauf(0, 520, weg > 0.4 ? "#8fb0cf" : "#8c939b", weg > 0.4 ? "#f1d9ad" : "#b9b7b0"); g.fillRect(0, 0, W, H); haeuser(71, 520, 180, 320, "#6d675f", 0); g.fillStyle = "#57534d"; g.fillRect(0, 520, W, 200);
+        for (let k = 0; k < 11; k++) { const f = Math.abs(k - 5) < 2.5 ? klemme(weg * 1.5 - Math.abs(k - 5) * 0.2, 0, 1) : 0, sy = Math.max(0.1, Math.cos(f * f * 1.5)); g.save(); g.translate(k * 120 + 40, 522); g.transform(1, 0, (k - 5) * -0.06 * f, sy, 0, 0);   // die mittleren Platten kippen nach hinten um und bleiben liegen
+          const v = g.createLinearGradient(-59, 0, 59, 0); v.addColorStop(0, "#aaa79f"); v.addColorStop(0.5, "#bfbcb4"); v.addColorStop(1, "#a5a29a"); g.fillStyle = v; g.fillRect(-59, -170, 118, 172); g.fillStyle = "#96938b"; g.fillRect(-61, -188, 122, 20); g.fillStyle = "rgba(255,255,255,.22)"; g.fillRect(-61, -186, 122, 5); g.strokeStyle = "rgba(0,0,0,.3)"; g.lineWidth = 2; g.strokeRect(-59, -170, 118, 172); g.restore(); }
+        g.globalAlpha = 1; if (weg > 0.55) { const s = t - 4.4;   // Von beiden Seiten kommen Menschen durch die Lücke und treffen sich
+          const kommt = (k, von, nach, start, y, o) => { const v = 128, weit = Math.abs(nach - von), g0 = klemme((s - start) * v, 0, weit), da = g0 >= weit, dir = nach > von ? 1 : -1, x = von + dir * g0; person(LEUTE89[k], x, y, 1.02, Object.assign({ dir, geht: !da && g0 > 0, ph: gehPhase(g0, 0, 1.02), seed: k * 5 + 1, stimmung: "froh" }, da ? o(x) : {})); };
+          const steht = () => ({}), redet = () => ({ pose: "rede" });
+          kommt(4, -60, 452, 0, 560, redet); kommt(6, W + 60, 836, 0.2, 560, steht); kommt(5, W + 150, 508, 0, 562, steht); kommt(7, -150, 782, 0.3, 562, redet);
+          kommt(0, -40, 624, 0.6, 568, x => ({ hand: [x + 37, 568 - 118] })); kommt(1, W + 40, 658, 0.6, 568, x => ({ hand: [x - 37, 568 - 124] })); kommt(2, W + 170, 930, 0.4, 570, steht); kommt(3, -170, 352, 0.4, 570, steht); } g.fillStyle = "#f4eedc"; g.fillRect(24, 24, 118, 44); g.fillStyle = "#1d1915"; g.font = "700 26px Georgia"; g.fillText(weg > 0.2 ? "1989" : "1961", 54, 55); },
       urne(t) { g.fillStyle = farbverlauf(0, 560, "#5a6a5a", "#93a08c"); g.fillRect(0, 0, W, H); g.fillStyle = "#6d5138"; g.fillRect(0, 520, W, 200); g.fillStyle = "#c8102e"; g.fillRect(200, 70, 150, 150); g.fillStyle = "#fff"; g.fillRect(262, 95, 26, 100); g.fillRect(225, 132, 100, 26); g.fillStyle = "#4a3726"; g.fillRect(640, 420, 330, 130); g.fillStyle = "#8a6a45"; g.fillRect(740, 320, 130, 104); g.fillStyle = "#17120d"; g.fillRect(775, 316, 60, 9);
         const f = Math.min(1, Math.max(0, (t - 2.5) / 2.2)); if (f < 1) { g.fillStyle = "#fbf6ea"; g.fillRect(783, 236 + f * 82, 44, 54 * (1 - Math.max(0, f - 0.6) * 1.6)); } g.fillStyle = "#f4eedc"; g.font = "700 60px Georgia"; g.globalAlpha = f; g.fillText("JA", 1010, 380); g.globalAlpha = 1; person(alt("vreni_alt" in DATEN.aussehen ? "vreni_alt" : "k8_frau", { jacke: "#7a3b3b", rock: "#3a3f4a", frisur: "dutt" }), 590, 566, 1.3, {}); },
       erzaehlen(t) { g.fillStyle = farbverlauf(0, 560, "#c98f5c", "#f0d9ac"); g.fillRect(0, 0, W, H); haeuser(83, 520, 160, 300, "#8a6b52", 0); g.fillStyle = "#6e5a48"; g.fillRect(0, 520, W, 200); const PL = alt(S.figur + "_k8", { frisur: S.figur === "grete" ? "dutt" : "kurz" }); person(PL, 520, 570, 1.25, { pose: "rede" }); ["paulchen", "lotte", "paul"].filter(k => DATEN.aussehen[k]).slice(0, 2).forEach((k, q) => person(k, 690 + q * 90, 572, 1.2, { dir: -1 })); person("lotte", 870, 574, 1.1, { dir: -1 }); },
@@ -18069,7 +18205,7 @@ function hausaufgabenBlock() {
 }
 /* ==========================================================================
    9d. RÜCKBLICK nach Kapitel 8 (Version 9): «Das Haus Ackerstrasse 112»
-   Jede wichtige Entscheidung ist ein Fenster: hell, schwach oder dunkel. Zuerst geht die Kamera von Fenster zu Fenster
+   Jede wichtige Entscheidung ist ein Fenster: hell, dunkel oder abwechselnd an und aus. Zuerst geht die Kamera von Fenster zu Fenster
    (was hast du getan, was hat es bewirkt), dann zeigt sie das ganze Haus und die Stadt. Am Schluss wählt man ein Fenster, das man ändern möchte.
    Daten: DATEN.rueckblick (kapitel/k9_zrueckblick_daten.js)
    ========================================================================== */
@@ -18112,7 +18248,7 @@ function rueckblickZeigen() {
     }
     function haus() {
       phase = "haus"; tPhase = performance.now(); i = n; Object.assign(kz, GANZ); LISTE.forEach((r, k) => ziel[k] = r.gut > 0 ? 1 : r.gut === 0 ? 0.45 : -1); zaehler.textContent = "Das Haus Ackerstrasse 112";
-      const teile = [n === 1 ? (gute ? "Dein Fenster leuchtet hell." : "Dein Fenster ist dunkel geblieben.") : `${gute} von ${n} Fenstern leuchten hell.`]; if (dunkel && n > 1) teile.push(dunkel === 1 ? "Eines ist dunkel geblieben." : `${dunkel} sind dunkel geblieben.`); if (TATEN) teile.push(TATEN === 1 ? "Oben im Dach brennt ein kleines Licht für deine stille Tat." : `Oben im Dach brennen ${TATEN} kleine Lichter für deine stillen Taten.`);
+      const teile = [n === 1 ? (gute ? "Dein Fenster leuchtet hell." : dunkel ? "Dein Fenster ist dunkel geblieben." : "In deinem Fenster geht das Licht an und aus.") : `${gute} von ${n} Fenstern leuchten hell.`]; if (dunkel && n > 1) teile.push(dunkel === 1 ? "Eines ist dunkel geblieben." : `${dunkel} sind dunkel geblieben.`); const halb = n - gute - dunkel; if (halb && n > 1) teile.push(halb === 1 ? "In einem geht das Licht an und aus: Dort gab es Helles und Dunkles." : `In ${halb} geht das Licht an und aus: Dort gab es Helles und Dunkles.`); if (TATEN) teile.push(TATEN === 1 ? "Oben im Dach brennt ein kleines Licht für deine stille Tat." : `Oben im Dach brennen ${TATEN} kleine Lichter für deine stillen Taten.`);
       zeig("1918 bis 1939", teile.join(" "), gute > dunkel ? "In diesen Fenstern sind Menschen, die sich an dich erinnern." : "Hinter den dunklen Fenstern haben Menschen gewartet. Auf dich, oder auf irgendjemanden.");
     }
     function stadt() {
@@ -18151,10 +18287,12 @@ function rueckblickZeigen() {
       f.fillStyle = "#22232c"; for (const cx of [x0 + 110, x0 + b - 150]) { f.fillRect(cx, -22, 34, 46); f.fillRect(cx - 4, -26, 42, 8); }
       for (let k = 0; k < 8; k++) { const q = { x: x0 + 70 + k * (b - 158) / 7, y: 34 }; f.fillStyle = "#0a0b10"; f.fillRect(q.x, q.y, 18, 26); f.strokeStyle = "#4b4c58"; f.lineWidth = 2; f.strokeRect(q.x, q.y, 18, 26); } }
     const dachPlatz = k => ({ x: HX - 78 + 70 + k * (HB + 96 - 158) / 7, y: 34 });
-    const zr = zufall(1939), STADT = []; for (let e = 0; e < 3; e++) { let x = -1700; while (x < 3000) { const b = 170 + zr() * 170, hh = 330 + zr() * 260 - e * 46; const fe = []; for (let fy = 34; fy < hh - 40; fy += 62) for (let fx = 22; fx < b - 34; fx += 46) fe.push([fx, fy, zr(), zr()]); STADT.push({ e, x, b, h: hh, fe }); x += b + 8; } }
+    const zr = zufall(1939), STADT = []; for (let e = 0; e < 3; e++) { let x = -1700; while (x < 3000) { const b = 170 + zr() * 170, hh = 330 + zr() * 260 - e * 46; const fe = []; const sp = Math.floor((b - 28) / 46), rand = (b - (sp * 46 - 24)) / 2; for (let fy = 34; fy < hh + e * 96 - 40; fy += 62) for (let q = 0; q < sp; q++) fe.push([rand + q * 46, fy, zr(), zr()]); STADT.push({ e, x, b, h: hh, fe }); x += b + 8; } }
+    { const da = STADT.filter(h => !(h.e === 0 && h.x + h.b > HX - 96 && h.x < HX + HB + 20)).map(h => ({ ...h, o: 860 - h.e * 96 - h.h })); da.push({ e: -1, x: HX - 78, b: HB + 96, o: 60 });   // Fenster, die ein vorderes Haus anschneidet, gibt es nicht
+      for (const h of STADT) h.fe = h.fe.filter(([fx, fy]) => { const x = h.x + fx, y = 860 - h.e * 96 - h.h + fy; return !da.some(v => v.e < h.e && x + 26 > v.x - 4 && x - 4 < v.x + v.b + 4 && y + 36 > v.o - 5); }); }
     const sterne = Array.from({ length: 90 }, () => [zr() * W, zr() * H * 0.62, 0.4 + zr() * 1.3, zr() * 6]), schnee = Array.from({ length: 70 }, () => [zr() * W, zr() * H, 0.8 + zr() * 1.8, 14 + zr() * 22]);
     function fenster(k, t) {
-      const r = LISTE[k], q = platz(k), a = an[k], hell = Math.max(0, a), tot = Math.max(0, -a), flack = hell > 0 && hell < 0.98 ? 0.75 + Math.random() * 0.25 : 0.97 + Math.sin(t * 2.1 + k * 1.7) * 0.03;
+      const r = LISTE[k], q = platz(k), a = an[k], hell = Math.max(0, a), tot = Math.max(0, -a), flack = 0.97 + Math.sin(t * 2.1 + k * 1.7) * 0.03;
       if (hell > 0.02) { const v = g.createRadialGradient(q.x + q.w / 2, q.y + q.h / 2, 20, q.x + q.w / 2, q.y + q.h / 2, 190); v.addColorStop(0, `rgba(255,190,96,${0.34 * hell * flack})`); v.addColorStop(1, "rgba(255,170,70,0)"); g.fillStyle = v; g.fillRect(q.x - 130, q.y - 130, q.w + 260, q.h + 260); }
       g.fillStyle = "#4e4f5c"; g.fillRect(q.x - 11, q.y - 11, q.w + 22, q.h + 22); g.fillStyle = "#5b5c69"; g.fillRect(q.x - 17, q.y + q.h + 7, q.w + 34, 19);
       g.save(); g.beginPath(); g.rect(q.x, q.y, q.w, q.h); g.clip(); g.fillStyle = "#0b0e18"; g.fillRect(q.x, q.y, q.w, q.h);
@@ -18172,12 +18310,16 @@ function rueckblickZeigen() {
     let letzte = performance.now();
     function malen(now) {
       if (fertig || !document.body.contains(box)) return; const t = now / 1000, dt = Math.min(0.05, (now - letzte) / 1000); letzte = now; const f = 1 - Math.exp(-dt * (phase === "stadt" ? 0.75 : 2.1));
-      kam.x += (kz.x - kam.x) * f; kam.y += (kz.y - kam.y) * f; kam.z += (kz.z - kam.z) * f; an.forEach((a, k) => an[k] += (ziel[k] - a) * (1 - Math.exp(-dt * 2.6))); stadtLicht += (stadtZiel - stadtLicht) * (1 - Math.exp(-dt * 0.42)); if (phase !== "stadt") stadtLicht *= 1 - dt * 2;
+      kam.x += (kz.x - kam.x) * f; kam.y += (kz.y - kam.y) * f; kam.z += (kz.z - kam.z) * f; an.forEach((a, k) => { /* Weder gut noch schlecht: Das Licht geht ruhig an und wieder aus, je gut zweieinhalb Sekunden. */ const halb = ziel[k] === 0.45, soll = halb ? ((performance.now() / 1000 + k * 1.7) % 5.2 < 2.7 ? 0.9 : 0.12) : ziel[k]; an[k] += (soll - a) * (1 - Math.exp(-dt * (halb ? 4.5 : 2.6))); }); stadtLicht += (stadtZiel - stadtLicht) * (1 - Math.exp(-dt * 0.42)); if (phase !== "stadt") stadtLicht *= 1 - dt * 2;
       g.setTransform(Q, 0, 0, Q, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.textBaseline = "alphabetic"; const v = g.createLinearGradient(0, 0, 0, H); v.addColorStop(0, "#070a16"); v.addColorStop(0.7, "#141a2e"); v.addColorStop(1, stadtLicht > 0.02 ? `rgb(${20 + stadtLicht * 74},${26 + stadtLicht * 38},46)` : "#1a2038"); g.fillStyle = v; g.fillRect(0, 0, W, H);
       for (const [x, y, s, ph] of sterne) { g.fillStyle = `rgba(214,224,255,${0.35 + Math.sin(t * 0.9 + ph) * 0.25})`; g.fillRect(x, y, s, s); }
       g.save(); g.translate(W / 2, H / 2); g.scale(kam.z, kam.z); g.translate(-kam.x, -kam.y);
-      if (kam.z < 0.985) { for (const h of STADT) { const basis = 860 - h.e * 96, par = 1; g.fillStyle = ["#1b1d29", "#161823", "#11131d"][h.e]; if (h.e === 0 && h.x + h.b > HX - 96 && h.x < HX + HB + 20) continue; g.fillRect(h.x * par, basis - h.h, h.b, h.h + 400); }
-        for (const h of STADT) { if (h.e === 0 && h.x + h.b > HX - 96 && h.x < HX + HB + 20) continue; const basis = 860 - h.e * 96; for (const [fx, fy, z, w] of h.fe) { const an1 = w < 0.08 ? 0.5 : 0, s = klemme((stadtLicht * 1.35 - z) * 5, 0, 1), a = Math.max(an1, w < 0.72 ? s : 0); g.fillStyle = a > 0.02 ? `rgba(255,${190 + z * 24 | 0},${104 + z * 30 | 0},${a * (0.9 - h.e * 0.2)})` : "#0a0c13"; g.fillRect(h.x + fx, basis - h.h + fy, 22, 32); } } }
+      if (kam.z < 0.985) for (let e = 2; e >= 0; e--) for (const h of STADT) {   // von hinten nach vorn: Ein Haus verdeckt die Fenster der Häuser dahinter
+        if (h.e !== e || (e === 0 && h.x + h.b > HX - 96 && h.x < HX + HB + 20)) continue; const oben = 860 - e * 96 - h.h;
+        g.fillStyle = ["#1c1e2a", "#171a27", "#131624"][e]; g.fillRect(h.x, oben, h.b, h.h + 400); g.fillStyle = ["#2b2e3d", "#242838", "#1d2131"][e]; g.fillRect(h.x - 4, oben - 5, h.b + 8, 7);
+        for (const [fx, fy, z, w] of h.fe) { const an1 = w < 0.08 ? 0.5 : 0, s = klemme((stadtLicht * 1.35 - z) * 5, 0, 1), a = Math.max(an1, w < 0.72 ? s : 0), x = h.x + fx, y = oben + fy;
+          g.fillStyle = "#0a0c13"; g.fillRect(x, y, 22, 32); if (a > 0.02) { g.fillStyle = `rgba(255,${190 + z * 24 | 0},${104 + z * 30 | 0},${a * (0.9 - e * 0.2)})`; g.fillRect(x, y, 22, 32); }
+          g.fillStyle = "rgba(24,24,32,.75)"; g.fillRect(x + 10, y, 2, 32); g.fillRect(x, y + 10, 22, 2); } }
       g.drawImage(fass, 0, 0, W, 860); for (let k = 0; k < TATEN; k++) { const q = dachPlatz(k), a = phase === "fenster" || phase === "anfang" ? 0 : 0.85 + Math.sin(t * 3 + k) * 0.1; if (!a) break; g.fillStyle = `rgba(255,206,124,${a})`; g.fillRect(q.x, q.y, 18, 26); const u = g.createRadialGradient(q.x + 9, q.y + 13, 3, q.x + 9, q.y + 13, 46); u.addColorStop(0, "rgba(255,196,104,.4)"); u.addColorStop(1, "rgba(255,196,104,0)"); g.fillStyle = u; g.fillRect(q.x - 40, q.y - 34, 98, 94); }
       LISTE.forEach((r, k) => fenster(k, t)); g.restore();
       g.fillStyle = "rgba(230,236,250,.7)"; for (const s of schnee) { s[1] += s[3] * dt; s[0] += Math.sin(t + s[3]) * 6 * dt; if (s[1] > H) { s[1] = -5; s[0] = Math.random() * W; } g.beginPath(); g.arc(s[0], s[1], s[2], 0, TAU); g.fill(); }
@@ -18335,16 +18477,19 @@ function albumZeigen() {
       k.bild && BILDER[k.bild] ? el("img", { src: BILDER[k.bild], alt: "" }) : el("div", { class: "leer", style: "font-size:30px;border-style:double" }, k.zahl || "✦"),
       el("div", { style: "margin-top:6px;font-weight:700" }, k.titel), el("div", { style: "color:#6b5a45" }, k.jahr + " · ⭐ " + kartenSterne(id) + "/" + k.fragen.length));
   };
-  const teile = [];
+  const teile = []; let jetzt = null;
   for (const kap of DATEN.kapitel) {
     if (kap.nr > S.kapitel) break;
     const ids = alle.filter(id => (DATEN.karten[id].kapitel || 1) === kap.nr);
-    teile.push(el("h3", { style: "margin:14px 0 6px" }, `Kapitel ${kap.nr} · ${kap.titel}`), el("div", { class: "album" }, ids.map(karteEl)));
+    jetzt = el("h3", { style: "margin:14px 0 6px" }, `Kapitel ${kap.nr} · ${kap.titel}`);
+    teile.push(jetzt, el("div", { class: "album" }, ids.map(karteEl)));
   }
-  const b = el("div", { class: "blatt liste" }, el("h2", {}, "🗂 Wissenskarten"),
+  const zu = () => u.remove();
+  const b = el("div", { class: "blatt liste" }, el("div", { class: "albumkopf" }, el("h2", {}, "🗂 Wissenskarten"), el("button", { class: "haupt", onclick: zu }, "✕ Schliessen")),
     el("p", { style: "font-size:18px;margin-top:-6px" }, `${sichtbar.filter(i => S.karten[i]).length} von ${sichtbar.length} gefunden · ⭐ ${sterne} von ${maxS} Fragen beim ersten Versuch richtig`),
-    ...teile, el("div", { class: "unten" }, el("button", { class: "haupt", onclick: () => u.remove() }, "Schliessen")));
+    ...teile, el("div", { class: "unten" }, el("button", { class: "haupt", onclick: zu }, "Schliessen")));
   u = ueberlagerung(b);
+  if (jetzt) b.scrollTop = Math.max(0, jetzt.offsetTop - 96);   // das laufende Kapitel ist sofort zu sehen
 }
 
 function menueZeigen() {
@@ -18423,14 +18568,12 @@ function lehrpersonZeigen() {
       el("p", { style: "font-size:17px;color:#5b513f" }, "Zum Ausprobieren: Je nach Karma sind andere Antworten frei oder gesperrt."),
       el("div", { style: "display:flex;gap:10px" }, [[-4, "−4"], [0, "0"], [4, "+4"]].map(([n, t]) => el("button", { class: n === 0 ? "haupt" : "", onclick: e => { karma0 = n; e.currentTarget.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("haupt", b === e.currentTarget)); } }, t))),
       el("h3", {}, "Direkt zu einem Kapitel springen"),
-      el("p", { class: "klein", style: "color:#5b513f;font-size:16px" }, "Die bisherigen Ergebnisse und Entscheidungen auf diesem Gerät bleiben erhalten."),
-      el("div", { class: "menue" }, DATEN.kapitel.map(k => el("button", { onclick: () => { u.remove(); S.figur = figur; kapitelSprung(k.nr, karma0); } }, `Kapitel ${k.nr} · ${k.titel}`))),
-      el("h3", {}, `An eine Stelle in Kapitel ${S.kapitel} springen`),
-      el("div", { class: "menue" }, (KAP().spruenge || []).map(sp => el("button", { onclick: () => { u.remove(); S.figur = figur; springe(sp); } }, sp.t))),
+      el("p", { class: "klein", style: "color:#5b513f;font-size:16px" }, "Zuerst das Kapitel wählen, dann den Abschnitt. Erst danach beginnt das Spiel. Die bisherigen Ergebnisse und Entscheidungen auf diesem Gerät bleiben erhalten."),
+      el("div", { class: "menue" }, DATEN.kapitel.map(k => el("button", { "data-kapitel": k.nr, onclick: () => abschnittWaehlen(k.nr, `${DATEN.figuren[figur].name} · Karma ${karma0 > 0 ? "+" : karma0 < 0 ? "−" : ""}${Math.abs(karma0)}`, sp => { u.remove(); S.figur = figur; if (sp) stelleSprung(k.nr, sp, karma0); else kapitelSprung(k.nr, karma0); }) }, `Kapitel ${k.nr} · ${k.titel}`))),
       hausaufgabenBlock(),
       el("h3", {}, "Täterweg (Kapitel 5 bis 8)"),
       el("p", { style: "font-size:16px;color:#5b513f" }, "In Kapitel 5 kann die Figur mitmachen: Karl bei der SA, Grete bei der NS-Frauenschaft. Sie sieht die Folgen für die Familie Rosenthal. Nach dem Novemberpogrom entscheidet sie: austreten oder bleiben. Danach wird sie von den eigenen Leuten mit einem falschen Brief angezeigt. Gewalt wird nie gezeigt und nie gespielt. Bitte in der Klasse nachbesprechen."),
-      el("div", { class: "menue" }, [5, 6, 7, 8].map(n => el("button", { onclick: () => { u.remove(); S.figur = figur; taeterSprung(n); } }, n === 5 ? "Zum Einstieg (K5, Abend im Hof)" : `Täterweg: Kapitel ${n}`)),
+      el("div", { class: "menue" }, [5, 6, 7, 8].map(n => el("button", { onclick: () => { const los = sp => { u.remove(); S.figur = figur; taeterSprung(n, sp); }; if (n === 5) los(); else abschnittWaehlen(n, `${DATEN.figuren[figur].name} · Täterweg`, los); } }, n === 5 ? "Zum Einstieg (K5, Abend im Hof)" : `Täterweg: Kapitel ${n}`)),
         S.flags.taeter ? el("button", { onclick: () => { delete S.flags.taeter; delete S.flags.taeter_aus; speichern(); u.remove(); toast("Du bist wieder auf dem üblichen Weg."); } }, "Täterweg verlassen (üblicher Weg)") : null),
       S.flags.taeter ? el("p", { style: "font-size:17px;font-weight:600" }, "Dieser Spielstand ist auf dem Täterweg.") : null,
       miniListe().length ? el("h3", {}, "Minispiele ausprobieren") : null,
@@ -18468,13 +18611,31 @@ async function kapitelSprung(nr, karma) {
   Musik.start(); Musik.setzeAn(S.einst.ton); R.titel = null;
   S.karma = 0; delete S.kapStart; await kapitelStarten(nr, false, karma === undefined ? 0 : karma);
 }
+/* Lehrperson: nach dem Kapitel den Abschnitt wählen. Erst diese Wahl startet das Spiel. «Anfang» = null */
+function abschnittWaehlen(nr, wer, los) {
+  let v; const k = KAP(nr), sp = k.spruenge || [];
+  v = ueberlagerung(el("div", { class: "blatt liste", id: "abschnitte", style: "width:720px" }, el("h2", {}, `Kapitel ${nr} · ${k.titel}`),
+    el("p", { style: "font-size:19px;margin:4px 0 0" }, "Wo soll das Spiel beginnen? Wähle einen Abschnitt."), el("p", { style: "font-size:16px;color:#5b513f;margin:4px 0 12px" }, wer),
+    el("div", { class: "menue" }, sp.map((s, i) => el("button", { "data-abschnitt": i, onclick: () => { v.remove(); los(i ? s : null); } }, `${i + 1}. ${s.t}`))),
+    el("div", { class: "unten" }, el("button", { onclick: () => v.remove() }, "◂ Anderes Kapitel"))));
+}
+/* An eine Stelle in irgendeinem Kapitel springen (Kapitelwechsel wie bei kapitelStarten, ohne Lernziele) */
+async function stelleSprung(nr, sp, karma) {
+  if (!S.figur) S.figur = "grete"; const k = KAP(nr); infoZu();
+  (k.sprungFlags || []).concat(k.flags || []).forEach(f => S.flags[f] = true);
+  if (nr <= 5) { delete S.flags.taeter; delete S.flags.taeter_aus; } else if (nr <= 7) delete S.flags.taeter_aus;
+  if (S.hausaufgabe && S.hausaufgabe !== nr) delete S.hausaufgabe;
+  S.kapitel = nr; S.karma = karma || 0; S.kapStart = { nr, karma: S.karma, ta: !!S.flags.taeter, aus: !!S.flags.taeter_aus, nachweis: true };
+  S.entscheidungen = (S.entscheidungen || []).filter(e => !e.kap || e.kap < nr); delete S.kapitelErg[nr];
+  Musik.start(); Musik.setzeAn(S.einst.ton); await springe(sp);
+}
 /* Lehrperson: Täterweg direkt ausprobieren */
-async function taeterSprung(n) {
+async function taeterSprung(n, sp) {
   if (n === 5) { delete S.flags.taeter; delete S.flags.taeter_aus; S.kapitel = 5; if (!S.figur) S.figur = "karl"; Musik.start(); Musik.setzeAn(S.einst.ton);
     await springe({ szene: "k5_hof", x: 1500, zeit: "k5_jul32", flags: ["k5_intro", "k5_str32", "k5_lotte32", "k5_bauer32"], inv: [] }); return; }
   S.flags.taeter = true; S.flags.k5_versammlung = true; delete S.flags.k5_paul_abgelehnt; if (n === 8) S.flags.taeter_aus = true; else delete S.flags.taeter_aus;
   if (n >= 7) { delete S.flags.k6_boykott_gekauft; S.flags.k6_t_weggeschickt = true; } if (n === 8) { S.flags.k7_t_krank = true; S.flags.k7_t_austritt = true; }
-  await kapitelSprung(n, n === 8 ? 0 : -3);
+  if (sp) await stelleSprung(n, sp, n === 8 ? 0 : -3); else await kapitelSprung(n, n === 8 ? 0 : -3);
 }
 async function springe(sp) {
   const behalten = { figur: S.figur, spieler: S.spieler, einst: S.einst, kuerzel: S.kuerzel, klasse: S.klasse, sendeId: S.sendeId, karten: S.karten, kapitelErg: S.kapitelErg, entscheidungen: S.entscheidungen, kapitel: S.kapitel, start: S.start, mini: S.mini, karma: S.karma, kapStart: S.kapStart };
@@ -18716,7 +18877,7 @@ function start() {
   R.titel = {}; titelZeigen(); codeAusAdresse();
   requestAnimationFrame(schleife);
 }
-window.__zdk = { get S() { return S; }, R, starte, wechsel, springe, get SPRUENGE() { return KAP().spruenge; }, kapitelStarten, kapitelSprung, KAP, karteZeigen, endeZeigen, geheZuUndTu, naechstes, briefZeigen, datumKarte, MINI, miniStarten, miniProbe, bildtafel, rueckblickZeigen, rueckblickWaehlen, kurzCodeBauen, kurzCodeLesen, meinKurzCode, hausaufgabenCode, optionSperre, abspannZeigen, dunkelZeigen, bed, fuehreAus, zahlbildZeigen, reflexionZeigen, ergebnisZeigen };
+window.__zdk = { get S() { return S; }, R, starte, wechsel, springe, get SPRUENGE() { return KAP().spruenge; }, kapitelStarten, kapitelSprung, stelleSprung, taeterSprung, KAP, karteZeigen, endeZeigen, geheZuUndTu, naechstes, briefZeigen, datumKarte, MINI, miniStarten, miniProbe, bildtafel, rueckblickZeigen, rueckblickWaehlen, kurzCodeBauen, kurzCodeLesen, meinKurzCode, hausaufgabenCode, optionSperre, abspannZeigen, dunkelZeigen, bed, fuehreAus, zahlbildZeigen, reflexionZeigen, ergebnisZeigen };
 start();
 </script>
 </body>
