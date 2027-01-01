@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Verbenläufer</title>
+<meta name="claude:search" content="Verbenläufer is a portrait endless-runner style browser game for practising German verb tenses. The player runs up a mountain trail on three lanes and steers through the yellow signpost with the correct form, in six stages from Präsens to Futur II. The runner grows more muscular and faster with every correct gate. It has bonus points, hearts, a practice mode, and win and lose screens. Similar to Subway Surfers mixed with a grammar trainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--pine:#12372f;--sign:#ffd21f;--ink:#14201d;--red:#e0332c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--pine);color:var(--ink);font:16px/1.4 "Avenir Next","Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#app{height:100%;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0 0 auto;padding:10px 12px;max-width:560px;margin:auto;pointer-events:none}
+.row{display:flex;align-items:center;gap:6px}
+#score{font-size:30px;font-weight:800;line-height:1;color:#fff;font-variant-numeric:tabular-nums;background:var(--pine);border-radius:12px;padding:7px 12px}
+#hearts{display:flex;gap:2px;margin-right:auto;background:var(--pine);border-radius:12px;padding:10px 8px}
+#hearts svg{width:22px;height:22px;fill:var(--red)}
+#hearts svg.off{fill:#3f6359}
+.ic{width:44px;height:44px;border-radius:12px;background:var(--pine);display:grid;place-items:center;pointer-events:auto}
+.ic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#bar{display:flex;gap:3px;margin:8px 0}
+#bar i{flex:1;height:6px;border-radius:3px;background:#12372f66}
+#bar i.ok{background:var(--sign)}#bar i.no{background:var(--red)}
+#bar i.gap{margin-right:6px}
+#ask{background:#fff;border-radius:16px;padding:8px 14px 10px;text-align:center;box-shadow:0 4px 0 #12372f55}
+#ask b{display:block;font-size:32px;line-height:1.1;font-weight:800}
+#ask span{font-size:18px}#ask strong{font-weight:800}
+#toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);padding:10px 18px;border-radius:14px;font-size:21px;font-weight:800;color:#fff;background:#14734a;text-align:center;width:max-content;max-width:92%;line-height:1.2;opacity:0;transition:opacity .15s;pointer-events:none}
+#toast.bad{background:#b3201a}#toast.on{opacity:1}
+#pad{background:var(--pine);padding:12px 8px max(14px,env(safe-area-inset-bottom))}
+#pad>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:544px;margin:auto}
+#pad button{height:88px;padding:0 3px;background:var(--sign);border-radius:14px;font-weight:800;font-size:20px;line-height:1.12;box-shadow:0 6px 0 #a87f00;transition:transform .06s}
+#pad button:active{transform:translateY(5px);box-shadow:0 1px 0 #a87f00}
+#pad button.here{background:#fff;box-shadow:0 6px 0 #9fb5ae}
+#sum{display:grid;grid-template-columns:1fr auto;gap:3px 12px;text-align:left;margin:0 0 14px;padding:10px 14px;background:#fff3c2;border-radius:14px}
+#sum b{text-align:right;font-variant-numeric:tabular-nums}
+#ask.gold{background:#ffe680}
+#over{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:#0c2a24b8;overflow:auto;z-index:3}
+#card{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:22px 20px;text-align:center}
+#card h1{margin:0 0 8px;font-size:clamp(32px,10vw,42px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+#card p{margin:0 0 14px}
+#card .big{font-size:46px;font-weight:800;line-height:1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+#card ul{list-style:none;margin:0 0 16px;padding:10px 14px;background:#eef3e6;border-radius:14px;text-align:left;max-height:132px;overflow:auto}
+#card li{padding:3px 0}
+#card .go{display:block;width:100%;min-height:56px;margin-top:10px;border-radius:14px;font-weight:800;font-size:19px;background:var(--sign);box-shadow:0 5px 0 #a87f00}
+#card .go.alt{background:#e3ebe7;box-shadow:0 5px 0 #a9bbb4}
+#card button:focus-visible{outline-color:var(--pine)}
+#stars svg{width:46px;height:46px;fill:#d9e0dc}#stars svg.on{fill:#f5b800}
+@media(max-height:620px){#pad button{height:66px}#ask b{font-size:25px}#ask span{font-size:16px}#card{padding:14px 18px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="cv" aria-label="Läufer auf einem Bergweg mit drei Spuren"></canvas>
+    <div id="hud">
+      <div class="row">
+        <div id="score" aria-label="Punkte">0</div>
+        <div id="hearts" role="img"></div>
+        <button class="ic" id="bSound" aria-label="Ton ein oder aus"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg></button>
+        <button class="ic" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+        <button class="ic" id="bNew" aria-label="Neu starten"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.200-5.100L4 10M4 4v6h6"/></svg></button>
+      </div>
+      <div id="bar"></div>
+      <div id="ask" aria-live="polite"><b id="verb"></b><span><strong id="form"></strong> <span id="frame"></span></span></div>
+    </div>
+    <div id="toast" role="status"></div>
+  </div>
+  <div id="pad"><div>
+    <button id="l0"></button><button id="l1"></button><button id="l2"></button>
+  </div></div>
+</div>
+<div id="over"><div id="card" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+// ---------- Inhalte: hier Verben ergänzen ----------
+// Infinitiv | Präsens (er) | falsch | Präteritum | falsch | Partizip II | falsch | Hilfsverb
+// Leere Felder: Das Verb kommt in dieser Zeitform nicht vor.
+// Perfekt, Plusquamperfekt, Futur I und Futur II setzt das Spiel selbst zusammen.
+// stehen, sitzen, liegen: In der Schweiz mit sein, in Deutschland mit haben. Darum nur im Präteritum.
+const VERBS = `
+fahren|fährt|fahrt|fuhr|fahrte|gefahren|gefahrt|ist
+lesen|liest|lest|las|leste|gelesen|gelest|hat
+geben|gibt|gebt|gab|gebte|gegeben|gegebt|hat
+nehmen|nimmt|nehmt|nahm|nehmte|genommen|genehmt|hat
+sehen|sieht|seht|sah|sehte|gesehen|geseht|hat
+essen|isst|esst|ass|esste|gegessen|geesst|hat
+schlafen|schläft|schlaft|schlief|schlafte|geschlafen|geschlaft|hat
+tragen|trägt|tragt|trug|tragte|getragen|getragt|hat
+laufen|läuft|lauft|lief|laufte|gelaufen|gelauft|ist
+helfen|hilft|helft|half|helfte|geholfen|gehelft|hat
+sprechen|spricht|sprecht|sprach|sprechte|gesprochen|gesprecht|hat
+treffen|trifft|trefft|traf|treffte|getroffen|getrefft|hat
+werfen|wirft|werft|warf|werfte|geworfen|gewerft|hat
+fallen|fällt|fallt|fiel|fallte|gefallen|gefallt|ist
+vergessen|vergisst|vergesst|vergass|vergesste|vergessen|vergesst|hat
+wissen|weiss|wisst|wusste|wisste|gewusst|gewisst|hat
+halten|hält|haltet|hielt|haltete|gehalten|gehaltet|hat
+waschen|wäscht|wascht|wusch|waschte|gewaschen|gewascht|hat
+stossen|stösst|stosst|stiess|stosste|gestossen|gestosst|hat
+brechen|bricht|brecht|brach|brechte|gebrochen|gebrecht|hat
+sterben|stirbt|sterbt|starb|sterbte|gestorben|gesterbt|ist
+stehlen|stiehlt|stehlt|stahl|stehlte|gestohlen|gestehlt|hat
+befehlen|befiehlt|befehlt|befahl|befehlte|befohlen|befehlt|hat
+fressen|frisst|fresst|frass|fresste|gefressen|gefresst|hat
+messen|misst|messt|mass|messte|gemessen|gemesst|hat
+treten|tritt|tretet|trat|tretete|getreten|getretet|hat
+fangen|fängt|fangt|fing|fangte|gefangen|gefangt|hat
+lassen|lässt|lasst|liess|lasste|gelassen|gelasst|hat
+raten|rät|ratet|riet|ratete|geraten|geratet|hat
+graben|gräbt|grabt|grub|grabte|gegraben|gegrabt|hat
+schlagen|schlägt|schlagt|schlug|schlagte|geschlagen|geschlagt|hat
+blasen|bläst|blast|blies|blaste|geblasen|geblast|hat
+werben|wirbt|werbt|warb|werbte|geworben|gewerbt|hat
+gelten|gilt|geltet|galt|geltete|gegolten|gegeltet|hat
+stechen|sticht|stecht|stach|stechte|gestochen|gestecht|hat
+können|kann|könnt|konnte|kannte|gekonnt|gekönnt|hat
+müssen|muss|müsst|musste|misste|gemusst|gemüsst|hat
+wollen|will|wollt|wollte|willte|gewollt|gewillt|hat
+dürfen|darf|dürft|durfte|darfte|gedurft|gedürft|hat
+mögen|mag|mögt|mochte|mögte|gemocht|gemögt|hat
+sein|ist|seit|war|wahr|gewesen|gewest|ist
+haben|hat|habt|hatte|habte|gehabt|gehaben|hat
+werden|wird|werdet|wurde|werdete|geworden|gewerdet|ist
+machen|macht|mächt|machte|moch|gemacht|gemachen|hat
+kaufen|kauft|käuft|kaufte|kief|gekauft|gekaufen|hat
+lachen|lacht|lächt|lachte|luch|gelacht|gelachen|hat
+gehen|||ging|gehte|gegangen|gegeht|ist
+kommen|||kam|kommte|gekommen|gekommt|ist
+schreiben|||schrieb|schreibte|geschrieben|geschreibt|hat
+trinken|||trank|trinkte|getrunken|getrinkt|hat
+finden|||fand|findete|gefunden|gefindet|hat
+singen|||sang|singte|gesungen|gesingt|hat
+schwimmen|||schwamm|schwimmte|geschwommen|geschwimmt|ist
+bringen|||brachte|bringte|gebracht|gebringt|hat
+denken|||dachte|denkte|gedacht|gedenkt|hat
+bleiben|||blieb|bleibte|geblieben|gebleibt|ist
+ziehen|||zog|ziehte|gezogen|gezieht|hat
+fliegen|||flog|fliegte|geflogen|gefliegt|ist
+verlieren|||verlor|verlierte|verloren|verliert|hat
+rufen|||rief|rufte|gerufen|geruft|hat
+beginnen|||begann|beginnte|begonnen|beginnt|hat
+beissen|||biss|beisste|gebissen|gebeisst|hat
+bieten|||bot|bietete|geboten|gebietet|hat
+binden|||band|bindete|gebunden|gebindet|hat
+bitten|||bat|bittete|gebeten|gebittet|hat
+biegen|||bog|biegte|gebogen|gebiegt|hat
+brennen|||brannte|brennte|gebrannt|gebrennt|hat
+frieren|||fror|frierte|gefroren|gefriert|hat
+geniessen|||genoss|geniesste|genossen|geniesst|hat
+gewinnen|||gewann|gewinnte|gewonnen|gewinnt|hat
+giessen|||goss|giesste|gegossen|gegiesst|hat
+greifen|||griff|greifte|gegriffen|gegreift|hat
+heben|||hob|hebte|gehoben|gehebt|hat
+heissen|||hiess|heisste|geheissen|geheisst|hat
+kennen|||kannte|kennte|gekannt|gekennt|hat
+kriechen|||kroch|kriechte|gekrochen|gekriecht|ist
+leiden|||litt|leidete|gelitten|geleidet|hat
+leihen|||lieh|leihte|geliehen|geleiht|hat
+lügen|||log|lügte|gelogen|gelügt|hat
+nennen|||nannte|nennte|genannt|genennt|hat
+pfeifen|||pfiff|pfeifte|gepfiffen|gepfeift|hat
+reissen|||riss|reisste|gerissen|gereisst|hat
+reiten|||ritt|reitete|geritten|gereitet|ist
+rennen|||rannte|rennte|gerannt|gerennt|ist
+riechen|||roch|riechte|gerochen|geriecht|hat
+schieben|||schob|schiebte|geschoben|geschiebt|hat
+schiessen|||schoss|schiesste|geschossen|geschiesst|hat
+schliessen|||schloss|schliesste|geschlossen|geschliesst|hat
+schneiden|||schnitt|schneidete|geschnitten|geschneidet|hat
+schreien|||schrie|schreite|geschrien|geschreit|hat
+schweigen|||schwieg|schweigte|geschwiegen|geschweigt|hat
+sinken|||sank|sinkte|gesunken|gesinkt|ist
+springen|||sprang|springte|gesprungen|gespringt|ist
+steigen|||stieg|steigte|gestiegen|gesteigt|ist
+streiten|||stritt|streitete|gestritten|gestreitet|hat
+tun|||tat|tute|getan|getut|hat
+verbieten|||verbot|verbietete|verboten|verbietet|hat
+vergleichen|||verglich|vergleichte|verglichen|vergleicht|hat
+verschwinden|||verschwand|verschwindete|verschwunden|verschwindet|ist
+verzeihen|||verzieh|verzeihte|verziehen|verzeiht|hat
+zwingen|||zwang|zwingte|gezwungen|gezwingt|hat
+scheinen|||schien|scheinte|geschienen|gescheint|hat
+stehen|||stand|stehte|||
+sitzen|||sass|sitzte|||
+liegen|||lag|liegte|||
+lernen|||lernte|larn|gelernt|gelernen|hat
+spielen|||spielte|spiel|gespielt|gespielen|hat
+wohnen|||wohnte|wuhn|gewohnt|gewohnen|hat
+suchen|||suchte|soch|gesucht|gesuchen|hat
+kochen|||kochte|kuch|gekocht|gekochen|hat
+reisen|||reiste|ries|gereist|gereisen|ist
+warten|||wartete|wartte|gewartet|gewarten|hat
+arbeiten|||arbeitete|arbeitte|gearbeitet|gearbeiten|hat`.trim().split('\n').map(r => r.split('|'));
+// Nur bei diesen Verben ist das andere Hilfsverb eindeutig falsch (nicht bei fahren: «er hat das Auto gefahren»).
+const AUX_CLEAR = 'gehen kommen bleiben sein werden sterben fallen verschwinden schlafen helfen lügen streiten schweigen lachen'.split(' ');
+
+const STAGES = [
+  {form:'Präsens', time:'Morgen', ex:['er fährt'], sky:['#ff9e6d','#ffe3a3'], sun:['#fff4c9',.72,.44], far:'#d98a86', mid:'#8f6a8a', near:'#4f6b5c', grass:['#7fa653','#759c4b'], path:'#e8c48d', edge:'#c79a5f', tree:['#2f6a4a','#3f8158'], cloud:.4},
+  {form:'Präteritum', time:'Mittag', ex:['er fuhr'], sky:['#2f9be0','#bfe9f5'], sun:['#fffbe0',.2,.3], far:'#9cc3dd', mid:'#6296b4', near:'#3f8a5c', grass:['#6fbf4a','#64b341'], path:'#f0d9a6', edge:'#cda96c', tree:['#1f6b42','#2f8652'], cloud:.9},
+  {form:'Perfekt', time:'Herbsttag', ex:['er hat gelesen','er ist gefahren'], sky:['#4aa6b5','#ffe9b8'], sun:['#fff6cf',.3,.38], far:'#b9a58f', mid:'#96664f', near:'#a8502c', grass:['#c9a13f','#bd9535'], path:'#ecd0a0', edge:'#b98a55', tree:['#b0441f','#dc6f2a'], cloud:.8},
+  {form:'Plusquamperfekt', time:'Abend', ex:['er hatte gelesen','er war gefahren'], sky:['#b32d5c','#ff9a4d'], sun:['#ffd98a',.66,.5], far:'#c4526a', mid:'#7f315f', near:'#43304f', grass:['#7b7a3f','#706f38'], path:'#dba273', edge:'#a8704c', tree:['#2c3f42','#3b5350'], cloud:.4},
+  {form:'Futur I', time:'Nacht', ex:['er wird lesen','er wird fahren'], sky:['#0b1440','#37569c'], sun:['#f3f0dc',.76,.3], far:'#3b5590', mid:'#263b70', near:'#172a50', grass:['#244f52','#204749'], path:'#8c93ab', edge:'#5f6889', tree:['#0f2c38','#1b3f49'], night:1},
+  {form:'Futur II', time:'Gipfelschnee', ex:['er wird gelesen haben','er wird gefahren sein'], sky:['#3f7fd0','#ffd3dc'], sun:['#fff7e3',.25,.42], far:'#8fa9d6', mid:'#6f87bd', near:'#54709c', grass:['#f3f7fb','#e3ecf5'], path:'#c3d3e6', edge:'#8fa8c6', tree:['#4f7f8a','#e8f3f7'], cloud:.9}
+];
+// Alle falschen Antworten, die zu Verb und Zeitform passen
+function forms(v, s) {
+  const [inf, pr, xpr, pt, xpt, pa, xpa, aux] = v, be = aux === 'ist', clear = AUX_CLEAR.includes(inf);
+  const H = be ? 'ist' : 'hat', P = be ? 'war' : 'hatte', I = be ? 'sein' : 'haben', oH = be ? 'hat' : 'ist', oP = be ? 'hatte' : 'war', oI = be ? 'haben' : 'sein';
+  const [right, wrong] = [
+    () => [pr, [xpr, pt]],
+    () => [pt, [xpt, pr, pa ? H + ' ' + pa : 'wird ' + inf]],
+    () => [H + ' ' + pa, [H + ' ' + xpa, P + ' ' + pa, clear && oH + ' ' + pa]],
+    () => [P + ' ' + pa, [H + ' ' + pa, P + ' ' + xpa, `wird ${pa} ${I}`, clear && oP + ' ' + pa]],
+    () => ['wird ' + inf, ['wird ' + pa, 'wurde ' + inf, `wird ${pa} ${I}`]],
+    () => [`wird ${pa} ${I}`, ['wird ' + inf, `wird ${xpa} ${I}`, P + ' ' + pa, clear && `wird ${pa} ${oI}`]]
+  ][s]();
+  return { right, wrong: [...new Set(wrong)].filter(w => w && w !== right) };
+}
+const fits = (v, s) => s === 0 ? v[1] && v[2] : s === 1 ? v[3] : v[5];
+const PER = 5, TOTAL = PER * STAGES.length, GAP = 6, FIRST = 8;
+
+// ---------- Helfer ----------
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.random() * a.length | 0];
+const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = { get(k) { try { return localStorage.getItem('verbenlaeufer.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('verbenlaeufer.' + k, v); } catch {} } };
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const HEART = c => `<svg viewBox="0 0 24 24" class="${c}"><path d="M12 21C5 15.500 2 12 2 8a5.300 5.300 0 0 1 10-2.500A5.300 5.300 0 0 1 22 8c0 4-3 7.500-10 13z"/></svg>`;
+const STAR = c => `<svg viewBox="0 0 24 24" class="${c}"><path d="M12 2l3 6.700 7.200.800-5.400 4.900 1.500 7.200L12 18l-6.300 3.600 1.500-7.200L1.800 9.500 9 8.700z"/></svg>`;
+
+// ---------- Zustand ----------
+let G = null;          // reiner JSON-Zustand des Laufs
+let mode = 'menu';     // menu | run | pause | stage | win | lose
+let px = 1, bits = [], shake = 0, mus = 0, glow = 0, slow = 0, stumble = 0, last = 0, toastT = 0, idle = 0;
+let sound = store.get('ton') !== 'aus', ac = null;
+
+function newRun(practice) {
+  const qs = [], used = new Set();
+  STAGES.forEach((s, si) => mix(VERBS.filter(v => fits(v, si) && !used.has(v[0]))).slice(0, PER).forEach((v, k) => {
+    used.add(v[0]);
+    const f = forms(v, si), opts = mix([f.right, ...mix(f.wrong).slice(0, 2)]);
+    qs.push({ v: v[0], opts, r: opts.indexOf(f.right), s: si, gold: k === PER - 1 });
+  }));
+  const items = [];
+  qs.forEach((q, i) => {
+    const g = FIRST + i * GAP, lane = Math.random() * 3 | 0;
+    [3.9, 3.3, 2.7].forEach(o => items.push({ p: g - o, l: lane, t: 'star' }));
+    if (i % 3 === 1) items.push({ p: g - 2.1, l: Math.random() * 3 | 0, t: 'bell' });
+    if (q.s > 0) items.push({ p: g - 3.3, l: (lane + 1 + (Math.random() * 2 | 0)) % 3, t: 'rock' });
+    if (q.s > 3) items.push({ p: g - 2.6, l: (lane + 1) % 3, t: 'rock' });
+  });
+  return { v: 2, practice, pts: { tor: 0, extra: 0, bonus: 0 }, qs, items, n: 0, dist: 0, lane: 1, score: 0, lives: 3, combo: 0, res: [], stage: 0 };
+}
+const won = () => G.res.filter(Boolean).length, power = () => won() / TOTAL, level = () => Math.floor(won() / 5);
+const mult = () => G.combo >= 10 ? 3 : G.combo >= 5 ? 2 : 1;
+// Sekunden pro Tor: wird mit jeder Etappe kürzer, und mit jeder richtigen Antwort läuft die Figur etwas schneller
+const secs = () => G.practice ? 7 / (1 + power() * .15) : (6.6 - G.stage * .35 - (G.n % PER) * .07) / (1 + power() * .25);
+function plus(kind, n) { G.pts[kind] += n; G.score = Math.max(0, G.score + n); }
+
+// ---------- Anzeige ----------
+function ui() {
+  const q = G.qs[Math.min(G.n, TOTAL - 1)];
+  $('score').textContent = G.score;
+  $('hearts').hidden = G.practice;
+  $('hearts').innerHTML = [0, 1, 2].map(i => HEART(i < G.lives ? '' : 'off')).join('');
+  $('hearts').setAttribute('aria-label', G.lives + ' von 3 Leben');
+  $('bPause').style.marginLeft = '';
+  $('bSound').style.marginLeft = G.practice ? 'auto' : '';
+  $('bar').innerHTML = G.qs.map((_, i) => `<i class="${i < G.res.length ? (G.res[i] ? 'ok' : 'no') : ''} ${i % PER === PER - 1 ? 'gap' : ''}"></i>`).join('');
+  const done = G.n >= TOTAL;
+  $('verb').textContent = done ? 'Zum Gipfel!' : q.v;
+  $('form').textContent = done ? 'Das Ziel ist in Sicht.' : STAGES[q.s].form + ':';
+  $('frame').textContent = done ? '' : 'er …' + (q.gold ? ' (Goldtor: doppelte Punkte)' : '');
+  $('ask').className = !done && q.gold ? 'gold' : '';
+  for (let i = 0; i < 3; i++) {
+    const b = $('l' + i), w = done ? ['Links', 'Mitte', 'Rechts'][i] : q.opts[i];
+    b.textContent = w; b.className = i === G.lane ? 'here' : '';
+    b.style.fontSize = Math.max(12, Math.min(w.includes(' ') ? 19 : 24, (b.clientWidth - 10) / (Math.max(...w.split(' ').map(x => x.length)) * .67))) + 'px';
+  }
+}
+function toast(t, bad, ms) { const e = $('toast'); e.textContent = t; e.className = 'on' + (bad ? ' bad' : ''); toastT = ms; }
+function card(html) { $('card').innerHTML = html; $('over').hidden = false; $('over').scrollTop = 0; const b = $('card').querySelector('.go'); b && b.focus({ preventScroll: true }); }
+function resume() { $('over').hidden = true; mode = 'run'; $('l1').focus({ preventScroll: true }); $('l1').blur(); }
+
+function menu() {
+  mode = 'menu'; G = newRun(false); px = 1; mus = 0; paint(0); ui();
+  const best = store.get('rekord2');
+  card(`<h1>Verbenläufer</h1><p>Lauf durch das Tor mit der richtigen Zeitform. Tippe auf die Schilder unten oder wische. Jede richtige Form macht dich stärker und schneller.</p><p>Bonus gibt es für Serien, Goldtore, Hanteln und fehlerfreie Etappen.</p>
+  ${best ? `<p>Dein Rekord: <strong>${+best || 0} Punkte</strong></p>` : ''}
+  <button class="go" id="goRun">Loslaufen</button><button class="go alt" id="goPrac">Üben ohne Zeitdruck</button>`);
+  $('goRun').onclick = () => start(false); $('goPrac').onclick = () => start(true);
+}
+function start(practice) { beep(440, .08); G = newRun(practice); px = 1; mus = 0; bits = []; slow = stumble = shake = toastT = 0; $('toast').className = ''; paint(0); ui(); stageCard(); }
+function stageCard(note) {
+  mode = 'stage'; const s = STAGES[G.stage]; paint(G.stage);
+  card(`<p>Etappe ${G.stage + 1} von ${STAGES.length}, ${s.time}</p><h1>${s.form}</h1><p>${s.ex.map(e => `<strong>${e}</strong>`).join('<br>')}</p>${note || ''}${G.stage && !G.practice ? '<p>Es wird schneller.</p>' : ''}<button class="go" id="go">${G.stage ? 'Weiterlaufen' : 'Los'}</button>`);
+  $('go').onclick = resume;
+}
+function pause() {
+  if (mode !== 'run') return; mode = 'pause';
+  card(`<h1>Pause</h1><p>${G.score} Punkte, Tor ${Math.min(G.n + 1, TOTAL)} von ${TOTAL}</p><button class="go" id="go">Weiterlaufen</button><button class="go alt" id="goM">Zum Start</button>`);
+  $('go').onclick = resume; $('goM').onclick = menu;
+}
+function finish(win) {
+  mode = win ? 'win' : 'lose';
+  if (win && !G.practice) plus('bonus', G.lives * 200);
+  ui();
+  const old = +store.get('rekord2') || 0, rec = !G.practice && G.score > old; if (rec) store.set('rekord2', G.score);
+  const ok = G.res.filter(Boolean).length, bad = G.qs.filter((q, i) => G.res[i] === false);
+  const st = ok >= TOTAL ? 3 : ok >= TOTAL - 5 ? 2 : 1;
+  if (win) [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .16), i * 120)); else { beep(220, .25); setTimeout(() => beep(150, .4), 200); }
+  card(`<h1>${win ? 'Gipfel erreicht!' : 'Keine Leben mehr'}</h1>${win ? `<div id="stars" role="img" aria-label="${st} von 3 Sternen">${[1, 2, 3].map(i => STAR(i <= st ? 'on' : '')).join('')}</div>` : `<p>Du bist bis Etappe ${G.stage + 1} gekommen: ${STAGES[G.stage].form}.</p>`}
+  <div class="big">${G.score}</div><p>Punkte${rec ? ', neuer Rekord' : ''}. ${ok} von ${G.res.length} Toren richtig.</p><div id="sum"><span>Tore</span><b>${G.pts.tor}</b><span>Sterne, Hanteln, Steine</span><b>${G.pts.extra}</b><span>Bonus: Serien, Gold, Etappen${win && !G.practice ? ', Leben' : ''}</span><b>${G.pts.bonus}</b></div>
+  ${bad.length ? `<p style="margin-bottom:6px"><strong>Das übst du noch</strong></p><ul tabindex="0">${bad.map(q => `<li>${q.v}: <strong>${full(q)}</strong></li>`).join('')}</ul>` : ''}
+  <button class="go" id="go">Nochmals laufen</button><button class="go alt" id="goM">Zum Start</button>`);
+  $('go').onclick = () => start(G.practice); $('goM').onclick = menu;
+}
+const full = q => 'er ' + q.opts[q.r];
+
+// ---------- Ton ----------
+function beep(f, d, type = 'triangle') {
+  if (!sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume().catch(() => {});
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+  } catch {}
+}
+function showSound() { $('waves').style.display = sound ? '' : 'none'; $('bSound').setAttribute('aria-pressed', sound); }
+
+// ---------- Spielablauf ----------
+function lane(i) { if (mode !== 'run') return; i = Math.max(0, Math.min(2, i)); if (i !== G.lane) { G.lane = i; beep(330, .05); ui(); } }
+function burst(x, y, cols, n) { if (calm.matches) return; for (let i = 0; i < n; i++) bits.push({ x, y, vx: (Math.random() - .5) * 420, vy: -Math.random() * 380 - 60, l: .9, c: pick(cols), r: 3 + Math.random() * 5 }); }
+
+function step(dt) {
+  slow = Math.max(0, slow - dt); stumble = Math.max(0, stumble - dt);
+  G.dist += GAP / secs() * (slow > 0 ? .4 : 1) * dt;
+  mus += (power() - mus) * Math.min(1, dt * 2.5); glow = Math.max(0, glow - dt);
+  px += (G.lane - px) * Math.min(1, dt * 14);
+  const at = Math.round(px);
+  for (const o of G.items) {
+    if (o.x || o.p > G.dist) continue; o.x = 1;
+    if (o.l !== at) continue;
+    if (o.t === 'bell') { plus('extra', 50); beep(520, .1); beep(1040, .12); burst(X(px, 1), PY - U * .5, ['#ffd21f', '#5fd0ff', '#fff'], 14); toast('Hantel: +50', false, .7); }
+    else if (o.t === 'star') { plus('extra', 10); beep(880, .07); burst(X(px, 1), PY - U * .5, ['#ffd21f', '#fff'], 6); }
+    else { const off = Math.min(30, G.score), had = G.combo > 1; plus('extra', -off); G.combo = 0; stumble = .6; slow = .5; shake = .25; beep(130, .15, 'square'); toast('Autsch!' + (off ? ' −' + off : '') + (had ? ' Serie weg' : ''), true, .9); }
+    ui();
+  }
+  if (G.n < TOTAL && G.dist >= FIRST + G.n * GAP) gate(at);
+  else if (G.n >= TOTAL && G.dist >= FIRST + (TOTAL - 1) * GAP + 5) { burst(X(1, 1), PY - U, ['#ffd21f', '#e0332c', '#fff', '#2f9be0'], 90); finish(true); }
+}
+function gate(at) {
+  let msg = ''; const q = G.qs[G.n], ok = at === q.r; G.res.push(ok); q.hit = at;
+  if (ok) {
+    G.combo++; const m = mult(), extra = 100 * m * (q.gold ? 2 : 1) - 100; plus('tor', 100); plus('bonus', extra);
+    beep(660, .1); setTimeout(() => beep(990, .14), 80); burst(X(px, 1), PY - U, ['#ffd21f', '#fff', '#3fbf7f'], q.gold ? 50 : 22);
+    const up = won() % 5 === 0; if (up) { glow = 1.2; [392, 523, 659].forEach((f, i) => setTimeout(() => beep(f, .15), 150 + i * 90)); }
+    msg = (q.gold ? 'Goldtor! ' : '') + '+' + (100 + extra) + (m > 1 ? ', Serie ×' + m : '') + (up ? '. Kraftstufe ' + level() + '!' : ''); toast(msg, false, up ? 1.5 : .9);
+  } else {
+    G.combo = 0; if (!G.practice) G.lives--; shake = .35; stumble = .7; slow = 1.5; beep(160, .3, 'sawtooth');
+    burst(X(px, 1), PY - U, ['#a87f00', '#ffd21f', '#7a5230'], 18); toast(q.v + ': ' + full(q), true, 2);
+  }
+  G.n++;
+  if (G.n === TOTAL && G.res.slice(-PER).every(Boolean)) { plus('bonus', 250); toast(msg + ' Etappe fehlerfrei: +250', false, 2.2); }
+  if (G.lives <= 0) { ui(); finish(false); return; }
+  if (G.n < TOTAL && G.n % PER === 0) {
+    const clean = G.res.slice(-PER).every(Boolean); if (clean) plus('bonus', 250);
+    const back = !G.practice && G.lives < 3, note = (ok ? `<p>${msg}</p>` : '') + (clean ? '<p><strong>Etappe fehlerfrei: +250 Bonus</strong></p>' : '') + (ok ? '' : `<p>Richtig war: <strong>${full(q)}</strong></p>`) + (back ? '<p>Ein Leben kommt zurück.</p>' : '');
+    G.stage++; G.lives = Math.min(3, G.lives + 1); ui(); stageCard(note);
+  } else ui();
+}
+
+// ---------- Zeichnen ----------
+const cv = $('cv'), c = cv.getContext('2d'), bg = document.createElement('canvas');
+let W = 0, H = 0, D = 1, HY = 0, PY = 0, U = 0, bgStage = 0;
+const X = (l, s) => W / 2 + (l - 1) * U * s, Y = s => HY + (PY - HY) * s;
+
+function size() {
+  const r = $('stage').getBoundingClientRect(); if (!r.width || !r.height) return;
+  D = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+  cv.width = bg.width = W * D; cv.height = bg.height = H * D;
+  HY = H * .47; PY = H * .92; U = Math.min(W / 3, 182, H * .24); paint(bgStage); if (G) { ui(); draw(last / 1000); }
+}
+function ridge(g, base, amp, col, seed, light) {
+  const n = 9, pts = []; for (let i = 0; i <= n; i++) { const r = Math.abs(Math.sin(seed * (i + 1) * 12.9)) ; pts.push([i / n * W, base - amp * (i % 2 ? .55 + r * .45 : r * .3)]); }
+  g.fillStyle = col; g.beginPath(); g.moveTo(0, HY + 4); pts.forEach(p => g.lineTo(p[0], p[1])); g.lineTo(W, HY + 4); g.fill();
+  if (light) for (let i = 1; i < n; i += 2) { // Schneekappen mit Licht- und Schattenseite
+    const [x, y] = pts[i], [lx, ly] = pts[i - 1], [rx, ry] = pts[i + 1], t = .36, a = [x + (lx - x) * t, y + (ly - y) * t], b = [x + (rx - x) * t, y + (ry - y) * t], m = [x + (b[0] - a[0]) * .05, (a[1] + b[1]) / 2 - amp * .1];
+    g.fillStyle = light; g.beginPath(); g.moveTo(x, y); g.lineTo(...a); g.lineTo((a[0] + m[0]) / 2, a[1] - amp * .09); g.lineTo(...m); g.fill();
+    g.globalAlpha = .55; g.beginPath(); g.moveTo(x, y); g.lineTo(...m); g.lineTo((b[0] + m[0]) / 2, b[1] + 2 - amp * .04); g.lineTo(...b); g.fill(); g.globalAlpha = 1;
+  }
+}
+function paint(si) { // Hintergrund einmal pro Etappe
+  bgStage = si; if (!W) return; const s = STAGES[si], g = bg.getContext('2d'); g.setTransform(D, 0, 0, D, 0, 0);
+  const k = g.createLinearGradient(0, 0, 0, HY); k.addColorStop(0, s.sky[0]); k.addColorStop(1, s.sky[1]); g.fillStyle = k; g.fillRect(0, 0, W, H);
+  if (s.night) { g.fillStyle = '#fff'; for (let i = 0; i < 70; i++) { g.globalAlpha = .3 + (i % 5) * .15; g.fillRect((i * 97.3) % W, (i * 53.7) % (HY * .9), i % 7 ? 1.5 : 2.5, i % 7 ? 1.5 : 2.5); } g.globalAlpha = 1; }
+  const sx = s.sun[1] * W, sy = HY * (.35 + s.sun[2]); g.fillStyle = s.sun[0];
+  g.globalAlpha = .22; g.beginPath(); g.arc(sx, sy, 62, 0, 7); g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(sx, sy, 36, 0, 7); g.fill();
+  if (s.night) { g.fillStyle = '#d3d0bd'; for (const [a, b, r] of [[-10, -8, 7], [12, 6, 9], [-6, 15, 5]]) { g.beginPath(); g.arc(sx + a, sy + b, r, 0, 7); g.fill(); } }
+  else { g.fillStyle = '#ffffff'; g.globalAlpha = s.cloud; for (const [a, b, r] of [[.12, .58, 15], [.5, .5, 12], [.86, .64, 17]]) { const x = a * W, y = b * HY; g.beginPath(); g.ellipse(x, y, r * 2.6, r * .6, 0, 0, 7); g.arc(x - r * .6, y - r * .4, r * .8, 0, 7); g.arc(x + r * .6, y - r * .5, r, 0, 7); g.fill(); } g.globalAlpha = 1; }
+  ridge(g, HY - 20, HY * .42, s.far, 1.7, s.night ? '#9db2de' : '#fff6ea'); ridge(g, HY - 6, HY * .24, s.mid, 2.3);
+  g.fillStyle = s.near; g.beginPath(); g.moveTo(0, HY + 4); for (let x = 0; x <= W; x += 8) g.lineTo(x, HY - 12 - 9 * Math.sin(x * .021 + 1) - (x / 8 % 2 ? 7 : 0)); g.lineTo(W, HY + 4); g.fill();
+}
+const poly = (col, ...p) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.fill(); };
+const rr = (x, y, w, h, r, col) => { c.fillStyle = col; c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); c.fill(); };
+const shade = (x, y, w, h) => { c.fillStyle = '#0c201c44'; c.beginPath(); c.ellipse(x, y, w, h, 0, 0, 7); c.fill(); };
+
+function ground(s) {
+  c.fillStyle = s.grass[0]; c.fillRect(0, HY, W, H - HY);
+  const band = (a, b, half, col) => { const s1 = 1 / (1 + a), s2 = 1 / (1 + b); poly(col, W / 2 - half * s1, Y(s1), W / 2 + half * s1, Y(s1), W / 2 + half * s2, Y(s2), W / 2 - half * s2, Y(s2)); };
+  const f = G.dist % 2, near = -.3;
+  for (let i = -1; i < 14; i++) { const a = Math.max(near, i * 2 - f), b = i * 2 + 1 - f; if (b > near) { const s1 = 1 / (1 + a), s2 = 1 / (1 + b); c.fillStyle = s.grass[1]; c.fillRect(0, Y(s2), W, Y(s1) - Y(s2)); } }
+  band(near, 60, U * 1.64, s.edge); band(near, 60, U * 1.54, s.path);
+  const f2 = G.dist % 1;
+  for (let i = -1; i < 16; i++) { const a = Math.max(near, i - f2), b = i + .45 - f2; if (b <= near) continue; const s1 = 1 / (1 + a), s2 = 1 / (1 + b);
+    for (const l of [.5, 1.5]) poly(s.edge, X(l, s1) - 3 * s1, Y(s1), X(l, s1) + 3 * s1, Y(s1), X(l, s2) + 3 * s2, Y(s2), X(l, s2) - 3 * s2, Y(s2)); }
+}
+function tree(x, y, h, t) {
+  shade(x + h * .12, y, h * .3, h * .06); c.fillStyle = '#5b3d2a'; c.fillRect(x - h * .04, y - h * .2, h * .08, h * .2);
+  for (let i = 0; i < 3; i++) { const b = y - h * (.14 + i * .25), w = h * (.3 - i * .07), q = b - h * .42;
+    poly(t[0], x, q, x + w, b, x, b + h * .03, x - w, b); poly(t[1], x, q, x, b + h * .03, x - w, b, x - w * .45, b - h * .06); }
+}
+function rock(x, y, r) { shade(x + r * .15, y, r * 1.1, r * .25); poly('#6c7078', x - r, y, x - r * .8, y - r * .7, x - r * .1, y - r * 1.1, x + r * .7, y - r * .8, x + r, y); poly('#a3a8ad', x - r * .8, y - r * .7, x - r * .1, y - r * 1.1, x + r * .15, y - r * .6, x - r * .4, y - r * .35); poly('#50545c', x + r * .15, y - r * .6, x + r * .7, y - r * .8, x + r, y, x + r * .2, y); }
+function star(x, y, r, a) { shade(x, y + r * 1.7, r * .7, r * .16); const w = calm.matches ? 1 : Math.abs(Math.cos(a)) * .8 + .2; for (const [k, col] of [[1, '#b57f00'], [.8, '#ffdc3d']]) { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 10; i++) { const q = i * Math.PI / 5 - Math.PI / 2, d = (i % 2 ? .46 : 1) * r * k; c.lineTo(x + Math.cos(q) * d * w, y + Math.sin(q) * d); } c.fill(); } }
+function bell(x, y, r) { shade(x, y + r * 1.5, r * 1.1, r * .2); c.fillStyle = '#c9d3d8'; c.fillRect(x - r, y - r * .13, r * 2, r * .26);
+  for (const k of [-1, 1]) { rr(x + k * r * .78 - r * .2, y - r * .75, r * .4, r * 1.5, r * .12, '#1f5fa8'); rr(x + k * r * .78 - r * .2, y - r * .75, r * .16, r * 1.5, r * .08, '#4f95e0'); rr(x + k * r * 1.12 - r * .13, y - r * .5, r * .26, r, r * .1, '#17477e'); } }
+const FONT = '"Avenir Next","Segoe UI",Roboto,system-ui,sans-serif';
+function sign(l, s, txt, state, gold) {
+  const words = txt.split(' '), n = words.length, x = X(l, s), y = Y(s), w = U * .94 * s, h = U * (.2 + n * .2) * s, top = y - U * (1.78 + n * .12) * s, p = U * .05 * s, b = Math.min(h, U * .4 * s);
+  for (const k of [-1, 1]) { const a = x + k * w * .46; shade(a, y, p * 1.6, p * .6); c.fillStyle = gold ? '#c98a00' : '#7d8a8c'; c.fillRect(a - p / 2, top, p, y - top); c.fillStyle = gold ? '#ffe27a' : '#b9c4c4'; c.fillRect(a - p / 2, top, p * .35, y - top); }
+  const col = state === 1 ? '#3fcf85' : state === 2 ? '#f0685f' : gold ? '#fff0a8' : '#ffd21f';
+  rr(x - w / 2, top + b * .07, w, h, b * .16, gold ? '#c98a00' : '#8d6a00'); rr(x - w / 2, top, w, h, b * .16, col);
+  c.strokeStyle = gold ? '#c98a00' : '#14201d'; c.lineWidth = Math.max(.5, b * (gold ? .07 : .035)); c.strokeRect(x - w / 2 + b * .1, top + b * .1, w - b * .2, h - b * .2);
+  let fs = U * (n > 1 ? .2 : .23) * s; c.font = `800 ${fs}px ${FONT}`; const m = Math.max(...words.map(t => c.measureText(t).width)), mx = w - b * .36;
+  if (m > mx) { fs *= mx / m; c.font = `800 ${fs}px ${FONT}`; }
+  c.fillStyle = '#14201d'; c.textAlign = 'center'; c.textBaseline = 'middle'; words.forEach((t, i) => c.fillText(t, x, top + h / 2 + (i - (n - 1) / 2) * fs * .98 + fs * .04));
+}
+function goal(s) {
+  const y = Y(s), a = X(-.5, s), b = X(2.5, s), h = U * 2 * s; for (const x of [a, b]) { c.fillStyle = '#e0332c'; c.fillRect(x - U * .06 * s, y - h, U * .12 * s, h); c.fillStyle = '#ff6f64'; c.fillRect(x - U * .06 * s, y - h, U * .04 * s, h); }
+  c.fillStyle = '#e0332c'; c.fillRect(a, y - h, b - a, U * .5 * s); c.fillStyle = '#fff'; c.font = `800 ${U * .38 * s}px "Avenir Next","Segoe UI",system-ui,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Gipfel', W / 2, y - h + U * .27 * s);
+}
+function runner(t) { // Figur von hinten; mus 0 bis 1 macht sie breiter und kräftiger
+  const M = mus, big = M > .58, h = U * (.94 + M * .14), run = mode === 'run', ph = run ? G.dist * 5.2 : t * 2, sw = run ? Math.sin(ph) : 0, cheer = mode === 'win', x = X(px, 1), tilt = (G.lane - px) * .28 + (stumble > 0 ? Math.sin(stumble * 30) * .14 : 0);
+  const SK = '#e9b48c', SD = '#cf9068', sh = .155 + M * .105, wa = .15 + M * .005, at = .062 + M * .075, lt = .09 + M * .05; // Schulter, Taille, Arm, Bein
+  if (glow > 0) { c.globalAlpha = Math.min(1, glow) * .5; c.fillStyle = '#ffe680'; c.beginPath(); c.ellipse(x, PY - h * .5, h * .5, h * .68, 0, 0, 7); c.fill(); c.globalAlpha = 1; }
+  shade(x + h * .05, PY, h * (.24 + M * .08), h * .055);
+  c.save(); c.translate(x, PY - (run ? Math.abs(Math.cos(ph)) * h * .05 : cheer && !calm.matches ? Math.abs(Math.sin(t * 6)) * h * .15 : 0)); c.rotate(tilt); c.scale(h, h); c.lineCap = c.lineJoin = 'round';
+  const line = (col, w, ...p) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); };
+  const ball = (col, x, y, a, b = a) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, 7); c.fill(); };
+  if (run && M > .3 && !calm.matches) for (let i = 0; i < 4; i++) { const k = (t * 2.2 + i / 4) % 1, a = (i % 2 ? 1 : -1) * (.3 + i * .03); c.globalAlpha = (1 - k) * M * .7; line('#fff', .014, a, -.75 + k * .5, a * 1.05, -.6 + k * .55); c.globalAlpha = 1; } // Fahrtwind
+  for (const k of [-1, 1]) { const u = Math.max(0, sw * k), hx = k * (.075 + M * .018); // Beine, angehobener Fuss zeigt die Sohle
+    line('#233a63', lt + .005, hx, -.4, hx + k * .012, -.23 - u * .04); line(SK, lt * .72, hx + k * .012, -.2 - u * .05, hx, -.09 - u * .16);
+    if (M > .15) { ball(SK, hx + k * .008, -.165 - u * .09, lt * .52, .05); line(SD, .01, hx, -.19 - u * .08, hx, -.145 - u * .1); } // Wade
+    rr(hx - .055, -.1 - u * .17, .11, .07 + u * .05, .03, '#e0332c'); rr(hx - .055, -.05 - u * .15, .11, .025 + u * .06, .012, '#fff'); }
+  const slv = big ? SK : '#1c8f9e';
+  for (const k of [-1, 1]) { const a = -sw * k, ax = k * (sh - .01), ex = k * (sh + .075 + M * .05), ey = -.54 - a * .03; // Arme
+    if (cheer) { line(slv, at * 1.15, ax, -.68, ex, -.84); ball(SK, (ax + ex) / 2 + k * .01, -.79, at * (.55 + M * .35)); line(SK, at * .9, ex, -.84, k * (sh + .02), -1.02); ball(SK, k * (sh + .02), -1.04, .04 + M * .012); }
+    else { line(slv, at * 1.15, ax, -.67, ex, ey); if (M > .1) { ball(slv, (ax + ex) / 2 + k * M * .02, -.61, at * (.5 + M * .22), at * .72); } line(SK, at * .88, ex, ey, k * (sh + .045), -.45 - a * .13); ball(SK, k * (sh + .04), -.445 - a * .14, .036 + M * .014); if (big) line(SD, .01, (ax + ex) / 2 + k * .01, -.6, ex - k * .01, -.56); }
+    ball(slv, ax, -.675, .05 + M * .04); } // Schulter
+  const torso = (col, a, b) => { c.fillStyle = col; c.beginPath(); c.moveTo(a * .55, -.77); c.quadraticCurveTo(a, -.77, a, -.66); c.quadraticCurveTo(a * .98, -.52, b, -.37); c.lineTo(-b, -.37); c.quadraticCurveTo(-a * .98, -.52, -a, -.66); c.quadraticCurveTo(-a, -.77, -a * .55, -.77); c.fill(); };
+  if (!big) {
+    torso('#27b0c0', sh, wa); c.save(); c.beginPath(); c.rect(.04, -.8, .4, .5); c.clip(); torso('#1c8f9e', sh, wa); c.restore();
+    rr(-.12, -.72, .24, .29, .06, '#e8742c'); rr(.03, -.72, .09, .29, .05, '#c2571a'); rr(-.085, -.58, .17, .12, .03, '#f59a52'); rr(-.14, -.77, .28, .07, .035, '#f7e3b5'); c.fillStyle = '#d9bd83'; c.fillRect(-.07, -.77, .018, .07); c.fillRect(.05, -.77, .018, .07);
+  } else { // ohne Rucksack: Trägershirt und Rückenmuskeln
+    torso(SK, sh, wa); for (const k of [-1, 1]) { ball('#dea47b', k * sh * .6, -.64, sh * .3, .065); c.strokeStyle = SD; c.lineWidth = .012; c.beginPath(); c.arc(k * sh * .52, -.65, sh * .34, k > 0 ? .1 : Math.PI - 1.5, k > 0 ? 1.5 : Math.PI - .1); c.stroke(); }
+    c.fillStyle = '#e8742c'; c.beginPath(); c.moveTo(-.085, -.77); c.quadraticCurveTo(-.06, -.6, -sh * .84, -.53); c.lineTo(-wa, -.36); c.lineTo(wa, -.36); c.lineTo(sh * .84, -.53); c.quadraticCurveTo(.06, -.6, .085, -.77); c.fill();
+    line('#c2571a', .014, 0, -.7, 0, -.4); c.fillStyle = '#fff'; c.font = `800 .13px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.save(); c.scale(.01, .01); c.font = `800 13px ${FONT}`; c.fillText(level(), 0, -46); c.restore();
+  }
+  const ne = .045 + M * .035; c.fillStyle = '#d99d74'; c.beginPath(); c.moveTo(-ne, -.84); c.lineTo(ne, -.84); c.lineTo(ne + M * .07 + .01, -.75); c.lineTo(-ne - M * .07 - .01, -.75); c.fill();
+  ball('#5a3320', 0, -.9, .115); for (const k of [-1, 1]) ball(SK, k * .115, -.89, .025);
+  c.fillStyle = '#e0332c'; c.beginPath(); c.arc(0, -.93, .125, Math.PI, 0); c.fill(); rr(-.13, -.95, .26, .045, .02, '#fff'); // Mütze und Band
+  const fl = calm.matches ? 0 : Math.sin(t * 9) * .02; line('#fff', .03, .1, -.93, .17, -.9 + fl, .22, -.86 - fl);
+  c.restore();
+}
+function draw(t) {
+  if (!W) return; const s = STAGES[bgStage];
+  c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bg, 0, 0); c.setTransform(D, 0, 0, D, 0, 0);
+  c.save(); if (shake > 0 && !calm.matches) c.translate(Math.sin(t * 70) * 7 * shake * 2, 0);
+  ground(s);
+  const list = [], add = (p, f) => { const d = p - G.dist; if (d > -.22 && d < 15) list.push([d, f]); };
+  for (let i = Math.floor(G.dist) - 1; i < G.dist + 15; i++) for (const k of [-1, 1]) { const r = Math.abs(Math.sin(i * 7.3 + k * 2.1)); for (const e of [0, 1.6, 3.4]) if (!e || W > U * 3.4 || r > .3) add(i + r * .6 + e * .1, z => tree(X(1 + k * (2.15 + r * .7 + e), z), Y(z), U * (1 + r * .7) * z, s.tree)); }
+  for (const o of G.items) if (!o.x || o.t === 'rock') add(o.p, z => o.t === 'bell' ? bell(X(o.l, z), Y(z) - U * .32 * z, U * .2 * z) : o.t === 'star' ? star(X(o.l, z), Y(z) - U * .4 * z, U * .17 * z, t * 4 + o.p) : rock(X(o.l, z), Y(z), U * .27 * z));
+  G.qs.forEach((q, i) => { if (q.s === bgStage) add(FIRST + i * GAP, z => q.opts.forEach((w, l) => sign(l, z, w, q.hit === undefined ? 0 : l === q.r ? 1 : l === q.hit ? 2 : 0, q.gold))); });
+  add(FIRST + (TOTAL - 1) * GAP + 5, goal);
+  list.sort((a, b) => b[0] - a[0]); let drawn = false;
+  for (const [d, f] of list) { if (d < 0 && !drawn) { runner(t); drawn = true; } f(1 / (1 + d)); }
+  if (!drawn) runner(t);
+  c.restore();
+  for (const b of bits) { c.globalAlpha = Math.max(0, Math.min(1, b.l * 2)); c.fillStyle = b.c; c.fillRect(b.x, b.y, b.r, b.r); } c.globalAlpha = 1;
+}
+function tick(dt, t) {
+  if (mode === 'run') step(dt);
+  if (toastT > 0 && mode !== 'pause' && (toastT -= dt) <= 0) $('toast').className = '';
+  shake = Math.max(0, shake - dt);
+  for (const b of bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 900 * dt; b.l -= dt; } bits = bits.filter(b => b.l > 0);
+}
+function loop(ms) {
+  requestAnimationFrame(loop); const dt = Math.min(.05, (ms - last) / 1000 || 0); last = ms; tick(dt, ms / 1000);
+  if (mode === 'run' || bits.length || ++idle % 4 === 0) draw(ms / 1000);
+}
+
+// ---------- Eingabe ----------
+[0, 1, 2].forEach(i => $('l' + i).addEventListener('pointerdown', () => lane(i)));
+[0, 1, 2].forEach(i => $('l' + i).addEventListener('click', () => lane(i)));
+let sx0 = null;
+$('stage').addEventListener('pointerdown', e => { if (!e.target.closest('button')) sx0 = e.clientX; });
+addEventListener('pointermove', e => { if (sx0 === null) return; const d = e.clientX - sx0; if (Math.abs(d) > 34) { lane(G.lane + Math.sign(d)); sx0 = e.clientX; } });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => sx0 = null);
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'a') lane(G.lane - 1); else if (e.key === 'ArrowRight' || e.key === 'd') lane(G.lane + 1);
+  else if ('123'.includes(e.key)) lane(e.key - 1); else if (e.key === 'p' || e.key === 'Escape') mode === 'pause' ? resume() : pause();
+});
+$('bPause').onclick = pause; $('bNew').onclick = () => start(G.practice);
+$('bSound').onclick = () => { sound = !sound; store.set('ton', sound ? 'an' : 'aus'); showSound(); beep(660, .1); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+// ---------- Start ----------
+function boot(d) {
+  const keep = d && d.G && d.G.v === 2;
+  if (keep) { G = d.G; px = G.lane; mus = power(); bgStage = G.stage; } else G = newRun(false);
+  size(); const ro = new ResizeObserver(size); ro.observe($('stage')); showSound();
+  if (keep) { ui(); mode = 'run'; pause(); } else menu();
+  requestAnimationFrame(loop);
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => mode === 'run' || mode === 'pause' || mode === 'stage' ? { G } : {});
+if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
+}
+</script>
+</body>
+</html>
